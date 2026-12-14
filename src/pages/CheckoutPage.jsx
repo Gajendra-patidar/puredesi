@@ -1,0 +1,645 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ShieldCheck,
+  CreditCard,
+  Truck,
+  CheckCircle2,
+  Lock,
+  ArrowLeft,
+  PackageCheck,
+} from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import { api } from '../api/client';
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export default function CheckoutPage() {
+  const { items, subtotal, clearCart } = useCart();
+  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [sandboxModal, setSandboxModal] = useState(null);
+
+  const [address, setAddress] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    addressLine: '',
+    city: '',
+    state: 'Gujarat',
+    pincode: '',
+  });
+
+  const shippingFee = subtotal >= 999 || subtotal === 0 ? 0 : 79;
+  const totalAmount = subtotal + shippingFee;
+
+  const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
+
+  const finalizeOrderSuccess = (order) => {
+    setConfirmedOrder(order);
+    clearCart();
+  };
+
+  const handlePlaceOrder = async (e) => {
+    e.preventDefault();
+    if (items.length === 0) return;
+    setError('');
+    setSubmitting(true);
+
+    try {
+      if (paymentMethod === 'cod') {
+        const res = await api.placeCodOrder({ items, shippingAddress: address });
+        finalizeOrderSuccess(res.order);
+        setSubmitting(false);
+        return;
+      }
+
+      // Razorpay Flow
+      const { order, razorpayOrder, config } = await api.createRazorpayOrder({
+        items,
+        shippingAddress: address,
+      });
+
+      if (config.mode === 'sandbox') {
+        setSandboxModal({ order, razorpayOrder });
+        setSubmitting(false);
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        throw new Error('Failed to load Razorpay Checkout SDK');
+      }
+
+      const options = {
+        key: config.keyId,
+        amount: razorpayOrder.amount,
+        currency: 'INR',
+        name: 'Pure देसी (Pure Desi)',
+        description: `Order #${order.orderNumber}`,
+        order_id: razorpayOrder.id,
+        prefill: {
+          name: address.fullName,
+          email: address.email,
+          contact: address.phone,
+        },
+        theme: { color: '#143d29' },
+        handler: async (response) => {
+          try {
+            const verified = await api.verifyRazorpayPayment({
+              orderId: order._id,
+              ...response,
+            });
+            finalizeOrderSuccess(verified.order);
+          } catch (verErr) {
+            setError(verErr.message);
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => setSubmitting(false),
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      setError(
+        err.message.includes('Failed to fetch')
+          ? 'Backend server not reachable at http://localhost:5000. Please start the MERN server (cd server && npm run dev).'
+          : err.message
+      );
+      setSubmitting(false);
+    }
+  };
+
+  const handleSandboxPay = async () => {
+    if (!sandboxModal) return;
+    setSubmitting(true);
+    try {
+      const verified = await api.verifyRazorpayPayment({
+        orderId: sandboxModal.order._id,
+        razorpay_order_id: sandboxModal.razorpayOrder.id,
+        razorpay_payment_id: `pay_sandbox_${Date.now()}`,
+        razorpay_signature: 'sandbox_verified',
+      });
+      setSandboxModal(null);
+      finalizeOrderSuccess(verified.order);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (confirmedOrder) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="section-pad"
+        style={{ paddingTop: '3rem' }}
+      >
+        <div className="container" style={{ maxWidth: '720px' }}>
+          <div
+            style={{
+              padding: '2.5rem',
+              borderRadius: '26px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-warm)',
+              boxShadow: 'var(--shadow-soft)',
+              textAlign: 'center',
+            }}
+          >
+            <CheckCircle2 size={58} color="#143d29" style={{ margin: '0 auto 1rem' }} />
+            <span className="eyebrow">Order & Shiprocket Confirmed</span>
+            <h1 className="section-title" style={{ marginTop: '0.5rem' }}>
+              Thank You, {confirmedOrder.shippingAddress.fullName}!
+            </h1>
+            <p style={{ color: 'var(--ink-700)', marginBottom: '1.8rem' }}>
+              Your fresh Pure देसी Bilona batch has been confirmed and queued with Shiprocket for
+              glass-safe delivery.
+            </p>
+
+            <div
+              style={{
+                textAlign: 'left',
+                padding: '1.35rem',
+                borderRadius: '18px',
+                background: 'var(--bg-parchment)',
+                border: '1px solid var(--border-warm)',
+                display: 'grid',
+                gap: '0.7rem',
+                marginBottom: '1.8rem',
+                fontSize: '0.92rem',
+              }}
+            >
+              <div>
+                <strong>Order Number:</strong> {confirmedOrder.orderNumber}
+              </div>
+              <div>
+                <strong>Payment:</strong>{' '}
+                {confirmedOrder.paymentMethod === 'razorpay'
+                  ? `Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) • ${
+                      confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
+                    }`
+                  : 'Cash on Delivery'}
+              </div>
+              <div>
+                <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
+              </div>
+              {confirmedOrder.shiprocketInfo?.synced && (
+                <>
+                  <div style={{ borderTop: '1px dashed rgba(20,61,41,0.2)', paddingTop: '0.6rem' }}>
+                    <strong>Shiprocket Shipment ID:</strong>{' '}
+                    {confirmedOrder.shiprocketInfo.shipmentId}
+                  </div>
+                  <div>
+                    <strong>AWB Tracking Code:</strong>{' '}
+                    <span style={{ color: 'var(--forest-800)', fontWeight: 700 }}>
+                      {confirmedOrder.shiprocketInfo.awbCode || 'Pending Assignment'}
+                    </span>
+                  </div>
+                  <div>
+                    <strong>Courier Partner:</strong> {confirmedOrder.shiprocketInfo.courierName}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', justifyContent: 'center' }}>
+              <Link
+                to={`/track-order?q=${confirmedOrder.orderNumber}`}
+                className="btn-primary"
+              >
+                <PackageCheck size={17} /> Track Shipment Live
+              </Link>
+              <Link to="/shop" className="btn-outline">
+                Continue Shopping
+              </Link>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="section-pad"
+      style={{ paddingTop: '2.5rem' }}
+    >
+      <div className="container">
+        <Link
+          to="/shop"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.45rem',
+            fontSize: '0.88rem',
+            fontWeight: 600,
+            color: 'var(--forest-800)',
+            marginBottom: '1.2rem',
+          }}
+        >
+          <ArrowLeft size={16} /> Back to Shop
+        </Link>
+
+        <h1 className="section-title" style={{ marginBottom: '1.8rem' }}>
+          Secure Checkout
+        </h1>
+
+        {items.length === 0 ? (
+          <div
+            style={{
+              padding: '3rem',
+              borderRadius: '22px',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-warm)',
+              textAlign: 'center',
+            }}
+          >
+            <p style={{ fontSize: '1.05rem', color: 'var(--ink-700)' }}>Your basket is empty.</p>
+            <Link to="/shop" className="btn-primary">
+              Browse Pure देसी Dairy
+            </Link>
+          </div>
+        ) : (
+          <form
+            onSubmit={handlePlaceOrder}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gap: '2.2rem',
+              alignItems: 'start',
+            }}
+          >
+            {/* Left: Address & Payment */}
+            <div style={{ display: 'grid', gap: '1.5rem' }}>
+              <div
+                style={{
+                  padding: '1.75rem',
+                  borderRadius: '22px',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-warm)',
+                }}
+              >
+                <h2 style={{ margin: '0 0 1.1rem', fontSize: '1.55rem', color: 'var(--forest-800)' }}>
+                  1. Delivery Details (Shiprocket Express)
+                </h2>
+                <div style={{ display: 'grid', gap: '0.9rem' }}>
+                  <input
+                    required
+                    placeholder="Full Name *"
+                    value={address.fullName}
+                    onChange={(e) => handleField('fullName', e.target.value)}
+                    style={inputStyle}
+                  />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
+                    <input
+                      required
+                      type="email"
+                      placeholder="Email Address *"
+                      value={address.email}
+                      onChange={(e) => handleField('email', e.target.value)}
+                      style={inputStyle}
+                    />
+                    <input
+                      required
+                      type="tel"
+                      placeholder="10-digit Mobile *"
+                      value={address.phone}
+                      onChange={(e) => handleField('phone', e.target.value)}
+                      style={inputStyle}
+                    />
+                  </div>
+                  <input
+                    required
+                    placeholder="House / Flat No., Street, Landmark *"
+                    value={address.addressLine}
+                    onChange={(e) => handleField('addressLine', e.target.value)}
+                    style={inputStyle}
+                  />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.85rem' }}>
+                    <input
+                      required
+                      placeholder="City *"
+                      value={address.city}
+                      onChange={(e) => handleField('city', e.target.value)}
+                      style={inputStyle}
+                    />
+                    <input
+                      required
+                      placeholder="State *"
+                      value={address.state}
+                      onChange={(e) => handleField('state', e.target.value)}
+                      style={inputStyle}
+                    />
+                    <input
+                      required
+                      placeholder="Pincode *"
+                      value={address.pincode}
+                      onChange={(e) => handleField('pincode', e.target.value)}
+                      style={inputStyle}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: '1.75rem',
+                  borderRadius: '22px',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-warm)',
+                }}
+              >
+                <h2 style={{ margin: '0 0 1.1rem', fontSize: '1.55rem', color: 'var(--forest-800)' }}>
+                  2. Payment Method
+                </h2>
+                <div style={{ display: 'grid', gap: '0.8rem' }}>
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.8rem',
+                      padding: '1rem',
+                      borderRadius: '14px',
+                      border:
+                        paymentMethod === 'razorpay'
+                          ? '2px solid var(--forest-800)'
+                          : '1px solid var(--border-warm)',
+                      background: paymentMethod === 'razorpay' ? 'var(--bg-parchment)' : 'transparent',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'razorpay'}
+                      onChange={() => setPaymentMethod('razorpay')}
+                    />
+                    <CreditCard size={20} color="#143d29" />
+                    <div>
+                      <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
+                        Razorpay Online (UPI, Cards, Netbanking)
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
+                        Instant verification & priority Shiprocket dispatch
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.8rem',
+                      padding: '1rem',
+                      borderRadius: '14px',
+                      border:
+                        paymentMethod === 'cod'
+                          ? '2px solid var(--forest-800)'
+                          : '1px solid var(--border-warm)',
+                      background: paymentMethod === 'cod' ? 'var(--bg-parchment)' : 'transparent',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'cod'}
+                      onChange={() => setPaymentMethod('cod')}
+                    />
+                    <Truck size={20} color="#b07314" />
+                    <div>
+                      <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
+                        Cash on Delivery (COD)
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
+                        Pay at your doorstep via cash or UPI QR
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Order Summary */}
+            <div
+              style={{
+                padding: '1.75rem',
+                borderRadius: '22px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-warm)',
+                boxShadow: 'var(--shadow-soft)',
+              }}
+            >
+              <h2 style={{ margin: '0 0 1rem', fontSize: '1.55rem', color: 'var(--forest-800)' }}>
+                Order Summary
+              </h2>
+              <div style={{ display: 'grid', gap: '0.8rem', marginBottom: '1.2rem' }}>
+                {items.map((item) => (
+                  <div
+                    key={`${item.productId}-${item.size}`}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontSize: '0.9rem',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600, color: 'var(--forest-800)' }}>{item.name}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
+                        {item.size} × {item.qty}
+                      </div>
+                    </div>
+                    <div style={{ fontWeight: 700 }}>₹{item.price * item.qty}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div
+                style={{
+                  borderTop: '1px solid var(--border-warm)',
+                  paddingTop: '0.9rem',
+                  display: 'grid',
+                  gap: '0.45rem',
+                  fontSize: '0.92rem',
+                  marginBottom: '1.25rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Subtotal</span>
+                  <span>₹{subtotal}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Shiprocket Glass-Safe Shipping</span>
+                  <span style={{ color: shippingFee === 0 ? '#1e5439' : 'inherit', fontWeight: 600 }}>
+                    {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '1.15rem',
+                    fontWeight: 700,
+                    color: 'var(--forest-800)',
+                    paddingTop: '0.5rem',
+                    borderTop: '1px dashed var(--border-warm)',
+                  }}
+                >
+                  <span>Total</span>
+                  <span>₹{totalAmount}</span>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  style={{
+                    padding: '0.75rem 1rem',
+                    borderRadius: '12px',
+                    background: '#fdecec',
+                    color: '#9c2b2b',
+                    fontSize: '0.84rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-primary"
+                style={{ width: '100%' }}
+              >
+                <Lock size={16} />
+                {submitting
+                  ? 'Processing Order...'
+                  : paymentMethod === 'razorpay'
+                  ? `Pay ₹${totalAmount} with Razorpay`
+                  : `Place COD Order • ₹${totalAmount}`}
+              </button>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.45rem',
+                  marginTop: '0.9rem',
+                  fontSize: '0.78rem',
+                  color: 'var(--ink-500)',
+                }}
+              >
+                <ShieldCheck size={15} color="#143d29" />
+                <span>256-bit Encrypted • Shiprocket Tracked Delivery</span>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {/* Razorpay Sandbox Simulator Modal (used when RAZORPAY_KEY_ID is placeholder) */}
+      <AnimatePresence>
+        {sandboxModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(14,44,29,0.55)',
+              backdropFilter: 'blur(5px)',
+              zIndex: 120,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem',
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              style={{
+                width: 'min(420px, 100%)',
+                borderRadius: '24px',
+                background: '#fffdf8',
+                overflow: 'hidden',
+                boxShadow: '0 24px 60px rgba(0,0,0,0.28)',
+              }}
+            >
+              <div style={{ background: '#143d29', color: '#fbf7ee', padding: '1.25rem 1.5rem' }}>
+                <div style={{ fontSize: '0.75rem', opacity: 0.85, textTransform: 'uppercase' }}>
+                  Razorpay Test Checkout (Sandbox Mode)
+                </div>
+                <div style={{ fontSize: '1.35rem', fontWeight: 700, marginTop: '0.2rem' }}>
+                  Pure देसी • ₹{sandboxModal.order.totalAmount}
+                </div>
+                <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
+                  Order #{sandboxModal.order.orderNumber}
+                </div>
+              </div>
+              <div style={{ padding: '1.5rem' }}>
+                <p style={{ fontSize: '0.88rem', color: 'var(--ink-700)', marginTop: 0 }}>
+                  Running in local Razorpay Sandbox mode. Click below to simulate a successful UPI /
+                  Card payment and trigger Shiprocket AWB dispatch.
+                </p>
+                <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.2rem' }}>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleSandboxPay}
+                    className="btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    {submitting ? 'Verifying...' : 'Simulate Payment Success'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSandboxModal(null)}
+                    className="btn-outline"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+const inputStyle = {
+  width: '100%',
+  padding: '0.75rem 1rem',
+  borderRadius: '12px',
+  border: '1px solid var(--border-warm)',
+  background: 'var(--bg-ivory)',
+  fontSize: '0.92rem',
+  outline: 'none',
+};
