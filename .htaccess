@@ -1,0 +1,40 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Forward Authorization header to PHP / Laravel
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Allow Laravel front controller without looping
+    RewriteRule ^server/public/index\.php$ - [L]
+
+    # Block direct web access to source code, configs, env files, and internal folders
+    RewriteRule ^(\.git|\.env|src|node_modules|server/(app|bootstrap|config|database|resources|routes|storage|tests|vendor)|server/\.env|server/artisan|server/composer\.(json|lock)|package(-lock)?\.json|vite\.config\.js) - [F,L,NC]
+
+    # Route root "/" through Laravel (avoids serving raw Vite dev index.html)
+    RewriteRule ^$ server/public/index.php [L]
+
+    # Serve uploaded product images from server/public/uploads/
+    RewriteCond %{REQUEST_URI} ^/uploads/(.+)$
+    RewriteCond %{DOCUMENT_ROOT}/server/public/uploads/%1 -f
+    RewriteRule ^uploads/(.+)$ server/public/uploads/$1 [L]
+
+    # Serve built Vite frontend assets from dist/ when present
+    RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
+    RewriteRule ^(.+)$ dist/$1 [L]
+
+    # Serve static files from public/ (e.g. logo.png, images/*)
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
+
+    # Serve existing files inside server/public/
+    RewriteCond %{DOCUMENT_ROOT}/server/public/$1 -f
+    RewriteRule ^(.+)$ server/public/$1 [L]
+
+    # Send all remaining requests (/api/* and React Router pages) to Laravel
+    RewriteRule ^ server/public/index.php [L]
+</IfModule>
