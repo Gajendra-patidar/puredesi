@@ -18,23 +18,10 @@
     # Route root "/" through Laravel (avoids serving raw Vite dev index.html)
     RewriteRule ^$ server/public/index.php [L]
 
-    # Serve uploaded product images from server/public/uploads/
-    RewriteCond %{REQUEST_URI} ^/uploads/(.+)$
-    RewriteCond %{DOCUMENT_ROOT}/server/public/uploads/%1 -f
+    # Fast-path static Vite build assets & uploaded files without relying on DOCUMENT_ROOT
+    RewriteRule ^assets/(.+)$ dist/assets/$1 [L]
     RewriteRule ^uploads/(.+)$ server/public/uploads/$1 [L]
 
-    # Serve built Vite frontend assets from dist/ when present
-    RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
-    RewriteRule ^(.+)$ dist/$1 [L]
-
-    # Serve static files from public/ (e.g. logo.png, images/*)
-    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
-    RewriteRule ^(.+)$ public/$1 [L]
-
-    # Serve existing files inside server/public/
-    RewriteCond %{DOCUMENT_ROOT}/server/public/$1 -f
-    RewriteRule ^(.+)$ server/public/$1 [L]
-
-    # Send all remaining requests (/api/* and React Router pages) to Laravel
+    # Send all remaining requests (/api/*, /images/*, /logo.png, React routes) to Laravel
     RewriteRule ^ server/public/index.php [L]
 </IfModule>
