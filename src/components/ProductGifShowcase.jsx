@@ -54,7 +54,7 @@ export default function ProductGifShowcase() {
       >
         <img
           src="/images/pure-desi-product.gif"
-          alt="Pure Desi A2 Gir Cow Ghee, Buffalo Ghee, Haldi Ghee and Desi Makhan Showcase"
+          alt="Pure Desi A2 Gir Cow Bilona Ghee and Haldi A2 Ghee Showcase"
           style={{
             width: '100%',
             aspectRatio: '1 / 1',

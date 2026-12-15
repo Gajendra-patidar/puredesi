@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
 import { SiteSettingsProvider } from './context/SiteSettingsContext';
+import { initFirebaseAnalytics } from './firebase/firebaseApp';
 import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
@@ -87,6 +88,10 @@ function AppShell() {
 }
 
 export default function App() {
+  useEffect(() => {
+    initFirebaseAnalytics();
+  }, []);
+
   return (
     <BrowserRouter>
       <SiteSettingsProvider>

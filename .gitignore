@@ -15,6 +15,7 @@ dist-ssr
 server/.env
 server/public/uploads/
 server/database/*.sqlite
+server/storage/app/firebase-service-account.json
 
 # Editor directories and files
 .vscode/*

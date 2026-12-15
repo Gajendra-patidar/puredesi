@@ -18,7 +18,8 @@
     # Route root "/" through Laravel (avoids serving raw Vite dev index.html)
     RewriteRule ^$ server/public/index.php [L]
 
-    # Fast-path static Vite build assets & uploaded files without relying on DOCUMENT_ROOT
+    # Fast-path static Vite build assets, service worker & uploaded files without relying on DOCUMENT_ROOT
+    RewriteRule ^firebase-messaging-sw\.js$ dist/firebase-messaging-sw.js [L]
     RewriteRule ^assets/(.+)$ dist/assets/$1 [L]
     RewriteRule ^uploads/(.+)$ server/public/uploads/$1 [L]
 

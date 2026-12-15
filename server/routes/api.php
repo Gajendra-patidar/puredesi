@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\InquiryController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
@@ -80,3 +81,16 @@ Route::middleware('admin')->group(function (): void {
 // Uploads
 Route::post('/upload/product-image', [UploadController::class, 'uploadProductImage'])
     ->middleware('admin');
+
+// Firebase Push Notifications
+Route::prefix('notifications')->group(function (): void {
+    Route::get('/config', [NotificationController::class, 'config']);
+    Route::post('/register', [NotificationController::class, 'register']);
+    Route::post('/unregister', [NotificationController::class, 'unregister']);
+
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/status', [NotificationController::class, 'status']);
+        Route::post('/test', [NotificationController::class, 'sendTest']);
+        Route::post('/broadcast', [NotificationController::class, 'broadcast']);
+    });
+});

@@ -154,7 +154,7 @@ export default function CartDrawer() {
                     Your dairy basket is empty
                   </p>
                   <p style={{ fontSize: '0.88rem' }}>
-                    Explore our hand-churned A2 Gir Cow Ghee, Desi Makhan & Ayurvedic blends.
+                    Explore our hand-churned A2 Gir Cow Ghee &amp; Ayurvedic ghee blends.
                   </p>
                 </div>
               ) : (

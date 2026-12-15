@@ -36,41 +36,6 @@ export const PRODUCTS = [
     },
   },
   {
-    id: 'buffalo-bilona-ghee',
-    slug: 'desi-murrah-buffalo-bilona-ghee',
-    name: 'Murrah Buffalo Cultured Bilona Ghee',
-    hindiTag: 'देसी भैंस का बिलोना घी',
-    category: 'Buffalo Ghee',
-    badge: 'Rich & Creamy',
-    rating: 4.8,
-    reviews: 642,
-    shortDesc:
-      'Velvety ivory-white bilona ghee from free-grazing Murrah buffaloes, ideal for rotis, sweets, and deep nourishment.',
-    description:
-      'Sourced from pasture-raised Murrah buffaloes in rural Haryana & Gujarat, this traditional white bilona ghee is prized for its dense, cooling nourishment, high-calorie vitality, and unmistakable sweet dairy aroma on hot phulkas and halwa.',
-    image: '/images/buffalo-ghee.jpg',
-    variants: [
-      { size: '250 ml', price: 540, mrp: 599 },
-      { size: '500 ml', price: 990, mrp: 1150 },
-      { size: '1 Litre', price: 1890, mrp: 2150 },
-    ],
-    highlights: [
-      'Cultured from Whole Murrah Buffalo Curd',
-      'Rich in Calcium, Magnesium & Phosphorus',
-      'Traditional Snow-White Granular Finish',
-      'Zero Hormones • Zero Synthetic Additives',
-    ],
-    batchNo: 'PD-BUF-2611',
-    smokePoint: '250°C',
-    nutrition: {
-      energy: '900 kcal / 100g',
-      totalFat: '99.8g',
-      saturatedFat: '64.0g',
-      butyricAcid: '3.9g',
-      vitaminE: '2.8 mg',
-    },
-  },
-  {
     id: 'turmeric-spiced-ghee',
     slug: 'ayurvedic-haldi-pepper-a2-ghee',
     name: 'Lakadong Haldi & Black Pepper A2 Ghee',
@@ -105,94 +70,26 @@ export const PRODUCTS = [
     },
   },
   {
-    id: 'desi-makhan-butter',
-    slug: 'hand-churned-white-desi-makhan',
-    name: 'Hand-Churned White Desi Makhan',
-    hindiTag: 'ताज़ा मटका मक्खन',
-    category: 'Makhan & Paneer',
-    badge: 'Chilled Fresh',
-    rating: 4.9,
-    reviews: 356,
-    shortDesc:
-      'Unsalted, probiotic-rich cultured white butter churned at dawn in clay matkas—soft, airy, and melt-in-mouth.',
-    description:
-      'Just like grandma’s morning matka, our Desi Makhan is churned before sunrise from cultured A2 Gir cow curd and packed chilled without a grain of salt or preservative. Top your parathas, bhakri, or saag with pure farm nostalgia.',
-    image: '/images/desi-makhan.jpg',
-    variants: [
-      { size: '200 g', price: 320, mrp: 360 },
-      { size: '400 g', price: 590, mrp: 670 },
-    ],
-    highlights: [
-      'Churned Daily at 5 AM in Earthen Pots',
-      '100% Unsalted • Probiotic Cultured Curd Base',
-      'Zero Vegetable Oil or Margarine',
-      'Delivered in Insulated Cold-Chain Boxes',
-    ],
-    batchNo: 'PD-MKH-2614',
-    smokePoint: '150°C',
-    nutrition: {
-      energy: '717 kcal / 100g',
-      totalFat: '81.0g',
-      protein: '0.9g',
-      probiotics: 'Live Cultures',
-      vitaminA: '2490 IU',
-    },
-  },
-  {
-    id: 'a2-milk-paneer-combo',
-    slug: 'farm-fresh-a2-milk-malai-paneer',
-    name: 'A2 Gir Cow Milk & Malai Paneer Pack',
-    hindiTag: 'ताज़ा A2 दूध एवं मलाई पनीर',
-    category: 'Makhan & Paneer',
-    badge: 'Morning Harvest',
-    rating: 4.8,
-    reviews: 512,
-    shortDesc:
-      'Raw-chilled A2 Gir cow milk in reusable glass bottles paired with lemon-curdled soft malai paneer.',
-    description:
-      'Milked humanely after the calf has had its share, our A2 Gir cow milk is chilled within 30 minutes and bottled in sterilized glass. Paired with our pillowy-soft paneer curdled naturally using organic lemon juice—never citric acid.',
-    image: '/images/a2-milk-paneer.jpg',
-    variants: [
-      { size: '1L Milk + 250g Paneer', price: 395, mrp: 450 },
-      { size: '2L Milk + 500g Paneer', price: 740, mrp: 850 },
-    ],
-    highlights: [
-      'Single-Origin Gir Cow Herd (A2A2 Tested)',
-      'Zero Oxytocin • Zero Antibiotics',
-      'Paneer Curdled with Fresh Lemon Juice',
-      'Reusable Eco-Friendly Glass Bottle',
-    ],
-    batchNo: 'PD-MLK-2614',
-    smokePoint: 'N/A',
-    nutrition: {
-      energy: '142 kcal / 100g',
-      protein: '18.5g (Paneer)',
-      calcium: '208 mg',
-      fat: '4.8% (Milk)',
-      betaCasein: '100% A2',
-    },
-  },
-  {
     id: 'family-ghee-combo',
     slug: 'pure-desi-heritage-ghee-trio',
-    name: 'Pure Desi Heritage Ghee Trio Box',
+    name: 'Pure Desi Heritage Ghee Combo Box',
     hindiTag: 'शुद्ध देसी विरासत कॉम्बो',
     category: 'Combos',
     badge: 'Save 15%',
     rating: 5.0,
     reviews: 289,
     shortDesc:
-      'A2 Gir Cow Ghee (500ml) + (500ml) + Lakadong Haldi Ghee (250ml) with a complimentary brass spoon.',
+      'A2 Gir Cow Ghee (500ml) + Lakadong Haldi & Black Pepper A2 Ghee (500ml) with a complimentary brass spoon.',
     description:
-      'Experience the full spectrum of Pure Desi’s Vedic dairy craft. Includes our signature golden A2 Gir Cow Bilona Ghee, creamy, and Ayurvedic Haldi-Pepper Ghee—beautifully boxed with a handcrafted Kansa/brass ghee spoon.',
+      'Experience the full spectrum of Pure Desi’s Vedic ghee craft. Includes our signature golden A2 Gir Cow Bilona Ghee and Ayurvedic Lakadong Haldi-Pepper A2 Ghee—beautifully boxed with a handcrafted Kansa/brass ghee spoon.',
     image: '/images/a2-gir-ghee.jpg',
     variants: [
-      { size: '1.25L Trio + Brass Spoon', price: 2590, mrp: 3050 },
-      { size: '2.5L Family Box + Spoon', price: 4790, mrp: 5600 },
+      { size: '1L Combo + Brass Spoon', price: 2290, mrp: 2940 },
+      { size: '2L Family Box + Spoon', price: 4390, mrp: 5490 },
     ],
     highlights: [
       'Includes Free Handcrafted Brass Ghee Spoon',
-      'All 3 Signature Bilona Ghee Varieties',
+      'Signature A2 Gir Cow & Haldi Bilona Ghee Varieties',
       'Festive Gift-Ready Eco Kraft Packaging',
       'Lab Certificates Included Inside Box',
     ],
@@ -211,9 +108,7 @@ export const PRODUCTS = [
 export const CATEGORIES = [
   'All',
   'A2 Cow Ghee',
-  'Buffalo Ghee',
   'Spiced Ghee',
-  'Makhan & Paneer',
   'Combos',
 ];
 
@@ -272,7 +167,7 @@ export const RECIPES = [
     image: '/images/turmeric-ghee.jpg',
     benefit: 'Healthy A2 milk fats + curcuminoids soothe joints and calm the nervous system before sleep.',
     steps: [
-      'Warm 200ml Pure Desi A2 Gir Cow Milk in a steel or clay vessel.',
+      'Warm 200ml fresh A2 cow milk in a steel or clay vessel.',
       'Stir in 1/2 tsp Lakadong Haldi & Black Pepper A2 Ghee.',
       'Whisk gently until frothy and sip warm.',
     ],
@@ -282,7 +177,7 @@ export const RECIPES = [
     title: 'Ayurvedic Morning Empty-Stomach Ritual',
     time: '2 mins',
     dosha: 'Ojas & Gut Lining',
-    image: '/images/buffalo-ghee.jpg',
+    image: '/images/a2-gir-ghee.jpg',
     benefit: 'Butyric acid in cultured bilona ghee nourishes colonocytes and awakens digestive fire (Agni).',
     steps: [
       'Scoop 1/2 tsp room-temperature Pure Desi A2 Ghee into a clean spoon.',

@@ -1,9 +1,6 @@
 export const IMAGE_PRESETS = [
   { label: 'A2 Gir Cow Ghee', url: '/images/a2-gir-ghee.jpg' },
-  { label: 'Murrah Buffalo Ghee', url: '/images/buffalo-ghee.jpg' },
   { label: 'Haldi Spiced Ghee', url: '/images/turmeric-ghee.jpg' },
-  { label: 'Desi Makhan', url: '/images/desi-makhan.jpg' },
-  { label: 'A2 Milk & Paneer', url: '/images/a2-milk-paneer.jpg' },
   { label: 'Farm Heritage', url: '/images/farm-heritage.jpg' },
   { label: 'Bilona Churning', url: '/images/real-bilona-churn.jpg' },
   { label: 'Ghee on Roti', url: '/images/ghee-on-roti-hero.jpg' },

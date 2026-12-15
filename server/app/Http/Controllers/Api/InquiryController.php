@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
+use App\Services\FcmService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class InquiryController extends Controller
 {
+    public function __construct(private readonly FcmService $fcm) {}
+
     public function store(Request $request): JsonResponse
     {
         $name = trim((string) $request->input('name', ''));
@@ -26,6 +29,8 @@ class InquiryController extends Controller
             'message' => $message,
             'status' => 'new',
         ]);
+
+        $this->fcm->notifyAdminsNewInquiry($inquiry);
 
         return response()->json($inquiry, 201);
     }

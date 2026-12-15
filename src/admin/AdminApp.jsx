@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,6 +7,7 @@ import {
   BookOpen,
   Sliders,
   Inbox,
+  Bell,
   ShieldCheck,
   LogOut,
   RefreshCw,
@@ -16,6 +17,12 @@ import {
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import {
+  getExistingFcmTokenIfGranted,
+  playOrderAlertChime,
+  requestFcmToken,
+  subscribeForegroundMessages,
+} from '../firebase/firebaseApp';
 import AdminLogin from './AdminLogin';
 import AdminOverview from './AdminOverview';
 import AdminOrders from './AdminOrders';
@@ -23,6 +30,7 @@ import AdminProducts from './AdminProducts';
 import AdminRecipes from './AdminRecipes';
 import AdminSiteCMS from './AdminSiteCMS';
 import AdminInbox from './AdminInbox';
+import AdminNotifications from './AdminNotifications';
 import AdminAccount from './AdminAccount';
 
 const NAV_ITEMS = [
@@ -32,6 +40,7 @@ const NAV_ITEMS = [
   { id: 'recipes', path: '/admin/recipes', label: 'Recipes', icon: BookOpen },
   { id: 'cms', path: '/admin/cms', label: 'Website CMS & Shipping', icon: Sliders },
   { id: 'inbox', path: '/admin/inbox', label: 'Inquiries & Subscribers', icon: Inbox },
+  { id: 'notifications', path: '/admin/notifications', label: 'Order Alerts & Push', icon: Bell },
   { id: 'account', path: '/admin/account', label: 'Account & Security', icon: ShieldCheck },
 ];
 
@@ -58,6 +67,8 @@ export default function AdminApp() {
   const [subscribers, setSubscribers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  const [pushActive, setPushActive] = useState(false);
+  const knownOrderIdsRef = useRef(null);
 
   const activeTab = tabFromPath(location.pathname);
 
@@ -103,6 +114,89 @@ export default function AdminApp() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Register granted FCM token, listen to foreground pushes, and poll for new incoming orders
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    let unsubForeground = () => {};
+
+    (async () => {
+      try {
+        const cfg = await api.getNotificationConfig().catch(() => ({}));
+        const existingToken = await getExistingFcmTokenIfGranted(cfg?.vapidKey || '');
+        if (existingToken && active) {
+          await api.registerFcmToken({
+            token: existingToken,
+            role: 'admin',
+            deviceLabel: `Admin (${navigator.platform || 'Web'})`,
+          });
+          setPushActive(true);
+        }
+        unsubForeground = await subscribeForegroundMessages((payload) => {
+          const title = payload?.notification?.title || payload?.data?.title || 'Pure देसी Alert';
+          const body = payload?.notification?.body || payload?.data?.body || '';
+          playOrderAlertChime();
+          notify(`${title}${body ? ` — ${body}` : ''}`);
+          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body, icon: '/logo.png' });
+          }
+          loadAll();
+        });
+      } catch {
+        // Non-blocking fallback when push is unsupported or denied
+      }
+    })();
+
+    const pollTimer = setInterval(async () => {
+      try {
+        const latestOrders = await api.getAllOrders();
+        if (!active || !Array.isArray(latestOrders)) return;
+        const latestIds = new Set(latestOrders.map((o) => o._id));
+        if (knownOrderIdsRef.current) {
+          const newOrders = latestOrders.filter((o) => !knownOrderIdsRef.current.has(o._id));
+          if (newOrders.length > 0) {
+            playOrderAlertChime();
+            const newest = newOrders[0];
+            notify(`New Incoming Order #${newest.orderNumber} (₹${newest.totalAmount})!`);
+            loadAll();
+          }
+        }
+        knownOrderIdsRef.current = latestIds;
+      } catch {
+        // Ignore transient polling errors
+      }
+    }, 20000);
+
+    return () => {
+      active = false;
+      clearInterval(pollTimer);
+      if (typeof unsubForeground === 'function') unsubForeground();
+    };
+  }, [token, notify, loadAll]);
+
+  useEffect(() => {
+    if (orders.length > 0 && !knownOrderIdsRef.current) {
+      knownOrderIdsRef.current = new Set(orders.map((o) => o._id));
+    }
+  }, [orders]);
+
+  const handleEnableAdminPush = async () => {
+    try {
+      const cfg = await api.getNotificationConfig().catch(() => ({}));
+      const fcmToken = await requestFcmToken(cfg?.vapidKey || '');
+      await api.registerFcmToken({
+        token: fcmToken,
+        role: 'admin',
+        deviceLabel: `Admin (${navigator.platform || 'Web'})`,
+      });
+      setPushActive(true);
+      playOrderAlertChime();
+      notify('Incoming order push alerts enabled!');
+    } catch (err) {
+      notify(err.message, true);
+    }
+  };
 
   const handleNavigate = (tabId) => {
     const target = NAV_ITEMS.find((n) => n.id === tabId);
@@ -305,21 +399,33 @@ export default function AdminApp() {
                 {currentItem.label}
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                {adminUser?.email || 'admin@puredesi.in'} • Live MongoDB Sync
+                {adminUser?.email || 'admin@puredesi.in'} • Live Laravel Sync
               </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={loadAll}
-            disabled={loading}
-            className="btn-outline"
-            style={{ padding: '0.48rem 0.95rem', fontSize: '0.8rem' }}
-          >
-            <RefreshCw size={14} className={loading ? 'spin-icon' : ''} />
-            {loading ? 'Syncing...' : 'Refresh'}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            {!pushActive && (
+              <button
+                type="button"
+                onClick={handleEnableAdminPush}
+                className="btn-primary"
+                style={{ padding: '0.48rem 0.9rem', fontSize: '0.78rem' }}
+              >
+                <Bell size={14} /> Enable Order Alerts
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={loadAll}
+              disabled={loading}
+              className="btn-outline"
+              style={{ padding: '0.48rem 0.95rem', fontSize: '0.8rem' }}
+            >
+              <RefreshCw size={14} className={loading ? 'spin-icon' : ''} />
+              {loading ? 'Syncing...' : 'Refresh'}
+            </button>
+          </div>
         </header>
 
         <main style={{ padding: '1.5rem', maxWidth: '1240px', width: '100%', margin: '0 auto' }}>
@@ -382,6 +488,9 @@ export default function AdminApp() {
               onRefresh={loadAll}
               notify={notify}
             />
+          )}
+          {activeTab === 'notifications' && (
+            <AdminNotifications notify={notify} />
           )}
           {activeTab === 'account' && (
             <AdminAccount adminUser={adminUser} notify={notify} />

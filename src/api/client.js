@@ -112,4 +112,19 @@ export const api = {
   deleteInquiry: (id) => apiRequest(`/inquiries/${id}`, { method: 'DELETE' }),
   getSubscribers: () => apiRequest('/subscribers'),
   deleteSubscriber: (id) => apiRequest(`/subscribers/${id}`, { method: 'DELETE' }),
+
+  // Firebase Push Notifications
+  getNotificationConfig: () => apiRequest('/notifications/config'),
+  registerFcmToken: (payload) =>
+    apiRequest('/notifications/register', { method: 'POST', body: JSON.stringify(payload) }),
+  unregisterFcmToken: (token) =>
+    apiRequest('/notifications/unregister', { method: 'POST', body: JSON.stringify({ token }) }),
+  getNotificationStatus: () => apiRequest('/notifications/status'),
+  sendTestNotification: (token = '') =>
+    apiRequest('/notifications/test', {
+      method: 'POST',
+      body: JSON.stringify(token ? { token } : {}),
+    }),
+  broadcastNotification: (payload) =>
+    apiRequest('/notifications/broadcast', { method: 'POST', body: JSON.stringify(payload) }),
 };

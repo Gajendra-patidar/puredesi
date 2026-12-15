@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -9,10 +9,12 @@ import {
   Lock,
   ArrowLeft,
   PackageCheck,
+  Bell,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { api } from '../api/client';
+import { getExistingFcmTokenIfGranted, requestFcmToken } from '../firebase/firebaseApp';
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -33,6 +35,39 @@ export default function CheckoutPage() {
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [sandboxModal, setSandboxModal] = useState(null);
+  const [fcmToken, setFcmToken] = useState('');
+  const [vapidKey, setVapidKey] = useState('');
+  const [pushOptedIn, setPushOptedIn] = useState(false);
+
+  useEffect(() => {
+    api
+      .getNotificationConfig()
+      .then(async (cfg) => {
+        const vk = cfg?.vapidKey || '';
+        setVapidKey(vk);
+        const existing = await getExistingFcmTokenIfGranted(vk);
+        if (existing) {
+          setFcmToken(existing);
+          setPushOptedIn(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleToggleOrderAlerts = async () => {
+    if (pushOptedIn) {
+      setPushOptedIn(false);
+      setFcmToken('');
+      return;
+    }
+    try {
+      const token = await requestFcmToken(vapidKey);
+      setFcmToken(token);
+      setPushOptedIn(true);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const [address, setAddress] = useState({
     fullName: '',
@@ -64,7 +99,11 @@ export default function CheckoutPage() {
 
     try {
       if (paymentMethod === 'cod') {
-        const res = await api.placeCodOrder({ items, shippingAddress: address });
+        const res = await api.placeCodOrder({
+          items,
+          shippingAddress: address,
+          ...(fcmToken ? { fcmToken } : {}),
+        });
         finalizeOrderSuccess(res.order);
         setSubmitting(false);
         return;
@@ -74,6 +113,7 @@ export default function CheckoutPage() {
       const { order, razorpayOrder, config } = await api.createRazorpayOrder({
         items,
         shippingAddress: address,
+        ...(fcmToken ? { fcmToken } : {}),
       });
 
       if (config.mode === 'sandbox') {
@@ -530,6 +570,32 @@ export default function CheckoutPage() {
                   {error}
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={handleToggleOrderAlerts}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.45rem',
+                  padding: '0.6rem 0.9rem',
+                  borderRadius: '12px',
+                  border: pushOptedIn ? '1.5px solid #143d29' : '1px dashed var(--border-warm)',
+                  background: pushOptedIn ? '#e3efe8' : 'var(--bg-ivory)',
+                  color: '#143d29',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  marginBottom: '0.85rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <Bell size={15} />
+                {pushOptedIn
+                  ? 'Live Order & Dispatch Push Alerts Enabled'
+                  : 'Notify Me on Dispatch & Delivery (Browser Push)'}
+              </button>
 
               <button
                 type="submit"

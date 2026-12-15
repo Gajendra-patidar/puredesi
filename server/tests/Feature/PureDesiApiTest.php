@@ -49,7 +49,7 @@ class PureDesiApiTest extends TestCase
             ->assertOk()
             ->json();
 
-        $this->assertCount(6, $products);
+        $this->assertCount(3, $products);
         $this->assertArrayHasKey('_id', $products[0]);
         $this->assertArrayHasKey('id', $products[0]);
         $this->assertEquals('a2-gir-cow-ghee', $products[0]['id']);
@@ -205,8 +205,8 @@ class PureDesiApiTest extends TestCase
                 'totalRevenue' => 1894,
                 'paidOrders' => 1,
                 'codOrders' => 1,
-                'productCount' => 6,
-                'activeProductCount' => 6,
+                'productCount' => 3,
+                'activeProductCount' => 3,
                 'recipeCount' => 3,
                 'pendingShipments' => 0,
             ]);
@@ -246,8 +246,8 @@ class PureDesiApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('isActive', false);
 
-        $this->assertCount(6, $this->getJson('/api/products')->assertOk()->json());
-        $this->assertCount(7, $this->getJson('/api/products?all=true')->assertOk()->json());
+        $this->assertCount(3, $this->getJson('/api/products')->assertOk()->json());
+        $this->assertCount(4, $this->getJson('/api/products?all=true')->assertOk()->json());
 
         $this->deleteJson("/api/products/{$createdProduct['_id']}", [], $headers)->assertOk();
 
@@ -307,5 +307,81 @@ class PureDesiApiTest extends TestCase
         $uploadedPath = public_path('uploads/products/' . $uploadRes->json('filename'));
         $this->assertFileExists($uploadedPath);
         File::delete($uploadedPath);
+    }
+
+    public function test_firebase_notification_registration_and_all_order_triggers(): void
+    {
+        $this->getJson('/api/notifications/config')
+            ->assertOk()
+            ->assertJsonPath('projectId', 'puredesi-19946');
+
+        // Anonymous callers cannot register admin role
+        $this->postJson('/api/notifications/register', [
+            'token' => 'fake_admin_attempt_token',
+            'role' => 'admin',
+        ])->assertStatus(403);
+
+        $headers = ['Authorization' => 'Bearer ' . $this->adminToken()];
+
+        // Admin registers device token
+        $this->postJson('/api/notifications/register', [
+            'token' => 'admin_device_token_abc',
+            'role' => 'admin',
+            'deviceLabel' => 'Admin Chrome',
+        ], $headers)->assertStatus(201)->assertJsonPath('device.role', 'admin');
+
+        // COD order with customer fcmToken triggers both admin and customer notification logs
+        $codRes = $this->postJson('/api/orders/cod', [
+            'items' => [
+                [
+                    'productId' => 'a2-gir-cow-ghee',
+                    'name' => 'A2 Gir Cow Cultured Bilona Ghee',
+                    'size' => '500 ml',
+                    'price' => 1190,
+                    'qty' => 1,
+                ],
+            ],
+            'shippingAddress' => [
+                'fullName' => 'Rohan Desai',
+                'email' => 'rohan@example.com',
+                'phone' => '9876543210',
+                'addressLine' => '7 Ashram Road',
+                'city' => 'Ahmedabad',
+                'state' => 'Gujarat',
+                'pincode' => '380009',
+            ],
+            'fcmToken' => 'customer_cod_token_xyz',
+        ])->assertStatus(201);
+
+        $order = $codRes->json('order');
+
+        // Status update, Shiprocket dispatch, and inquiry trigger notifications
+        $this->patchJson("/api/orders/{$order['_id']}/status", [
+            'orderStatus' => 'in_transit',
+        ], $headers)->assertOk();
+
+        $this->postJson("/api/orders/{$order['_id']}/shiprocket", [], $headers)->assertOk();
+
+        $this->postJson('/api/inquiries', [
+            'name' => 'Priya',
+            'email' => 'priya@example.com',
+            'topic' => 'Bulk Order',
+            'message' => 'Need 20 jars',
+        ])->assertStatus(201);
+
+        $this->postJson('/api/notifications/test', [], $headers)->assertOk();
+
+        $status = $this->getJson('/api/notifications/status', $headers)
+            ->assertOk()
+            ->assertJsonPath('adminDevices', 1)
+            ->assertJsonPath('customerDevices', 1)
+            ->json();
+
+        $events = array_column($status['recentLogs'], 'event');
+        $this->assertContains('order.placed', $events);
+        $this->assertContains('order.status_updated', $events);
+        $this->assertContains('order.shiprocket', $events);
+        $this->assertContains('inquiry.created', $events);
+        $this->assertContains('test.ping', $events);
     }
 }

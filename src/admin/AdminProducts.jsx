@@ -67,7 +67,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
   const [uploadingImage, setUploadingImage] = useState(false);
   const fileInputRef = useRef(null);
 
-  const availableCats = categories.length > 0 ? categories : ['A2 Cow Ghee', 'Buffalo Ghee', 'Spiced Ghee', 'Makhan & Paneer', 'Combos'];
+  const availableCats = categories.length > 0 ? categories : ['A2 Cow Ghee', 'Spiced Ghee', 'Combos'];
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

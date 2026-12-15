@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Recipe;
 use App\Models\Subscriber;
+use App\Services\FcmService;
 use App\Services\PricingService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\JsonResponse;
@@ -18,6 +19,7 @@ class OrderController extends Controller
     public function __construct(
         private readonly PricingService $pricing,
         private readonly ShiprocketService $shiprocket,
+        private readonly FcmService $fcm,
     ) {}
 
     public function placeCod(Request $request): JsonResponse
@@ -45,6 +47,15 @@ class OrderController extends Controller
 
         $this->shiprocket->syncOrderSafely($order, 'Pending Shiprocket sync');
         $order->save();
+
+        $this->fcm->registerCustomerOrderToken($order, $request->input('fcmToken'));
+        $this->fcm->notifyAdminsNewOrder($order, 'placed');
+        $this->fcm->notifyCustomerOrderUpdate(
+            $order,
+            'order.placed',
+            "Order #{$order->order_number} Confirmed!",
+            'Thank you for choosing Pure देसी. Your A2 Bilona Ghee order is being prepared for dispatch.'
+        );
 
         return response()->json(['order' => $order], 201);
     }
@@ -127,6 +138,8 @@ class OrderController extends Controller
 
         $allowedOrderStatuses = ['placed', 'packed', 'shipped', 'in_transit', 'delivered', 'cancelled'];
         $allowedPaymentStatuses = ['pending', 'paid', 'failed'];
+        $previousOrderStatus = $order->order_status;
+        $previousPaymentStatus = $order->payment_status;
 
         if ($request->filled('orderStatus')) {
             $orderStatus = (string) $request->input('orderStatus');
@@ -146,6 +159,26 @@ class OrderController extends Controller
 
         $order->save();
 
+        if ($order->order_status !== $previousOrderStatus) {
+            $messages = [
+                'packed' => ["Order #{$order->order_number} Packed", 'Your Pure देसी Bilona Ghee has been packed in eco-safe glass jars.'],
+                'shipped' => ["Order #{$order->order_number} Shipped", 'Your Pure देसी parcel has been dispatched via Shiprocket.'],
+                'in_transit' => ["Order #{$order->order_number} In Transit", 'Your Pure देसी parcel is on the way to your doorstep.'],
+                'delivered' => ["Order #{$order->order_number} Delivered!", 'Your Pure देसी Ghee has arrived. Enjoy pure Vedic nourishment!'],
+                'cancelled' => ["Order #{$order->order_number} Cancelled", 'Your order has been cancelled. Contact us if you need assistance.'],
+                'placed' => ["Order #{$order->order_number} Updated", 'Your order status has been updated to Placed.'],
+            ];
+            [$title, $body] = $messages[$order->order_status] ?? ["Order #{$order->order_number} Updated", "Status: {$order->order_status}"];
+            $this->fcm->notifyCustomerOrderUpdate($order, 'order.status_updated', $title, $body);
+        } elseif ($order->payment_status !== $previousPaymentStatus) {
+            $this->fcm->notifyCustomerOrderUpdate(
+                $order,
+                'order.payment_updated',
+                "Payment Update: #{$order->order_number}",
+                'Payment status is now ' . strtoupper((string) $order->payment_status) . '.'
+            );
+        }
+
         return response()->json($order);
     }
 
@@ -161,6 +194,19 @@ class OrderController extends Controller
             $order->shiprocket_info = $srInfo;
             $order->order_status = 'shipped';
             $order->save();
+
+            $awb = (string) ($srInfo['awbCode'] ?? '');
+            $courier = (string) ($srInfo['courierName'] ?? 'Shiprocket');
+            $body = $awb !== ''
+                ? "Dispatched via {$courier}. AWB: {$awb}."
+                : "Your order has been synced to {$courier} for pickup.";
+
+            $this->fcm->notifyCustomerOrderUpdate(
+                $order,
+                'order.shiprocket',
+                "Shiprocket Dispatched #{$order->order_number}",
+                $body
+            );
 
             return response()->json($order);
         } catch (\Throwable $e) {

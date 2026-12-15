@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\FcmService;
 use App\Services\PricingService;
 use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
@@ -16,6 +17,7 @@ class PaymentController extends Controller
         private readonly RazorpayService $razorpay,
         private readonly PricingService $pricing,
         private readonly ShiprocketService $shiprocket,
+        private readonly FcmService $fcm,
     ) {}
 
     public function config(): JsonResponse
@@ -53,6 +55,9 @@ class PaymentController extends Controller
                 'order_status' => 'placed',
             ]);
 
+            $this->fcm->registerCustomerOrderToken($order, $request->input('fcmToken'));
+            $this->fcm->notifyAdminsNewOrder($order, 'razorpay_initiated');
+
             return response()->json([
                 'order' => $order,
                 'razorpayOrder' => $rzpOrder,
@@ -78,7 +83,12 @@ class PaymentController extends Controller
 
         if (! $valid) {
             if ($orderId) {
-                Order::query()->whereKey($orderId)->update(['payment_status' => 'failed']);
+                $failedOrder = Order::query()->find($orderId);
+                if ($failedOrder) {
+                    $failedOrder->payment_status = 'failed';
+                    $failedOrder->save();
+                    $this->fcm->notifyAdminsPaymentFailed($failedOrder);
+                }
             }
 
             return response()->json(['message' => 'Razorpay signature verification failed'], 400);
@@ -99,6 +109,14 @@ class PaymentController extends Controller
 
         $this->shiprocket->syncOrderSafely($order, 'Shiprocket sync pending');
         $order->save();
+
+        $this->fcm->notifyAdminsNewOrder($order, 'razorpay_paid');
+        $this->fcm->notifyCustomerOrderUpdate(
+            $order,
+            'order.paid',
+            "Payment Verified: #{$order->order_number}",
+            'Your payment is confirmed and your Pure देसी Bilona Ghee is ready for Shiprocket dispatch!'
+        );
 
         return response()->json([
             'verified' => true,

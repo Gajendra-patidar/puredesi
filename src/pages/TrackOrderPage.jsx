@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell } from 'lucide-react';
 import { api } from '../api/client';
+import { requestFcmToken } from '../firebase/firebaseApp';
 
 const STEPS = [
   { key: 'placed', label: 'Order Placed', icon: Clock },
@@ -18,6 +19,25 @@ export default function TrackOrderPage() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [alertSubscribed, setAlertSubscribed] = useState(false);
+
+  const handleEnableTrackingAlerts = async () => {
+    if (!result?.order) return;
+    try {
+      const cfg = await api.getNotificationConfig().catch(() => ({}));
+      const token = await requestFcmToken(cfg?.vapidKey || '');
+      await api.registerFcmToken({
+        token,
+        role: 'customer',
+        orderNumber: result.order.orderNumber,
+        email: result.order.shippingAddress?.email || '',
+        deviceLabel: 'Order Tracker Browser',
+      });
+      setAlertSubscribed(true);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const runSearch = async (qVal) => {
     const trimmed = String(qVal || '').trim();
@@ -197,10 +217,21 @@ export default function TrackOrderPage() {
               })}
             </div>
 
-            <div style={{ fontSize: '0.88rem', color: 'var(--ink-700)' }}>
-              <strong>Delivery Destination:</strong> {result.order.shippingAddress.fullName},{' '}
-              {result.order.shippingAddress.city}, {result.order.shippingAddress.state} -{' '}
-              {result.order.shippingAddress.pincode}
+            <div style={{ fontSize: '0.88rem', color: 'var(--ink-700)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.8rem' }}>
+              <div>
+                <strong>Delivery Destination:</strong> {result.order.shippingAddress.fullName},{' '}
+                {result.order.shippingAddress.city}, {result.order.shippingAddress.state} -{' '}
+                {result.order.shippingAddress.pincode}
+              </div>
+              <button
+                type="button"
+                onClick={handleEnableTrackingAlerts}
+                className="btn-outline"
+                style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+              >
+                <Bell size={14} />
+                {alertSubscribed ? 'Live Push Updates Active' : 'Get Live Push Updates'}
+              </button>
             </div>
           </div>
         )}

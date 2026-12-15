@@ -20,4 +20,11 @@ return [
         'password' => env('SHIPROCKET_PASSWORD', ''),
         'pickup_location' => env('SHIPROCKET_PICKUP_LOCATION', 'Primary'),
     ],
+
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID', 'puredesi-19946'),
+        'credentials_path' => env('FIREBASE_CREDENTIALS_PATH', storage_path('app/firebase-service-account.json')),
+        'service_account_json' => env('FIREBASE_SERVICE_ACCOUNT_JSON', ''),
+        'vapid_key' => env('FIREBASE_VAPID_KEY', ''),
+    ],
 ];

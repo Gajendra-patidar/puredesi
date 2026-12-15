@@ -49,8 +49,8 @@ export default function ShopPage() {
             Shop Pure देसी Dairy
           </h1>
           <p className="section-subtitle">
-            Hand-churned A2 Gir Cow Ghee,, Ayurvedic Haldi Ghee, and dawn-fresh
-            Makhan & Paneer—packed in eco-safe glass jars.
+            Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive
+            ghee combos—packed in eco-safe glass jars.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function ShopPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Gir cow ghee, makhan, haldi..."
+              placeholder="Search A2 Gir cow ghee, haldi ghee, combos..."
               style={{
                 width: '100%',
                 padding: '0.68rem 1rem 0.68rem 2.5rem',
