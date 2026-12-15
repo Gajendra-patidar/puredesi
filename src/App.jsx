@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
 import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
@@ -14,7 +15,8 @@ import LabReportsPage from './pages/LabReportsPage';
 import ContactPage from './pages/ContactPage';
 import CheckoutPage from './pages/CheckoutPage';
 import TrackOrderPage from './pages/TrackOrderPage';
-import AdminPage from './pages/AdminPage';
+
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,7 +26,7 @@ function ScrollToTop() {
   return null;
 }
 
-function AnimatedRoutes() {
+function StorefrontRoutes() {
   const location = useLocation();
   return (
     <AnimatePresence mode="wait">
@@ -38,27 +40,61 @@ function AnimatedRoutes() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/track-order" element={<TrackOrderPage />} />
-        <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
     </AnimatePresence>
   );
 }
 
+function AppShell() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div
+            style={{
+              minHeight: '100vh',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#0e2c1d',
+              color: '#f6dfad',
+              fontWeight: 600,
+            }}
+          >
+            Loading Pure देसी Admin Panel...
+          </div>
+        }
+      >
+        <AdminApp />
+      </Suspense>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Navbar />
+      <CartDrawer />
+      <main style={{ flex: 1 }}>
+        <StorefrontRoutes />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <ScrollToTop />
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-          <Navbar />
-          <CartDrawer />
-          <main style={{ flex: 1 }}>
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
-      </CartProvider>
+      <SiteSettingsProvider>
+        <CartProvider>
+          <ScrollToTop />
+          <AppShell />
+        </CartProvider>
+      </SiteSettingsProvider>
     </BrowserRouter>
   );
 }

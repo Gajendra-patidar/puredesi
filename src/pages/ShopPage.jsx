@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { CATEGORIES } from '../data/products';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useProducts } from '../hooks/useProducts';
 
 export default function ShopPage() {
@@ -10,6 +10,7 @@ export default function ShopPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const { products } = useProducts();
+  const { categories } = useSiteSettings();
 
   const visibleProducts = useMemo(() => {
     let list = products.filter((p) => {
@@ -120,7 +121,7 @@ export default function ShopPage() {
 
         {/* Category Pills */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', marginBottom: '2.2rem' }}>
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const active = cat === selectedCat;
             return (
               <button

@@ -1,23 +1,19 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, FileCheck2, Search } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
-
-const LAB_METRICS = [
-  { test: 'A2 Beta-Casein Purity', result: '100% A2A2 Verified', standard: 'PCR DNA Assay' },
-  { test: 'RM Value (Reichert-Meissl)', result: '29.4 (Pure Milk Fat)', standard: 'FSSAI >= 26.0' },
-  { test: 'Moisture Content', result: '0.18%', standard: 'Max 0.30%' },
-  { test: 'Vegetable Oil / Vanaspati', result: 'Not Detected (0%)', standard: 'Baudouin & Phytosterol Test' },
-  { test: 'Antibiotics & Oxytocin', result: 'Not Detected (0%)', standard: 'LC-MS/MS Screening' },
-];
+import { useProducts } from '../hooks/useProducts';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function LabReportsPage() {
   const [batchQuery, setBatchQuery] = useState('');
+  const { products } = useProducts();
+  const { settings } = useSiteSettings();
+  const labMetrics = settings.labMetrics || [];
 
-  const matchedBatches = PRODUCTS.filter(
+  const matchedBatches = products.filter(
     (p) =>
       !batchQuery.trim() ||
-      p.batchNo.toLowerCase().includes(batchQuery.toLowerCase()) ||
+      (p.batchNo || '').toLowerCase().includes(batchQuery.toLowerCase()) ||
       p.name.toLowerCase().includes(batchQuery.toLowerCase())
   );
 
@@ -50,7 +46,7 @@ export default function LabReportsPage() {
             marginBottom: '3rem',
           }}
         >
-          {LAB_METRICS.map((m) => (
+          {labMetrics.map((m) => (
             <div
               key={m.test}
               style={{

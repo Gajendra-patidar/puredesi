@@ -13,6 +13,8 @@ dist-ssr
 *.local
 .env
 server/.env
+server/public/uploads/
+server/database/*.sqlite
 
 # Editor directories and files
 .vscode/*

@@ -8,4 +8,9 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: {
+    proxy: {
+      '/uploads': 'http://localhost:5000',
+    },
+  },
 })

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Menu, X, ShieldCheck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -11,11 +12,11 @@ const NAV_LINKS = [
   { to: '/recipes', label: 'Recipes' },
   { to: '/track-order', label: 'Track Order' },
   { to: '/contact', label: 'Contact' },
-  { to: '/admin', label: 'Admin' },
 ];
 
 export default function Navbar() {
   const { totalCount, setIsOpen } = useCart();
+  const { settings } = useSiteSettings();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -50,7 +51,7 @@ export default function Navbar() {
       >
         <ShieldCheck size={14} color="#e5a93b" />
         <span>
-          Fresh Dawn Bilona Batch Ready • Free Shipping Above ₹999 • 100% Lab-Tested A2 Gir Cow Ghee
+          {settings.announcementText}
         </span>
       </div>
 

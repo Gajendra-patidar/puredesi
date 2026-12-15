@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, CheckCircle2, Send } from 'lucide-react';
 import { api } from '../api/client';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function ContactPage() {
+  const { settings } = useSiteSettings();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -54,18 +56,18 @@ export default function ContactPage() {
               {[
                 {
                   icon: <MapPin size={20} color="#c88a1e" />,
-                  title: 'Pure Desi Gaushala & Bilona Kendra',
-                  text: 'Survey 104, Bhavnagar Highway, Gujarat 364001',
+                  title: settings.contact.gaushalaName,
+                  text: settings.contact.address,
                 },
                 {
                   icon: <Phone size={20} color="#c88a1e" />,
                   title: 'Kitchen Care & Wholesale',
-                  text: '+91 98250 14321 (Mon–Sat, 9 AM – 7 PM)',
+                  text: `${settings.contact.phone} (${settings.contact.hours})`,
                 },
                 {
                   icon: <Mail size={20} color="#c88a1e" />,
                   title: 'Email Us',
-                  text: 'namaste@puredesi.in',
+                  text: settings.contact.email,
                 },
               ].map((item) => (
                 <div

@@ -1,14 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import { api } from '../api/client';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const { settings } = useSiteSettings();
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;
+    try {
+      await api.subscribeNewsletter(email.trim(), 'footer');
+    } catch {
+      // Allow graceful confirmation if offline
+    }
     setSubscribed(true);
     setEmail('');
   };
@@ -50,8 +58,7 @@ export default function Footer() {
               />
             </div>
             <p style={{ fontSize: '0.9rem', color: '#d7cdb8', lineHeight: 1.65, maxWidth: '300px' }}>
-              Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee, Murrah Buffalo
-              Ghee, and dawn-churned Makhan directly from chemical-free Indian pastures.
+              {settings.footer.tagline}
             </p>
           </div>
 
@@ -77,15 +84,15 @@ export default function Footer() {
             <div style={{ display: 'grid', gap: '0.75rem', fontSize: '0.88rem', color: '#d7cdb8' }}>
               <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start' }}>
                 <MapPin size={16} color="#e5a93b" style={{ flexShrink: 0, marginTop: '3px' }} />
-                <span>Pure Desi Gaushala & Bilona Kendra, Bhavnagar Highway, Gujarat 364001</span>
+                <span>{settings.contact.gaushalaName}, {settings.contact.address}</span>
               </div>
               <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
                 <Phone size={16} color="#e5a93b" />
-                <span>+91 98250 14321 (Mon–Sat, 9am–7pm)</span>
+                <span>{settings.contact.phone} ({settings.contact.hours})</span>
               </div>
               <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
                 <Mail size={16} color="#e5a93b" />
-                <span>namaste@puredesi.in</span>
+                <span>{settings.contact.email}</span>
               </div>
             </div>
           </div>
@@ -155,8 +162,8 @@ export default function Footer() {
             color: '#b6ac98',
           }}
         >
-          <span>© {new Date().getFullYear()} Pure देसी (Pure Desi) Organic Dairy. All rights reserved.</span>
-          <span>FSSAI Certified • 100% A2A2 Tested Herd • Glass Jar Packed</span>
+          <span>© {new Date().getFullYear()} {settings.brandName} (Pure Desi) Organic Dairy. All rights reserved.</span>
+          <span>{settings.footer.certificationsText}</span>
         </div>
       </div>
     </footer>

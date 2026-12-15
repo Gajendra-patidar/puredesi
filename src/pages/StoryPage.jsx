@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Check, X, ArrowRight } from 'lucide-react';
-import { BILONA_STEPS } from '../data/products';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const COMPARISON = [
   { feature: 'Raw Material', pureDesi: 'Whole Cultured A2 Curd (Dahi)', commercial: 'Skimmed Milk Cream / Malai' },
@@ -12,6 +12,8 @@ const COMPARISON = [
 ];
 
 export default function StoryPage() {
+  const { settings } = useSiteSettings();
+  const bilonaSteps = settings.bilonaSteps || [];
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -87,7 +89,7 @@ export default function StoryPage() {
           </div>
 
           <div style={{ display: 'grid', gap: '0.9rem' }}>
-            {BILONA_STEPS.map((s) => (
+            {bilonaSteps.map((s) => (
               <div
                 key={s.step}
                 style={{

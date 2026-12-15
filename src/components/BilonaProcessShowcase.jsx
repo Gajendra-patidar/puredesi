@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { BILONA_STEPS } from '../data/products';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function BilonaProcessShowcase() {
+  const { settings } = useSiteSettings();
+  const steps = settings.bilonaSteps?.length ? settings.bilonaSteps : [];
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = BILONA_STEPS[activeIdx];
+  const current = steps[activeIdx] || steps[0];
+  if (!current) return null;
 
   return (
     <section className="section-pad" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
@@ -91,7 +94,7 @@ export default function BilonaProcessShowcase() {
 
               {/* Step Pills */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '1.25rem' }}>
-                {BILONA_STEPS.map((s, idx) => {
+                {steps.map((s, idx) => {
                   const active = idx === activeIdx;
                   return (
                     <button

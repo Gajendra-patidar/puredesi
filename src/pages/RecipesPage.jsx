@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Clock, Sparkles, ArrowRight } from 'lucide-react';
-import { RECIPES } from '../data/products';
+import { useRecipes } from '../hooks/useRecipes';
 
 export default function RecipesPage() {
+  const { recipes } = useRecipes();
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -63,9 +64,9 @@ export default function RecipesPage() {
             gap: '1.75rem',
           }}
         >
-          {RECIPES.map((recipe, idx) => (
+          {recipes.map((recipe, idx) => (
             <motion.article
-              key={recipe.id}
+              key={recipe._id || recipe.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

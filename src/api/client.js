@@ -1,4 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:5000/api' : '/api');
 
 export function getAdminToken() {
   return localStorage.getItem('puredesi_admin_token') || '';
@@ -33,6 +35,11 @@ export async function apiRequest(path, options = {}) {
 }
 
 export const api = {
+  // Site Settings (CMS & Store Config)
+  getSiteSettings: () => apiRequest('/settings'),
+  updateSiteSettings: (payload) =>
+    apiRequest('/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+
   // Products
   getProducts: (all = false) => apiRequest(`/products${all ? '?all=true' : ''}`),
   getProductBySlug: (slug) => apiRequest(`/products/${slug}`),
@@ -41,6 +48,29 @@ export const api = {
   updateProduct: (id, payload) =>
     apiRequest(`/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteProduct: (id) => apiRequest(`/products/${id}`, { method: 'DELETE' }),
+  uploadProductImage: async (file) => {
+    const token = getAdminToken();
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`${API_BASE}/upload/product-image`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Upload error (${res.status})`);
+    }
+    return data;
+  },
+
+  // Recipes
+  getRecipes: (all = false) => apiRequest(`/recipes${all ? '?all=true' : ''}`),
+  createRecipe: (payload) =>
+    apiRequest('/recipes', { method: 'POST', body: JSON.stringify(payload) }),
+  updateRecipe: (id, payload) =>
+    apiRequest(`/recipes/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteRecipe: (id) => apiRequest(`/recipes/${id}`, { method: 'DELETE' }),
 
   // Payments & Checkout
   createRazorpayOrder: (payload) =>
@@ -57,20 +87,29 @@ export const api = {
     apiRequest('/orders/cod', { method: 'POST', body: JSON.stringify(payload) }),
   trackOrder: (query) => apiRequest(`/orders/track/${encodeURIComponent(query)}`),
 
-  // Inquiries
+  // Inquiries & Subscribers
   submitInquiry: (payload) =>
     apiRequest('/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
+  subscribeNewsletter: (email, source = 'footer') =>
+    apiRequest('/subscribers', { method: 'POST', body: JSON.stringify({ email, source }) }),
 
-  // Admin
+  // Admin Auth & Dashboard
   loginAdmin: (payload) =>
     apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+  getAdminMe: () => apiRequest('/auth/me'),
+  changeAdminPassword: (payload) =>
+    apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify(payload) }),
   getAdminStats: () => apiRequest('/orders/admin/stats'),
   getAllOrders: () => apiRequest('/orders'),
   updateOrderStatus: (id, payload) =>
     apiRequest(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify(payload) }),
   pushOrderToShiprocket: (id) =>
     apiRequest(`/orders/${id}/shiprocket`, { method: 'POST' }),
+  deleteOrder: (id) => apiRequest(`/orders/${id}`, { method: 'DELETE' }),
   getAllInquiries: () => apiRequest('/inquiries'),
   updateInquiryStatus: (id, status) =>
     apiRequest(`/inquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+  deleteInquiry: (id) => apiRequest(`/inquiries/${id}`, { method: 'DELETE' }),
+  getSubscribers: () => apiRequest('/subscribers'),
+  deleteSubscriber: (id) => apiRequest(`/subscribers/${id}`, { method: 'DELETE' }),
 };

@@ -11,6 +11,7 @@ import {
   PackageCheck,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { api } from '../api/client';
 
 function loadRazorpayScript() {
@@ -26,6 +27,7 @@ function loadRazorpayScript() {
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
+  const { settings } = useSiteSettings();
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +44,9 @@ export default function CheckoutPage() {
     pincode: '',
   });
 
-  const shippingFee = subtotal >= 999 || subtotal === 0 ? 0 : 79;
+  const threshold = Number(settings.freeShippingThreshold ?? 999);
+  const stdFee = Number(settings.shippingFee ?? 79);
+  const shippingFee = subtotal >= threshold || subtotal === 0 ? 0 : stdFee;
   const totalAmount = subtotal + shippingFee;
 
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
@@ -119,7 +123,7 @@ export default function CheckoutPage() {
     } catch (err) {
       setError(
         err.message.includes('Failed to fetch')
-          ? 'Backend server not reachable at http://localhost:5000. Please start the MERN server (cd server && npm run dev).'
+          ? 'Backend server not reachable at http://localhost:5000. Please start the Laravel server (cd server && php artisan serve --port=5000).'
           : err.message
       );
       setSubmitting(false);

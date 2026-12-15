@@ -7,20 +7,17 @@ import HeroVideoBackground from '../components/motions/HeroVideoBackground';
 import ProductGifShowcase from '../components/ProductGifShowcase';
 import BilonaProcessShowcase from '../components/BilonaProcessShowcase';
 import ProductCard from '../components/ProductCard';
-import { CATEGORIES } from '../data/products';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useProducts } from '../hooks/useProducts';
-
-const MARQUEE_ITEMS = [
-  '30 Litres A2 Milk = 1 Litre Bilona Ghee',
-  '100% Free-Grazing Indigenous Gir Cows',
-  'Hand-Churned in Earthen Matkas Before Dawn',
-  'Lab-Tested Zero Adulteration & A2A2 Purity',
-  'UV-Safe Eco Glass Jars • Zero Plastic',
-];
 
 export default function HomePage() {
   const [activeCat, setActiveCat] = useState('All');
   const { products } = useProducts();
+  const { settings, categories } = useSiteSettings();
+  const hero = settings.hero;
+  const marqueeItems =
+    settings.marqueeItems?.length > 0 ? settings.marqueeItems : ['100% Free-Grazing Indigenous Gir Cows'];
+  const heritageBanner = settings.heritageBanner;
 
   const filteredProducts =
     activeCat === 'All' ? products : products.filter((p) => p.category === activeCat);
@@ -59,7 +56,7 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <span className="eyebrow">Vedic Bilona Dairy • Gujarat & Haryana</span>
+            <span className="eyebrow">{hero.eyebrow}</span>
             <h1
               style={{
                 fontSize: 'clamp(2.7rem, 5.2vw, 4.35rem)',
@@ -69,10 +66,10 @@ export default function HomePage() {
                 fontWeight: 700,
               }}
             >
-              Liquid Gold,
+              {hero.titleLine1}
               <br />
               <span style={{ color: 'var(--gold-600)', fontStyle: 'italic' }}>
-                Churned at Dawn.
+                {hero.titleHighlight}
               </span>
             </h1>
             <p
@@ -84,18 +81,16 @@ export default function HomePage() {
                 lineHeight: 1.65,
               }}
             >
-              Experience <strong>Pure देसी</strong> — authentic A2 Gir Cow Bilona Ghee, Murrah
-              Buffalo Ghee, and earthen-pot Makhan crafted from cultured whole curd, never cream.
-              One warm drop on your phulka roti awakens generations of nourishment.
+              {hero.description}
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem', marginBottom: '2rem' }}>
               <Link to="/shop" className="btn-primary">
-                Shop Pure Bilona Ghee
+                {hero.primaryCtaText}
                 <ArrowRight size={17} />
               </Link>
               <Link to="/our-story" className="btn-outline">
-                Explore Our Bilona Craft
+                {hero.secondaryCtaText}
               </Link>
             </div>
 
@@ -110,11 +105,7 @@ export default function HomePage() {
                 maxWidth: '480px',
               }}
             >
-              {[
-                { val: '30:1', label: 'A2 Milk to Ghee Ratio' },
-                { val: '100%', label: 'Grass-Fed Gir Herd' },
-                { val: '4.9★', label: '3,500+ Happy Kitchens' },
-              ].map((stat) => (
+              {(hero.stats || []).map((stat) => (
                 <div key={stat.label}>
                   <div
                     className="font-serif"
@@ -153,7 +144,7 @@ export default function HomePage() {
         }}
       >
         <div className="marquee-track">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((text, idx) => (
+          {[...marqueeItems, ...marqueeItems].map((text, idx) => (
             <span
               key={idx}
               style={{
@@ -203,7 +194,7 @@ export default function HomePage() {
 
           {/* Category Filter Pills */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', marginBottom: '2.2rem' }}>
-            {CATEGORIES.map((cat) => {
+            {categories.map((cat) => {
               const active = cat === activeCat;
               return (
                 <button
@@ -346,7 +337,7 @@ export default function HomePage() {
             }}
           >
             <img
-              src="/images/farm-heritage.jpg"
+              src={heritageBanner.image || '/images/farm-heritage.jpg'}
               alt="Pure Desi Gir Cow Farm"
               style={{
                 position: 'absolute',
@@ -374,14 +365,13 @@ export default function HomePage() {
                   color: '#f6dfad',
                 }}
               >
-                Transparent Batch Traceability
+                {heritageBanner.eyebrow}
               </span>
               <h2 style={{ fontSize: 'clamp(2rem, 3.6vw, 2.9rem)', margin: '0.5rem 0 1rem', lineHeight: 1.1 }}>
-                Meet the Cows & Farmers Behind Every Jar
+                {heritageBanner.title}
               </h2>
               <p style={{ fontSize: '0.98rem', color: '#e5dcc8', marginBottom: '1.6rem' }}>
-                Every Pure देसी jar carries a batch code linked to independent NABL lab reports
-                verifying A2 beta-casein purity, fatty acid profile, and zero adulteration.
+                {heritageBanner.description}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem' }}>
                 <Link to="/lab-reports" className="btn-gold">

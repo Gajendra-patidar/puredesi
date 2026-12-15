@@ -2,14 +2,19 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingBag, Truck } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function CartDrawer() {
   const { items, isOpen, setIsOpen, updateQty, removeItem, subtotal, totalSavings } = useCart();
+  const { settings } = useSiteSettings();
   const navigate = useNavigate();
 
-  const freeShippingThreshold = 999;
+  const freeShippingThreshold = Number(settings.freeShippingThreshold ?? 999);
   const remaining = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+  const progressPct =
+    freeShippingThreshold > 0
+      ? Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100))
+      : 100;
 
   const handleCheckout = () => {
     setIsOpen(false);

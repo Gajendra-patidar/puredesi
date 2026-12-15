@@ -1,0 +1,82 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\InquiryController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\RecipeController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\SubscriberController;
+use App\Http\Controllers\Api\UploadController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', HealthController::class);
+
+// Auth
+Route::prefix('auth')->group(function (): void {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/change-password', [AuthController::class, 'changePassword']);
+    });
+});
+
+// Products
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{slug}', [ProductController::class, 'show']);
+Route::middleware('admin')->group(function (): void {
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::put('/products/{id}', [ProductController::class, 'update']);
+    Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+});
+
+// Payments (Razorpay)
+Route::prefix('payments')->group(function (): void {
+    Route::get('/config', [PaymentController::class, 'config']);
+    Route::post('/razorpay/create-order', [PaymentController::class, 'createRazorpayOrder']);
+    Route::post('/razorpay/verify', [PaymentController::class, 'verifyRazorpay']);
+});
+
+// Orders & Shiprocket
+Route::post('/orders/cod', [OrderController::class, 'placeCod']);
+Route::get('/orders/track/{query}', [OrderController::class, 'track']);
+Route::middleware('admin')->group(function (): void {
+    Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+    Route::post('/orders/{id}/shiprocket', [OrderController::class, 'pushShiprocket']);
+    Route::delete('/orders/{id}', [OrderController::class, 'destroy']);
+});
+
+// Inquiries
+Route::post('/inquiries', [InquiryController::class, 'store']);
+Route::middleware('admin')->group(function (): void {
+    Route::get('/inquiries', [InquiryController::class, 'index']);
+    Route::patch('/inquiries/{id}', [InquiryController::class, 'updateStatus']);
+    Route::delete('/inquiries/{id}', [InquiryController::class, 'destroy']);
+});
+
+// Site Settings (CMS & Shipping)
+Route::get('/settings', [SettingsController::class, 'show']);
+Route::put('/settings', [SettingsController::class, 'update'])->middleware('admin');
+
+// Recipes
+Route::get('/recipes', [RecipeController::class, 'index']);
+Route::middleware('admin')->group(function (): void {
+    Route::post('/recipes', [RecipeController::class, 'store']);
+    Route::put('/recipes/{id}', [RecipeController::class, 'update']);
+    Route::delete('/recipes/{id}', [RecipeController::class, 'destroy']);
+});
+
+// Subscribers
+Route::post('/subscribers', [SubscriberController::class, 'store']);
+Route::middleware('admin')->group(function (): void {
+    Route::get('/subscribers', [SubscriberController::class, 'index']);
+    Route::delete('/subscribers/{id}', [SubscriberController::class, 'destroy']);
+});
+
+// Uploads
+Route::post('/upload/product-image', [UploadController::class, 'uploadProductImage'])
+    ->middleware('admin');

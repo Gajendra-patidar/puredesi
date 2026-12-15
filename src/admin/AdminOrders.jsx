@@ -1,0 +1,369 @@
+import { useState, useMemo } from 'react';
+import { Search, Truck, ChevronDown, ChevronUp, Trash2, MapPin } from 'lucide-react';
+import { api } from '../api/client';
+import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
+
+export default function AdminOrders({ orders, onRefresh, notify }) {
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [paymentFilter, setPaymentFilter] = useState('all');
+  const [expandedId, setExpandedId] = useState(null);
+  const [busyId, setBusyId] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return orders.filter((o) => {
+      if (statusFilter !== 'all' && o.orderStatus !== statusFilter) return false;
+      if (paymentFilter !== 'all' && o.paymentStatus !== paymentFilter) return false;
+      if (!q) return true;
+      return (
+        o.orderNumber?.toLowerCase().includes(q) ||
+        o.shippingAddress?.fullName?.toLowerCase().includes(q) ||
+        o.shippingAddress?.phone?.toLowerCase().includes(q) ||
+        o.shippingAddress?.email?.toLowerCase().includes(q) ||
+        o.shiprocketInfo?.awbCode?.toLowerCase().includes(q)
+      );
+    });
+  }, [orders, search, statusFilter, paymentFilter]);
+
+  const handleStatusUpdate = async (orderId, patch) => {
+    setBusyId(orderId);
+    try {
+      await api.updateOrderStatus(orderId, patch);
+      notify('Order updated');
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handlePushShiprocket = async (orderId) => {
+    setBusyId(orderId);
+    try {
+      await api.pushOrderToShiprocket(orderId);
+      notify('Order pushed to Shiprocket');
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleDeleteOrder = async (order) => {
+    if (!window.confirm(`Delete order #${order.orderNumber}? This cannot be undone.`)) return;
+    setBusyId(order._id);
+    try {
+      await api.deleteOrder(order._id);
+      notify(`Deleted order #${order.orderNumber}`);
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  return (
+    <div style={{ display: 'grid', gap: '1.1rem' }}>
+      {/* Filters Bar */}
+      <div
+        style={{
+          ...cardBox,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '0.8rem',
+          alignItems: 'center',
+        }}
+      >
+        <div style={{ position: 'relative', flex: '1 1 240px' }}>
+          <Search
+            size={16}
+            color="#6e6659"
+            style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search order #, customer, phone, AWB..."
+            style={{ ...inputStyle, paddingLeft: '2.3rem' }}
+          />
+        </div>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          style={{ ...inputStyle, width: 'auto', minWidth: '150px' }}
+        >
+          <option value="all">All Order Status</option>
+          <option value="placed">Placed</option>
+          <option value="packed">Packed</option>
+          <option value="shipped">Shipped</option>
+          <option value="in_transit">In Transit</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+
+        <select
+          value={paymentFilter}
+          onChange={(e) => setPaymentFilter(e.target.value)}
+          style={{ ...inputStyle, width: 'auto', minWidth: '150px' }}
+        >
+          <option value="all">All Payments</option>
+          <option value="paid">Paid</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+
+      {/* Orders List */}
+      {filtered.length === 0 ? (
+        <div style={cardBox}>No matching orders found.</div>
+      ) : (
+        filtered.map((order) => {
+          const isOpen = expandedId === order._id;
+          const os = STATUS_COLORS[order.orderStatus] || STATUS_COLORS.placed;
+          const ps = STATUS_COLORS[order.paymentStatus] || STATUS_COLORS.pending;
+
+          return (
+            <div key={order._id} style={cardBox}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                  gap: '1rem',
+                }}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                    <strong style={{ fontSize: '1.1rem', color: 'var(--forest-800)' }}>
+                      #{order.orderNumber}
+                    </strong>
+                    <span
+                      style={{
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '999px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        background: os.bg,
+                        color: os.text,
+                      }}
+                    >
+                      {order.orderStatus}
+                    </span>
+                    <span
+                      style={{
+                        padding: '0.2rem 0.6rem',
+                        borderRadius: '999px',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        background: ps.bg,
+                        color: ps.text,
+                      }}
+                    >
+                      {order.paymentMethod?.toUpperCase()} • {order.paymentStatus}
+                    </span>
+                  </div>
+
+                  <div style={{ fontSize: '0.88rem', color: 'var(--ink-900)', marginTop: '0.35rem' }}>
+                    {order.shippingAddress?.fullName} • {order.shippingAddress?.phone} •{' '}
+                    <span style={{ color: 'var(--ink-500)' }}>{order.shippingAddress?.email}</span>
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
+                    {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
+                    {order.shippingAddress?.pincode} •{' '}
+                    {new Date(order.createdAt).toLocaleString('en-IN')}
+                  </div>
+                </div>
+
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontWeight: 700, fontSize: '1.2rem', color: 'var(--forest-800)' }}>
+                    ₹{order.totalAmount}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isOpen ? null : order._id)}
+                    style={{
+                      marginTop: '0.35rem',
+                      background: 'var(--bg-parchment)',
+                      border: '1px solid var(--border-warm)',
+                      borderRadius: '999px',
+                      padding: '0.3rem 0.75rem',
+                      fontSize: '0.76rem',
+                      fontWeight: 600,
+                      color: 'var(--forest-800)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                    }}
+                  >
+                    {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                    {isOpen ? 'Hide Details' : `View ${order.items?.length || 0} Item(s)`}
+                  </button>
+                </div>
+              </div>
+
+              {/* Expanded Details */}
+              {isOpen && (
+                <div
+                  style={{
+                    marginTop: '1rem',
+                    padding: '1rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-ivory)',
+                    border: '1px solid var(--border-warm)',
+                    display: 'grid',
+                    gap: '0.9rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--ink-500)', marginBottom: '0.45rem' }}>
+                      ORDERED ITEMS
+                    </div>
+                    <div style={{ display: 'grid', gap: '0.4rem' }}>
+                      {(order.items || []).map((item, idx) => (
+                        <div
+                          key={`${item.productId}-${idx}`}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '0.86rem',
+                          }}
+                        >
+                          <span>
+                            <strong>{item.name}</strong> ({item.size}) × {item.qty}
+                          </span>
+                          <span style={{ fontWeight: 700 }}>₹{item.price * item.qty}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div
+                      style={{
+                        borderTop: '1px dashed var(--border-warm)',
+                        marginTop: '0.5rem',
+                        paddingTop: '0.45rem',
+                        fontSize: '0.82rem',
+                        color: 'var(--ink-700)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>
+                        Subtotal: ₹{order.subtotal} • Shipping: ₹{order.shippingFee}
+                      </span>
+                      <strong>Total: ₹{order.totalAmount}</strong>
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: '0.83rem', color: 'var(--ink-700)' }}>
+                    <MapPin size={14} style={{ display: 'inline', verticalAlign: 'middle' }} />{' '}
+                    <strong>Full Address:</strong> {order.shippingAddress?.addressLine},{' '}
+                    {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
+                    {order.shippingAddress?.pincode}
+                  </div>
+
+                  {order.paymentInfo?.razorpayPaymentId && (
+                    <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
+                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code> • Payment:{' '}
+                      <code>{order.paymentInfo.razorpayPaymentId}</code>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Actions Footer */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.8rem',
+                  marginTop: '0.9rem',
+                  paddingTop: '0.8rem',
+                  borderTop: '1px solid var(--border-warm)',
+                }}
+              >
+                <div style={{ fontSize: '0.83rem' }}>
+                  <strong>Shiprocket:</strong>{' '}
+                  {order.shiprocketInfo?.synced ? (
+                    <span style={{ color: '#1e5439', fontWeight: 600 }}>
+                      AWB {order.shiprocketInfo.awbCode || order.shiprocketInfo.shipmentId} (
+                      {order.shiprocketInfo.courierName})
+                    </span>
+                  ) : (
+                    <span style={{ color: '#9c4a2b' }}>
+                      {order.shiprocketInfo?.statusText || 'Not Dispatched'}
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                  <select
+                    disabled={busyId === order._id}
+                    value={order.orderStatus}
+                    onChange={(e) => handleStatusUpdate(order._id, { orderStatus: e.target.value })}
+                    style={{ ...inputStyle, width: 'auto', padding: '0.4rem 0.7rem', fontSize: '0.8rem' }}
+                    aria-label="Order status"
+                  >
+                    <option value="placed">placed</option>
+                    <option value="packed">packed</option>
+                    <option value="shipped">shipped</option>
+                    <option value="in_transit">in_transit</option>
+                    <option value="delivered">delivered</option>
+                    <option value="cancelled">cancelled</option>
+                  </select>
+
+                  <select
+                    disabled={busyId === order._id}
+                    value={order.paymentStatus}
+                    onChange={(e) => handleStatusUpdate(order._id, { paymentStatus: e.target.value })}
+                    style={{ ...inputStyle, width: 'auto', padding: '0.4rem 0.7rem', fontSize: '0.8rem' }}
+                    aria-label="Payment status"
+                  >
+                    <option value="pending">pending</option>
+                    <option value="paid">paid</option>
+                    <option value="failed">failed</option>
+                  </select>
+
+                  {!order.shiprocketInfo?.synced && (
+                    <button
+                      type="button"
+                      disabled={busyId === order._id}
+                      onClick={() => handlePushShiprocket(order._id)}
+                      className="btn-gold"
+                      style={{ padding: '0.45rem 0.85rem', fontSize: '0.78rem' }}
+                    >
+                      <Truck size={14} /> Push Shiprocket
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={busyId === order._id}
+                    onClick={() => handleDeleteOrder(order)}
+                    title="Delete Order"
+                    style={{
+                      background: '#fdecec',
+                      border: 'none',
+                      color: '#9c2b2b',
+                      borderRadius: '10px',
+                      padding: '0.45rem 0.65rem',
+                    }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })
+      )}
+    </div>
+  );
+}
