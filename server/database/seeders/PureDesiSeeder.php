@@ -197,8 +197,8 @@ class PureDesiSeeder extends Seeder
                 'badge' => 'Save 15%',
                 'rating' => 5.0,
                 'reviews' => 289,
-                'short_desc' => 'A2 Gir Cow Ghee (500ml) + Murrah Buffalo Ghee (500ml) + Lakadong Haldi Ghee (250ml) with a complimentary brass spoon.',
-                'description' => 'Experience the full spectrum of Pure Desi’s Vedic dairy craft. Includes our signature golden A2 Gir Cow Bilona Ghee, creamy Murrah Buffalo Ghee, and Ayurvedic Haldi-Pepper Ghee—beautifully boxed with a handcrafted Kansa/brass ghee spoon.',
+                'short_desc' => 'A2 Gir Cow Ghee (500ml) + (500ml) + Lakadong Haldi Ghee (250ml) with a complimentary brass spoon.',
+                'description' => 'Experience the full spectrum of Pure Desi’s Vedic dairy craft. Includes our signature golden A2 Gir Cow Bilona Ghee, creamy, and Ayurvedic Haldi-Pepper Ghee—beautifully boxed with a handcrafted Kansa/brass ghee spoon.',
                 'image' => '/images/a2-gir-ghee.jpg',
                 'variants' => [
                     ['size' => '1.25L Trio + Brass Spoon', 'price' => 2590, 'mrp' => 3050, 'stock' => 30],

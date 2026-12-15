@@ -1,9 +1,14 @@
 <?php
 
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-// Serve Vite production assets (from ../dist or ../public) and SPA fallback
+// Serve Vite production assets (from ../dist or ../public) and SPA fallback without DB session overhead
 Route::get('/{any?}', function (?string $any = null) {
     $serveStaticFrom = static function (string $rootDir, ?string $relativePath) {
         if ($relativePath === null || $relativePath === '') {
@@ -58,4 +63,12 @@ Route::get('/{any?}', function (?string $any = null) {
         'service' => 'Pure Desi Laravel API',
         'message' => 'API is running. Start the Vite dev server in the project root or run npm run build.',
     ]);
-})->where('any', '^(?!api(?:/|$)|uploads(?:/|$)|up(?:/|$)).*$');
+})
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ])
+    ->where('any', '^(?!api(?:/|$)|uploads(?:/|$)|up(?:/|$)).*$');

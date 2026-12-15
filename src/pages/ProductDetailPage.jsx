@@ -312,7 +312,7 @@ export default function ProductDetailPage() {
             <span className="eyebrow">Small-Batch Harvest</span>
             <h2 className="section-title">Pure देसी Dairy Craft</h2>
             <p className="section-subtitle">
-              From golden A2 Gir Cow Bilona Ghee to creamy Murrah Buffalo Ghee and earthen-pot
+              From golden A2 Gir Cow Bilona Ghee to creamy and earthen-pot
               Makhan—every jar is slow-simmered and glass-packed fresh.
             </p>
           </div>

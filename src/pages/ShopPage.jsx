@@ -49,7 +49,7 @@ export default function ShopPage() {
             Shop Pure देसी Dairy
           </h1>
           <p className="section-subtitle">
-            Hand-churned A2 Gir Cow Ghee, Murrah Buffalo Ghee, Ayurvedic Haldi Ghee, and dawn-fresh
+            Hand-churned A2 Gir Cow Ghee,, Ayurvedic Haldi Ghee, and dawn-fresh
             Makhan & Paneer—packed in eco-safe glass jars.
           </p>
         </div>

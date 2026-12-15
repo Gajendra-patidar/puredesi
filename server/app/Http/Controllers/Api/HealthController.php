@@ -23,6 +23,7 @@ class HealthController extends Controller
             'ok' => true,
             'service' => 'Pure Desi Laravel API',
             'dbConnected' => $dbConnected,
+            'dbDriver' => config('database.default'),
         ]);
     }
 }

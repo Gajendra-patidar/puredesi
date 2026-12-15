@@ -14,7 +14,7 @@ export const DEFAULT_SITE_SETTINGS = {
     titleLine1: 'Liquid Gold,',
     titleHighlight: 'Churned at Dawn.',
     description:
-      'Experience Pure देसी — authentic A2 Gir Cow Bilona Ghee, Murrah Buffalo Ghee, and earthen-pot Makhan crafted from cultured whole curd, never cream. One warm drop on your phulka roti awakens generations of nourishment.',
+      'Experience Pure देसी — authentic A2 Gir Cow Bilona Ghee,, and earthen-pot Makhan crafted from cultured whole curd, never cream. One warm drop on your phulka roti awakens generations of nourishment.',
     primaryCtaText: 'Shop Pure Bilona Ghee',
     secondaryCtaText: 'Explore Our Bilona Craft',
     stats: [
@@ -62,7 +62,7 @@ export const DEFAULT_SITE_SETTINGS = {
   },
   footer: {
     tagline:
-      'Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee, Murrah Buffalo Ghee, and dawn-churned Makhan directly from chemical-free Indian pastures.',
+      'Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee,, and dawn-churned Makhan directly from chemical-free Indian pastures.',
     certificationsText: 'FSSAI Certified • 100% A2A2 Tested Herd • Glass Jar Packed',
   },
 };
