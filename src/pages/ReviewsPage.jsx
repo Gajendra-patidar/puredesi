@@ -11,7 +11,7 @@ import {
   PackageCheck,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { useSiteSettings } from '../context/SiteSettingsContext';
+import { useProducts } from '../hooks/useProducts';
 import SeoHead from '../components/SeoHead';
 
 function StarRow({ rating, size = 16, interactive = false, onSelect }) {
@@ -51,7 +51,7 @@ export default function ReviewsPage() {
   const [searchParams] = useSearchParams();
   const initialOrder = searchParams.get('order') || '';
   const initialProduct = searchParams.get('product') || '';
-  const { products } = useSiteSettings();
+  const { products = [] } = useProducts();
 
   const [reviews, setReviews] = useState([]);
   const [stats, setStats] = useState({
