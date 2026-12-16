@@ -256,7 +256,7 @@ class OrderController extends Controller
         try {
             return response()->json($this->shiprocket->checkServiceability($pickup, $delivery, $weight));
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
@@ -273,7 +273,7 @@ class OrderController extends Controller
 
             return response()->json($order);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
@@ -290,7 +290,7 @@ class OrderController extends Controller
 
             return response()->json($order);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
@@ -303,10 +303,13 @@ class OrderController extends Controller
 
         try {
             $url = $this->shiprocket->generateLabel($order);
+            if ($order->isDirty('shiprocket_info')) {
+                $order->save();
+            }
 
             return response()->json(['url' => $url]);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
@@ -322,7 +325,7 @@ class OrderController extends Controller
 
             return response()->json(['url' => $url]);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
@@ -340,7 +343,7 @@ class OrderController extends Controller
 
             return response()->json($order);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 

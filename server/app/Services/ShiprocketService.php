@@ -223,6 +223,36 @@ class ShiprocketService
     }
 
     /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function postWithTokenRetry(string $endpoint, array $payload): \Illuminate\Http\Client\Response
+    {
+        $token = $this->getToken();
+        $res = Http::withToken($token)->post(self::BASE_URL . $endpoint, $payload);
+
+        if ($res->status() === 401) {
+            $token = $this->getToken(forceRefresh: true);
+            $res = Http::withToken($token)->post(self::BASE_URL . $endpoint, $payload);
+        }
+
+        return $res;
+    }
+
+    private function extractErrorMessage(\Illuminate\Http\Client\Response $res, string $prefix): string
+    {
+        $json = $res->json();
+        $msg = is_array($json) && ! empty($json['message'])
+            ? (string) $json['message']
+            : $res->body();
+
+        if (is_array($json) && ! empty($json['errors'])) {
+            $msg .= ' — ' . json_encode($json['errors']);
+        }
+
+        return "{$prefix}: {$msg}";
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function assignAwb(Order $order): array
@@ -243,19 +273,18 @@ class ShiprocketService
             return $sr;
         }
 
-        $token = $this->getToken();
-        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/assign/awb', [
+        $res = $this->postWithTokenRetry('/courier/assign/awb', [
             'shipment_id' => $shipmentId,
         ]);
 
         if ($res->failed()) {
-            throw new RuntimeException('AWB assignment failed: ' . $res->body());
+            throw new RuntimeException($this->extractErrorMessage($res, 'AWB assignment failed'));
         }
 
         $awbData = $res->json('response.data') ?? [];
         $awbCode = (string) ($awbData['awb_code'] ?? '');
         if ($awbCode === '') {
-            throw new RuntimeException('Shiprocket did not return an AWB code: ' . $res->body());
+            throw new RuntimeException('Shiprocket did not return an AWB code: ' . ($res->json('message') ?? $res->body()));
         }
 
         $sr['awbCode'] = $awbCode;
@@ -284,13 +313,24 @@ class ShiprocketService
             return $sr;
         }
 
-        $token = $this->getToken();
-        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/generate/pickup', [
+        if (empty($sr['awbCode'])) {
+            $sr = $this->assignAwb($order);
+            $order->shiprocket_info = $sr;
+        }
+
+        $res = $this->postWithTokenRetry('/courier/generate/pickup', [
             'shipment_id' => [$shipmentId],
         ]);
 
         if ($res->failed()) {
-            throw new RuntimeException('Pickup request failed: ' . $res->body());
+            $bodyLower = strtolower($res->body());
+            if (str_contains($bodyLower, 'already') && str_contains($bodyLower, 'pickup')) {
+                $sr['pickupScheduled'] = true;
+                $sr['statusText'] = 'Pickup Already Scheduled with Courier';
+
+                return $sr;
+            }
+            throw new RuntimeException($this->extractErrorMessage($res, 'Pickup request failed'));
         }
 
         $sr['pickupScheduled'] = true;
@@ -304,25 +344,29 @@ class ShiprocketService
         $sr = $order->shiprocket_info ?? [];
         $shipmentId = (string) ($sr['shipmentId'] ?? '');
         if ($shipmentId === '') {
-            throw new RuntimeException('Shipment ID missing.');
+            throw new RuntimeException('Shipment ID missing. Sync order with Shiprocket first.');
         }
 
         if (! $this->isConfigured()) {
             return "https://shiprocket.co/tracking/" . ($sr['awbCode'] ?? $order->order_number);
         }
 
-        $token = $this->getToken();
-        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/generate/label', [
+        if (empty($sr['awbCode'])) {
+            $sr = $this->assignAwb($order);
+            $order->shiprocket_info = $sr;
+        }
+
+        $res = $this->postWithTokenRetry('/courier/generate/label', [
             'shipment_id' => [$shipmentId],
         ]);
 
         if ($res->failed()) {
-            throw new RuntimeException('Label generation failed: ' . $res->body());
+            throw new RuntimeException($this->extractErrorMessage($res, 'Label generation failed'));
         }
 
         $url = (string) ($res->json('label_url') ?? '');
         if ($url === '') {
-            throw new RuntimeException('Shiprocket label URL not returned.');
+            throw new RuntimeException('Shiprocket label URL not returned: ' . ($res->json('message') ?? $res->body()));
         }
 
         return $url;
@@ -333,25 +377,24 @@ class ShiprocketService
         $sr = $order->shiprocket_info ?? [];
         $srOrderId = (string) ($sr['shiprocketOrderId'] ?? '');
         if ($srOrderId === '') {
-            throw new RuntimeException('Shiprocket Order ID missing.');
+            throw new RuntimeException('Shiprocket Order ID missing. Sync order with Shiprocket first.');
         }
 
         if (! $this->isConfigured()) {
             return "https://shiprocket.co/tracking/" . ($sr['awbCode'] ?? $order->order_number);
         }
 
-        $token = $this->getToken();
-        $res = Http::withToken($token)->post(self::BASE_URL . '/orders/print/invoice', [
+        $res = $this->postWithTokenRetry('/orders/print/invoice', [
             'ids' => [$srOrderId],
         ]);
 
         if ($res->failed()) {
-            throw new RuntimeException('Invoice generation failed: ' . $res->body());
+            throw new RuntimeException($this->extractErrorMessage($res, 'Invoice generation failed'));
         }
 
         $url = (string) ($res->json('invoice_url') ?? '');
         if ($url === '') {
-            throw new RuntimeException('Shiprocket invoice URL not returned.');
+            throw new RuntimeException('Shiprocket invoice URL not returned: ' . ($res->json('message') ?? $res->body()));
         }
 
         return $url;
@@ -366,13 +409,12 @@ class ShiprocketService
         $srOrderId = (string) ($sr['shiprocketOrderId'] ?? '');
 
         if ($this->isConfigured() && $srOrderId !== '') {
-            $token = $this->getToken();
-            $res = Http::withToken($token)->post(self::BASE_URL . '/orders/cancel', [
+            $res = $this->postWithTokenRetry('/orders/cancel', [
                 'ids' => [$srOrderId],
             ]);
 
             if ($res->failed()) {
-                throw new RuntimeException('Shiprocket cancellation failed: ' . $res->body());
+                throw new RuntimeException($this->extractErrorMessage($res, 'Shiprocket cancellation failed'));
             }
         }
 
