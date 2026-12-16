@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../context/CartContext';
+import { api } from '../api/client';
 import ProductGifShowcase from '../components/ProductGifShowcase';
 import ProductCard from '../components/ProductCard';
+import SeoHead from '../components/SeoHead';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -22,6 +24,7 @@ export default function ProductDetailPage() {
   const product = products.find((p) => p.slug === slug) || products[0];
   const [variantIdx, setVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const [productReviews, setProductReviews] = useState([]);
   const { addToCart } = useCart();
 
   useEffect(() => {
@@ -29,6 +32,14 @@ export default function ProductDetailPage() {
     setVariantIdx(0);
     setQty(1);
   }, [slug]);
+
+  useEffect(() => {
+    if (!product?.id) return;
+    api
+      .getReviews({ productCode: product.id, limit: 6 })
+      .then((data) => setProductReviews(Array.isArray(data.reviews) ? data.reviews : []))
+      .catch(() => setProductReviews([]));
+  }, [product?.id]);
 
   const currentVariant = product.variants[variantIdx] || product.variants[0];
   const related = products.filter((p) => p.id !== product.id).slice(0, 3);
@@ -41,6 +52,31 @@ export default function ProductDetailPage() {
       className="section-pad"
       style={{ paddingTop: '2.2rem' }}
     >
+      <SeoHead
+        title={product.name}
+        description={product.shortDesc || product.description}
+        path={`/product/${product.slug}`}
+        image={product.image?.startsWith('http') ? product.image : `https://pure-desi.com${product.image}`}
+        schema={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.description || product.shortDesc,
+          image: product.image?.startsWith('http') ? product.image : `https://pure-desi.com${product.image}`,
+          brand: { '@type': 'Brand', name: 'Pure Desi' },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: currentVariant?.price || 0,
+            availability: 'https://schema.org/InStock',
+          },
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating || 4.9,
+            reviewCount: Math.max(1, product.reviews || 1),
+          },
+        }}
+      />
       <div className="container">
         <Link
           to="/shop"
@@ -61,7 +97,7 @@ export default function ProductDetailPage() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
             gap: '2.8rem',
             alignItems: 'start',
           }}
@@ -317,6 +353,110 @@ export default function ProductDetailPage() {
             </p>
           </div>
           <ProductGifShowcase />
+        </div>
+
+        {/* Product Customer Reviews */}
+        <div style={{ marginTop: '4rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '1rem',
+              marginBottom: '1.4rem',
+            }}
+          >
+            <div>
+              <span className="eyebrow">Verified Kitchen Feedback</span>
+              <h2 className="section-title" style={{ margin: '0.2rem 0 0' }}>
+                Customer Reviews for {product.name}
+              </h2>
+            </div>
+            <Link to={`/reviews?product=${product.id}`} className="btn-outline">
+              <Star size={16} /> Write a Review
+            </Link>
+          </div>
+
+          {productReviews.length > 0 ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gap: '1.25rem',
+              }}
+            >
+              {productReviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  style={{
+                    padding: '1.35rem',
+                    borderRadius: '20px',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-warm)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.6rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.2rem' }}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          size={14}
+                          fill={s <= rev.rating ? '#e5a93b' : 'transparent'}
+                          color={s <= rev.rating ? '#e5a93b' : '#c8bca6'}
+                        />
+                      ))}
+                    </div>
+                    {rev.isVerifiedPurchase && (
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          padding: '0.18rem 0.5rem',
+                          borderRadius: '999px',
+                          background: '#e7f4ec',
+                          color: '#143d29',
+                        }}
+                      >
+                        Verified Purchase
+                      </span>
+                    )}
+                  </div>
+                  {rev.title && (
+                    <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '0.96rem' }}>
+                      {rev.title}
+                    </div>
+                  )}
+                  <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
+                    “{rev.comment}”
+                  </p>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)' }}>
+                    {rev.customerName}
+                    {rev.city ? ` • ${rev.city}` : ''}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: '1.5rem',
+                borderRadius: '18px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-warm)',
+                fontSize: '0.92rem',
+                color: 'var(--ink-700)',
+              }}
+            >
+              No customer reviews yet for {product.name}. Ordered this jar?{' '}
+              <Link to={`/reviews?product=${product.id}`} style={{ color: 'var(--gold-600)', fontWeight: 700 }}>
+                Be the first to share a review!
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Related Products */}

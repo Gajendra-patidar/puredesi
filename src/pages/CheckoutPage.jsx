@@ -4,12 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
   CreditCard,
-  Truck,
   CheckCircle2,
   Lock,
   ArrowLeft,
   PackageCheck,
   Bell,
+  Star,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -30,7 +30,6 @@ function loadRazorpayScript() {
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
   const { settings } = useSiteSettings();
-  const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -98,17 +97,6 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      if (paymentMethod === 'cod') {
-        const res = await api.placeCodOrder({
-          items,
-          shippingAddress: address,
-          ...(fcmToken ? { fcmToken } : {}),
-        });
-        finalizeOrderSuccess(res.order);
-        setSubmitting(false);
-        return;
-      }
-
       // Razorpay Flow
       const { order, razorpayOrder, config } = await api.createRazorpayOrder({
         items,
@@ -236,11 +224,9 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <strong>Payment:</strong>{' '}
-                {confirmedOrder.paymentMethod === 'razorpay'
-                  ? `Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) • ${
-                      confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
-                    }`
-                  : 'Cash on Delivery'}
+                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) • ${
+                  confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
+                }`}
               </div>
               <div>
                 <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
@@ -270,6 +256,12 @@ export default function CheckoutPage() {
                 className="btn-primary"
               >
                 <PackageCheck size={17} /> Track Shipment Live
+              </Link>
+              <Link
+                to={`/reviews?order=${confirmedOrder.orderNumber}`}
+                className="btn-gold"
+              >
+                <Star size={17} /> Rate &amp; Review Order
               </Link>
               <Link to="/shop" className="btn-outline">
                 Continue Shopping
@@ -329,7 +321,7 @@ export default function CheckoutPage() {
             onSubmit={handlePlaceOrder}
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
               gap: '2.2rem',
               alignItems: 'start',
             }}
@@ -418,69 +410,27 @@ export default function CheckoutPage() {
                   2. Payment Method
                 </h2>
                 <div style={{ display: 'grid', gap: '0.8rem' }}>
-                  <label
+                  <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.8rem',
                       padding: '1rem',
                       borderRadius: '14px',
-                      border:
-                        paymentMethod === 'razorpay'
-                          ? '2px solid var(--forest-800)'
-                          : '1px solid var(--border-warm)',
-                      background: paymentMethod === 'razorpay' ? 'var(--bg-parchment)' : 'transparent',
-                      cursor: 'pointer',
+                      border: '2px solid var(--forest-800)',
+                      background: 'var(--bg-parchment)',
                     }}
                   >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === 'razorpay'}
-                      onChange={() => setPaymentMethod('razorpay')}
-                    />
                     <CreditCard size={20} color="#143d29" />
                     <div>
                       <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                         Razorpay Online (UPI, Cards, Netbanking)
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
-                        Instant verification & priority Shiprocket dispatch
+                        Instant verification &amp; priority Shiprocket dispatch
                       </div>
                     </div>
-                  </label>
-
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.8rem',
-                      padding: '1rem',
-                      borderRadius: '14px',
-                      border:
-                        paymentMethod === 'cod'
-                          ? '2px solid var(--forest-800)'
-                          : '1px solid var(--border-warm)',
-                      background: paymentMethod === 'cod' ? 'var(--bg-parchment)' : 'transparent',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === 'cod'}
-                      onChange={() => setPaymentMethod('cod')}
-                    />
-                    <Truck size={20} color="#b07314" />
-                    <div>
-                      <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
-                        Cash on Delivery (COD)
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
-                        Pay at your doorstep via cash or UPI QR
-                      </div>
-                    </div>
-                  </label>
+                  </div>
                 </div>
               </div>
             </div>
@@ -606,9 +556,7 @@ export default function CheckoutPage() {
                 <Lock size={16} />
                 {submitting
                   ? 'Processing Order...'
-                  : paymentMethod === 'razorpay'
-                  ? `Pay ₹${totalAmount} with Razorpay`
-                  : `Place COD Order • ₹${totalAmount}`}
+                  : `Pay ₹${totalAmount} with Razorpay`}
               </button>
 
               <div

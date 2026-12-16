@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/shop', label: 'Shop Dairy' },
   { to: '/our-story', label: 'Bilona Story' },
   { to: '/recipes', label: 'Recipes' },
+  { to: '/reviews', label: 'Reviews' },
   { to: '/track-order', label: 'Track Order' },
   { to: '/contact', label: 'Contact' },
 ];

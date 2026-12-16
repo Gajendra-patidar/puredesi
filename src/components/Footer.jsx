@@ -72,6 +72,7 @@ export default function Footer() {
               <li><Link to="/our-story" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>The Vedic Bilona Process</Link></li>
               <li><Link to="/recipes" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Ayurvedic Ghee Rituals</Link></li>
               <li><Link to="/lab-reports" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Batch Lab Reports</Link></li>
+              <li><Link to="/reviews" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Customer Reviews</Link></li>
               <li><Link to="/contact" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Farm Visits & Wholesale</Link></li>
             </ul>
           </div>

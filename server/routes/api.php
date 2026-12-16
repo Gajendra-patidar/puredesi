@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RecipeController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\SubscriberController;
 use App\Http\Controllers\Api\UploadController;
@@ -41,7 +42,6 @@ Route::prefix('payments')->group(function (): void {
 });
 
 // Orders & Shiprocket
-Route::post('/orders/cod', [OrderController::class, 'placeCod']);
 Route::get('/orders/track/{query}', [OrderController::class, 'track']);
 Route::middleware('admin')->group(function (): void {
     Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);
@@ -57,6 +57,16 @@ Route::middleware('admin')->group(function (): void {
     Route::get('/inquiries', [InquiryController::class, 'index']);
     Route::patch('/inquiries/{id}', [InquiryController::class, 'updateStatus']);
     Route::delete('/inquiries/{id}', [InquiryController::class, 'destroy']);
+});
+
+// Reviews
+Route::get('/reviews', [ReviewController::class, 'index']);
+Route::get('/reviews/order/{orderNumber}', [ReviewController::class, 'forOrder']);
+Route::post('/reviews', [ReviewController::class, 'store']);
+Route::middleware('admin')->group(function (): void {
+    Route::get('/reviews/admin', [ReviewController::class, 'adminIndex']);
+    Route::patch('/reviews/{id}', [ReviewController::class, 'updateApproval']);
+    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy']);
 });
 
 // Site Settings (CMS & Shipping)

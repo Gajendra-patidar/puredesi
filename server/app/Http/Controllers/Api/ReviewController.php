@@ -1,0 +1,246 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Review;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ReviewController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $query = Review::query()
+            ->where('is_approved', true)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+
+        $productCode = trim((string) $request->query('productCode', ''));
+        if ($productCode !== '') {
+            $query->where('product_code', $productCode);
+        }
+
+        $allMatching = (clone $query)->get();
+        $totalCount = $allMatching->count();
+        $averageRating = $totalCount > 0
+            ? round((float) $allMatching->avg('rating'), 2)
+            : 4.9;
+
+        $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($allMatching as $rev) {
+            $r = (int) $rev->rating;
+            if (isset($breakdown[$r])) {
+                $breakdown[$r]++;
+            }
+        }
+
+        $limit = (int) $request->query('limit', 0);
+        $reviews = $limit > 0 ? $allMatching->take($limit)->values() : $allMatching;
+
+        return response()->json([
+            'reviews' => $reviews,
+            'totalCount' => $totalCount,
+            'averageRating' => $averageRating,
+            'breakdown' => $breakdown,
+        ]);
+    }
+
+    public function forOrder(string $orderNumber): JsonResponse
+    {
+        $trimmed = strtoupper(trim($orderNumber));
+        $order = Order::query()
+            ->where('order_number', $trimmed)
+            ->orWhere('order_number', trim($orderNumber))
+            ->first();
+
+        if (! $order) {
+            return response()->json(['message' => 'Order not found. Please check your Order Number (e.g. PD-123456).'], 404);
+        }
+
+        $existingReviews = Review::query()
+            ->where('order_number', $order->order_number)
+            ->get();
+
+        $reviewedProductCodes = $existingReviews
+            ->pluck('product_code')
+            ->filter()
+            ->values()
+            ->all();
+
+        $shipping = $order->shipping_address ?? [];
+
+        return response()->json([
+            'order' => [
+                'orderNumber' => $order->order_number,
+                'orderStatus' => $order->order_status,
+                'customerName' => $shipping['fullName'] ?? '',
+                'city' => $shipping['city'] ?? '',
+                'items' => $order->items ?? [],
+                'createdAt' => $order->created_at?->toISOString(),
+            ],
+            'reviewedProductCodes' => $reviewedProductCodes,
+            'existingReviews' => $existingReviews,
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $customerName = trim((string) $request->input('customerName', ''));
+        $comment = trim((string) $request->input('comment', ''));
+        $rating = (int) $request->input('rating', 0);
+        $title = trim((string) $request->input('title', ''));
+        $city = trim((string) $request->input('city', ''));
+        $orderNumber = trim((string) $request->input('orderNumber', ''));
+        $productCode = trim((string) $request->input('productCode', ''));
+        $productName = trim((string) $request->input('productName', ''));
+        $customerEmail = trim((string) $request->input('customerEmail', ''));
+
+        if ($customerName === '' || $comment === '') {
+            return response()->json(['message' => 'Your name and review comment are required'], 400);
+        }
+
+        if ($rating < 1 || $rating > 5) {
+            return response()->json(['message' => 'Rating must be between 1 and 5 stars'], 400);
+        }
+
+        $order = null;
+        $isVerifiedPurchase = false;
+        if ($orderNumber !== '') {
+            $order = Order::query()
+                ->where('order_number', strtoupper($orderNumber))
+                ->orWhere('order_number', $orderNumber)
+                ->first();
+
+            if (! $order) {
+                return response()->json(['message' => 'Order number not found. Leave it blank or enter a valid Order Number.'], 404);
+            }
+
+            if ($order->order_status === 'cancelled') {
+                return response()->json(['message' => 'Cancelled orders cannot be reviewed'], 400);
+            }
+
+            $isVerifiedPurchase = true;
+            $shipping = $order->shipping_address ?? [];
+            if ($city === '' && ! empty($shipping['city'])) {
+                $city = (string) $shipping['city'];
+            }
+            if ($customerEmail === '' && ! empty($shipping['email'])) {
+                $customerEmail = (string) $shipping['email'];
+            }
+
+            $dupQuery = Review::query()->where('order_number', $order->order_number);
+            if ($productCode !== '') {
+                $dupQuery->where('product_code', $productCode);
+            } else {
+                $dupQuery->whereNull('product_code');
+            }
+            if ($dupQuery->exists()) {
+                return response()->json(['message' => 'You have already submitted a review for this item in your order. Thank you!'], 409);
+            }
+        }
+
+        $product = null;
+        if ($productCode !== '') {
+            $product = Product::query()
+                ->where('code', $productCode)
+                ->orWhere('slug', $productCode)
+                ->first();
+            if ($product) {
+                $productCode = $product->code;
+                if ($productName === '') {
+                    $productName = $product->name;
+                }
+            }
+        }
+
+        $review = Review::create([
+            'order_id' => $order?->id,
+            'order_number' => $order?->order_number,
+            'product_id' => $product?->id,
+            'product_code' => $productCode !== '' ? $productCode : null,
+            'product_name' => $productName !== '' ? $productName : null,
+            'customer_name' => $customerName,
+            'customer_email' => $customerEmail !== '' ? $customerEmail : null,
+            'city' => $city !== '' ? $city : null,
+            'rating' => $rating,
+            'title' => $title !== '' ? $title : null,
+            'comment' => $comment,
+            'is_verified_purchase' => $isVerifiedPurchase,
+            'is_approved' => true,
+        ]);
+
+        if ($product) {
+            $this->syncProductRating($product);
+        }
+
+        return response()->json([
+            'review' => $review,
+            'message' => 'Thank you! Your review is now live on Pure देसी.',
+        ], 201);
+    }
+
+    public function adminIndex(): JsonResponse
+    {
+        return response()->json(
+            Review::query()->orderByDesc('created_at')->orderByDesc('id')->get()
+        );
+    }
+
+    public function updateApproval(Request $request, string $id): JsonResponse
+    {
+        $review = Review::query()->find($id);
+        if (! $review) {
+            return response()->json(['message' => 'Review not found'], 404);
+        }
+
+        $review->is_approved = (bool) $request->input('isApproved', true);
+        $review->save();
+
+        if ($review->product_id) {
+            $product = Product::query()->find($review->product_id);
+            if ($product) {
+                $this->syncProductRating($product);
+            }
+        }
+
+        return response()->json($review);
+    }
+
+    public function destroy(string $id): JsonResponse
+    {
+        $review = Review::query()->find($id);
+        if (! $review) {
+            return response()->json(['message' => 'Review not found'], 404);
+        }
+
+        $productId = $review->product_id;
+        $review->delete();
+
+        if ($productId) {
+            $product = Product::query()->find($productId);
+            if ($product) {
+                $this->syncProductRating($product);
+            }
+        }
+
+        return response()->json(['message' => 'Review deleted']);
+    }
+
+    private function syncProductRating(Product $product): void
+    {
+        $approved = Review::query()
+            ->where('product_id', $product->id)
+            ->where('is_approved', true);
+
+        $count = $approved->count();
+        if ($count > 0) {
+            $avg = round((float) $approved->avg('rating'), 2);
+            $product->rating = $avg;
+            $product->reviews = $count;
+            $product->save();
+        }
+    }
+}

@@ -8,10 +8,47 @@ use App\Models\NotificationLog;
 use App\Models\Order;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 class FcmService
 {
+    private function hasFcmTokensTable(): bool
+    {
+        try {
+            return Schema::hasTable('fcm_tokens');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private function hasNotificationLogsTable(): bool
+    {
+        try {
+            return Schema::hasTable('notification_logs');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function safeAdminTokens(): array
+    {
+        if (! $this->hasFcmTokensTable()) {
+            return [];
+        }
+
+        try {
+            return FcmToken::query()->where('role', 'admin')->pluck('token')->all();
+        } catch (\Throwable $e) {
+            Log::warning('Failed to query admin FCM tokens: ' . $e->getMessage());
+            return [];
+        }
+    }
+
     public function isConfigured(): bool
     {
         return $this->loadServiceAccount() !== null;
@@ -30,23 +67,27 @@ class FcmService
     public function registerCustomerOrderToken(Order $order, ?string $token): void
     {
         $clean = trim((string) $token);
-        if ($clean === '') {
+        if ($clean === '' || ! $this->hasFcmTokensTable()) {
             return;
         }
 
         $email = strtolower(trim((string) ($order->shipping_address['email'] ?? ''))) ?: null;
 
-        FcmToken::query()->updateOrCreate(
-            ['token_hash' => hash('sha256', $clean)],
-            [
-                'token' => $clean,
-                'role' => 'customer',
-                'order_number' => $order->order_number,
-                'email' => $email,
-                'device_label' => 'Checkout Browser',
-                'last_seen_at' => now(),
-            ]
-        );
+        try {
+            FcmToken::query()->updateOrCreate(
+                ['token_hash' => hash('sha256', $clean)],
+                [
+                    'token' => $clean,
+                    'role' => 'customer',
+                    'order_number' => $order->order_number,
+                    'email' => $email,
+                    'device_label' => 'Checkout Browser',
+                    'last_seen_at' => now(),
+                ]
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Failed to register customer FCM token: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -79,7 +120,7 @@ class FcmService
         return null;
     }
 
-    public function notifyAdminsNewOrder(Order $order, string $stage = 'placed'): NotificationLog
+    public function notifyAdminsNewOrder(Order $order, string $stage = 'placed'): ?NotificationLog
     {
         $address = $order->shipping_address ?? [];
         $customer = (string) ($address['fullName'] ?? 'Customer');
@@ -97,7 +138,7 @@ class FcmService
         $location = $city !== '' ? " from {$city}" : '';
         $body = "{$customer}{$location} ordered {$totalQty} item(s). Status: " . strtoupper((string) $order->order_status) . '.';
 
-        $tokens = FcmToken::query()->where('role', 'admin')->pluck('token')->all();
+        $tokens = $this->safeAdminTokens();
 
         return $this->sendToTokens(
             event: $event,
@@ -118,10 +159,10 @@ class FcmService
         );
     }
 
-    public function notifyAdminsPaymentFailed(Order $order): NotificationLog
+    public function notifyAdminsPaymentFailed(Order $order): ?NotificationLog
     {
         $amount = number_format((float) $order->total_amount, 0, '.', ',');
-        $tokens = FcmToken::query()->where('role', 'admin')->pluck('token')->all();
+        $tokens = $this->safeAdminTokens();
 
         return $this->sendToTokens(
             event: 'order.payment_failed',
@@ -138,18 +179,25 @@ class FcmService
         );
     }
 
-    public function notifyCustomerOrderUpdate(Order $order, string $event, string $title, string $body): NotificationLog
+    public function notifyCustomerOrderUpdate(Order $order, string $event, string $title, string $body): ?NotificationLog
     {
-        $email = strtolower(trim((string) ($order->shipping_address['email'] ?? '')));
+        $tokens = [];
+        if ($this->hasFcmTokensTable()) {
+            try {
+                $email = strtolower(trim((string) ($order->shipping_address['email'] ?? '')));
 
-        $query = FcmToken::query()->where('order_number', $order->order_number);
-        if ($email !== '') {
-            $query->orWhere(function ($q) use ($email): void {
-                $q->where('role', 'customer')->where('email', $email);
-            });
+                $query = FcmToken::query()->where('order_number', $order->order_number);
+                if ($email !== '') {
+                    $query->orWhere(function ($q) use ($email): void {
+                        $q->where('role', 'customer')->where('email', $email);
+                    });
+                }
+
+                $tokens = $query->pluck('token')->all();
+            } catch (\Throwable $e) {
+                Log::warning('Failed to query customer FCM tokens: ' . $e->getMessage());
+            }
         }
-
-        $tokens = $query->pluck('token')->all();
 
         return $this->sendToTokens(
             event: $event,
@@ -169,9 +217,9 @@ class FcmService
         );
     }
 
-    public function notifyAdminsNewInquiry(Inquiry $inquiry): NotificationLog
+    public function notifyAdminsNewInquiry(Inquiry $inquiry): ?NotificationLog
     {
-        $tokens = FcmToken::query()->where('role', 'admin')->pluck('token')->all();
+        $tokens = $this->safeAdminTokens();
 
         return $this->sendToTokens(
             event: 'inquiry.created',
@@ -200,22 +248,31 @@ class FcmService
         string $link = '/admin/orders',
         array $data = [],
         ?string $orderNumber = null,
-    ): NotificationLog {
+    ): ?NotificationLog {
+        if (! $this->hasNotificationLogsTable()) {
+            return null;
+        }
+
         $uniqueTokens = array_values(array_unique(array_filter(array_map('trim', $tokens))));
 
-        $log = NotificationLog::create([
-            'event' => $event,
-            'audience' => $audience,
-            'order_number' => $orderNumber,
-            'title' => $title,
-            'body' => $body,
-            'link' => $link,
-            'data' => $data,
-            'target_count' => count($uniqueTokens),
-            'sent_count' => 0,
-            'failed_count' => 0,
-            'status' => 'queued',
-        ]);
+        try {
+            $log = NotificationLog::create([
+                'event' => $event,
+                'audience' => $audience,
+                'order_number' => $orderNumber,
+                'title' => $title,
+                'body' => $body,
+                'link' => $link,
+                'data' => $data,
+                'target_count' => count($uniqueTokens),
+                'sent_count' => 0,
+                'failed_count' => 0,
+                'status' => 'queued',
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to create notification log: ' . $e->getMessage());
+            return null;
+        }
 
         if (count($uniqueTokens) === 0) {
             $log->update(['status' => 'no_targets']);

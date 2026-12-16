@@ -83,8 +83,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  placeCodOrder: (payload) =>
-    apiRequest('/orders/cod', { method: 'POST', body: JSON.stringify(payload) }),
   trackOrder: (query) => apiRequest(`/orders/track/${encodeURIComponent(query)}`),
 
   // Inquiries & Subscribers
@@ -92,6 +90,23 @@ export const api = {
     apiRequest('/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
   subscribeNewsletter: (email, source = 'footer') =>
     apiRequest('/subscribers', { method: 'POST', body: JSON.stringify({ email, source }) }),
+
+  // Reviews
+  getReviews: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.productCode) qs.set('productCode', params.productCode);
+    if (params.limit) qs.set('limit', String(params.limit));
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiRequest(`/reviews${suffix}`);
+  },
+  getOrderForReview: (orderNumber) =>
+    apiRequest(`/reviews/order/${encodeURIComponent(orderNumber)}`),
+  submitReview: (payload) =>
+    apiRequest('/reviews', { method: 'POST', body: JSON.stringify(payload) }),
+  getAdminReviews: () => apiRequest('/reviews/admin'),
+  updateReviewApproval: (id, isApproved) =>
+    apiRequest(`/reviews/${id}`, { method: 'PATCH', body: JSON.stringify({ isApproved }) }),
+  deleteReview: (id) => apiRequest(`/reviews/${id}`, { method: 'DELETE' }),
 
   // Admin Auth & Dashboard
   loginAdmin: (payload) =>

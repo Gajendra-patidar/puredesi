@@ -1,19 +1,36 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, ShieldCheck, Droplets, Flame, Award, Leaf } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Droplets, Flame, Award, Leaf, Star } from 'lucide-react';
 import BrandGheeJarMotion from '../components/motions/BrandGheeJarMotion';
 import HeroVideoBackground from '../components/motions/HeroVideoBackground';
 import ProductGifShowcase from '../components/ProductGifShowcase';
 import BilonaProcessShowcase from '../components/BilonaProcessShowcase';
 import ProductCard from '../components/ProductCard';
+import SeoHead from '../components/SeoHead';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useProducts } from '../hooks/useProducts';
+import { api } from '../api/client';
 
 export default function HomePage() {
   const [activeCat, setActiveCat] = useState('All');
+  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState({ totalCount: 0, averageRating: 4.9 });
   const { products } = useProducts();
   const { settings, categories } = useSiteSettings();
+
+  useEffect(() => {
+    api
+      .getReviews({ limit: 6 })
+      .then((data) => {
+        setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+        setReviewStats({
+          totalCount: data.totalCount ?? 0,
+          averageRating: data.averageRating ?? 4.9,
+        });
+      })
+      .catch(() => {});
+  }, []);
   const hero = settings.hero;
   const marqueeItems =
     settings.marqueeItems?.length > 0 ? settings.marqueeItems : ['100% Free-Grazing Indigenous Gir Cows'];
@@ -29,6 +46,11 @@ export default function HomePage() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35 }}
     >
+      <SeoHead
+        title="Vedic Bilona A2 Gir Cow Ghee & Organic Dairy"
+        description="Shop 100% pure A2 Gir Cow Bilona Ghee, Lakadong Haldi Ghee, and Ayurvedic dairy crafted via traditional hand-churning from free-grazing Indian Gir cows."
+        path="/"
+      />
       {/* HERO SECTION */}
       <section
         style={{
@@ -45,7 +67,7 @@ export default function HomePage() {
             position: 'relative',
             zIndex: 2,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
             alignItems: 'center',
             gap: '3rem',
           }}
@@ -246,7 +268,7 @@ export default function HomePage() {
           className="container"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
             alignItems: 'center',
             gap: '3.2rem',
           }}
@@ -323,6 +345,143 @@ export default function HomePage() {
       {/* VEDIC BILONA 5-STEP PROCESS */}
       <BilonaProcessShowcase />
 
+      {/* CUSTOMER REVIEWS SECTION */}
+      <section className="section-pad">
+        <div className="container">
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '1.5rem',
+              marginBottom: '2rem',
+            }}
+          >
+            <div>
+              <span className="eyebrow">Loved by Indian Kitchens</span>
+              <h2 className="section-title">Verified Customer Reviews</h2>
+              <p className="section-subtitle">
+                Rated {reviewStats.averageRating} / 5.0
+                {reviewStats.totalCount > 0 ? ` across ${reviewStats.totalCount} verified reviews` : ''} for
+                authentic Bilona aroma, danedar texture, and glass-safe delivery.
+              </p>
+            </div>
+            <Link to="/reviews" className="btn-outline">
+              {reviews.length > 0 ? 'View All & Write Review' : 'Write a Review'} <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          {reviews.length > 0 ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+                gap: '1.4rem',
+              }}
+            >
+              {reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  style={{
+                    padding: '1.45rem',
+                    borderRadius: '22px',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-warm)',
+                    boxShadow: 'var(--shadow-soft)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.7rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.2rem' }}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          size={15}
+                          fill={s <= rev.rating ? '#e5a93b' : 'transparent'}
+                          color={s <= rev.rating ? '#e5a93b' : '#c8bca6'}
+                        />
+                      ))}
+                    </div>
+                    {rev.isVerifiedPurchase && (
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          padding: '0.2rem 0.55rem',
+                          borderRadius: '999px',
+                          background: '#e7f4ec',
+                          color: '#143d29',
+                        }}
+                      >
+                        Verified Purchase
+                      </span>
+                    )}
+                  </div>
+
+                  {rev.title && (
+                    <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1rem' }}>
+                      {rev.title}
+                    </div>
+                  )}
+
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
+                    “{rev.comment}”
+                  </p>
+
+                  <div
+                    style={{
+                      paddingTop: '0.7rem',
+                      borderTop: '1px solid var(--border-warm)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '0.82rem',
+                      color: 'var(--ink-500)',
+                    }}
+                  >
+                    <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
+                      {rev.customerName}
+                      {rev.city ? ` • ${rev.city}` : ''}
+                    </span>
+                    {rev.productName && (
+                      <span style={{ color: 'var(--gold-600)', fontWeight: 600 }}>{rev.productName}</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: '2rem',
+                borderRadius: '22px',
+                background: 'var(--bg-parchment)',
+                border: '1px solid var(--border-warm)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '1rem',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--forest-800)' }}>
+                  Ordered Pure देसी recently?
+                </div>
+                <div style={{ fontSize: '0.9rem', color: 'var(--ink-700)', marginTop: '0.25rem' }}>
+                  Share your experience with our A2 Gir Cow Bilona Ghee and help fellow families.
+                </div>
+              </div>
+              <Link to="/reviews" className="btn-primary">
+                <Star size={16} /> Share Your Review
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* HERITAGE FARM BANNER */}
       <section style={{ paddingBottom: '2rem' }}>
         <div className="container">
@@ -339,6 +498,8 @@ export default function HomePage() {
             <img
               src={heritageBanner.image || '/images/farm-heritage.jpg'}
               alt="Pure Desi Gir Cow Farm"
+              loading="lazy"
+              decoding="async"
               style={{
                 position: 'absolute',
                 inset: 0,

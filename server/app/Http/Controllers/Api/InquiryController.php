@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ContactInquiryMail;
 use App\Models\Inquiry;
 use App\Services\FcmService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
 {
@@ -22,6 +25,10 @@ class InquiryController extends Controller
             return response()->json(['message' => 'Name, email, and message are required'], 400);
         }
 
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['message' => 'Please enter a valid email address'], 400);
+        }
+
         $inquiry = Inquiry::create([
             'name' => $name,
             'email' => $email,
@@ -30,9 +37,24 @@ class InquiryController extends Controller
             'status' => 'new',
         ]);
 
+        $mailSent = false;
+        $recipient = (string) (config('mail.from.address') ?: 'info@pure-desi.com');
+        try {
+            Mail::to($recipient)->send(new ContactInquiryMail($inquiry));
+            $mailSent = true;
+        } catch (\Throwable $e) {
+            Log::error('Failed to send contact inquiry email', [
+                'inquiry_id' => $inquiry->id,
+                'recipient' => $recipient,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
         $this->fcm->notifyAdminsNewInquiry($inquiry);
 
-        return response()->json($inquiry, 201);
+        return response()->json(array_merge($inquiry->toArray(), [
+            'mailSent' => $mailSent,
+        ]), 201);
     }
 
     public function index(): JsonResponse

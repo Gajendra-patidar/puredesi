@@ -8,15 +8,16 @@ import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
-import ShopPage from './pages/ShopPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import StoryPage from './pages/StoryPage';
-import RecipesPage from './pages/RecipesPage';
-import LabReportsPage from './pages/LabReportsPage';
-import ContactPage from './pages/ContactPage';
-import CheckoutPage from './pages/CheckoutPage';
-import TrackOrderPage from './pages/TrackOrderPage';
 
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const StoryPage = lazy(() => import('./pages/StoryPage'));
+const RecipesPage = lazy(() => import('./pages/RecipesPage'));
+const LabReportsPage = lazy(() => import('./pages/LabReportsPage'));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 function ScrollToTop() {
@@ -30,20 +31,38 @@ function ScrollToTop() {
 function StorefrontRoutes() {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/product/:slug" element={<ProductDetailPage />} />
-        <Route path="/our-story" element={<StoryPage />} />
-        <Route path="/recipes" element={<RecipesPage />} />
-        <Route path="/lab-reports" element={<LabReportsPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/track-order" element={<TrackOrderPage />} />
-        <Route path="*" element={<HomePage />} />
-      </Routes>
-    </AnimatePresence>
+    <Suspense
+      fallback={
+        <div
+          style={{
+            minHeight: '50vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--forest-800)',
+            fontWeight: 600,
+          }}
+        >
+          Loading Pure देसी...
+        </div>
+      }
+    >
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/product/:slug" element={<ProductDetailPage />} />
+          <Route path="/our-story" element={<StoryPage />} />
+          <Route path="/recipes" element={<RecipesPage />} />
+          <Route path="/lab-reports" element={<LabReportsPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/track-order" element={<TrackOrderPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </AnimatePresence>
+    </Suspense>
   );
 }
 

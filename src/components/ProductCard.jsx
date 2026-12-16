@@ -50,6 +50,8 @@ export default function ProductCard({ product, index = 0 }) {
         <motion.img
           src={product.image}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           whileHover={{ scale: 1.06 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
           style={{

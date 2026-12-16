@@ -22,44 +22,6 @@ class OrderController extends Controller
         private readonly FcmService $fcm,
     ) {}
 
-    public function placeCod(Request $request): JsonResponse
-    {
-        $items = $request->input('items');
-        $shippingAddress = $request->input('shippingAddress');
-
-        if (! is_array($items) || count($items) === 0 || empty($shippingAddress['fullName'])) {
-            return response()->json(['message' => 'Items and shipping address are required'], 400);
-        }
-
-        $totals = $this->pricing->computeOrderTotals($items);
-
-        $order = Order::create([
-            'order_number' => Order::generateOrderNumber(),
-            'items' => $items,
-            'shipping_address' => $shippingAddress,
-            'subtotal' => $totals['subtotal'],
-            'shipping_fee' => $totals['shippingFee'],
-            'total_amount' => $totals['totalAmount'],
-            'payment_method' => 'cod',
-            'payment_status' => 'pending',
-            'order_status' => 'placed',
-        ]);
-
-        $this->shiprocket->syncOrderSafely($order, 'Pending Shiprocket sync');
-        $order->save();
-
-        $this->fcm->registerCustomerOrderToken($order, $request->input('fcmToken'));
-        $this->fcm->notifyAdminsNewOrder($order, 'placed');
-        $this->fcm->notifyCustomerOrderUpdate(
-            $order,
-            'order.placed',
-            "Order #{$order->order_number} Confirmed!",
-            'Thank you for choosing Pure देसी. Your A2 Bilona Ghee order is being prepared for dispatch.'
-        );
-
-        return response()->json(['order' => $order], 201);
-    }
-
     public function track(string $query): JsonResponse
     {
         $q = trim($query);

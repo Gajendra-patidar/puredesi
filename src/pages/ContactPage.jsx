@@ -3,10 +3,13 @@ import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, CheckCircle2, Send } from 'lucide-react';
 import { api } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import SeoHead from '../components/SeoHead';
 
 export default function ContactPage() {
   const { settings } = useSiteSettings();
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -16,12 +19,16 @@ export default function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
+    setError('');
     try {
       await api.submitInquiry(form);
-    } catch {
-      // Allow graceful confirmation if offline
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || 'Unable to send your message right now. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitted(true);
   };
 
   return (
@@ -32,11 +39,16 @@ export default function ContactPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
+      <SeoHead
+        title="Contact & Gaushala Visits"
+        description="Connect with Pure Desi for A2 Bilona Ghee batch inquiries, wholesale partnerships, festive gifting, or Gaushala visits."
+        path="/contact"
+      />
       <div className="container">
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
             gap: '3rem',
             alignItems: 'start',
           }}
@@ -217,8 +229,23 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <button type="submit" className="btn-primary">
-                  <Send size={16} /> Send Message
+                {error && (
+                  <div
+                    style={{
+                      padding: '0.75rem 1rem',
+                      borderRadius: '12px',
+                      background: '#fdecec',
+                      color: '#9c2b2b',
+                      fontSize: '0.86rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <button type="submit" disabled={submitting} className="btn-primary">
+                  <Send size={16} /> {submitting ? 'Sending...' : 'Send Message'}
                 </button>
               </form>
             )}

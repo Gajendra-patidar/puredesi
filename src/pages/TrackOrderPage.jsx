@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock, Bell } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star } from 'lucide-react';
 import { api } from '../api/client';
 import { requestFcmToken } from '../firebase/firebaseApp';
 
@@ -233,6 +233,41 @@ export default function TrackOrderPage() {
                 {alertSubscribed ? 'Live Push Updates Active' : 'Get Live Push Updates'}
               </button>
             </div>
+
+            {result.order.orderStatus !== 'cancelled' && (
+              <div
+                style={{
+                  marginTop: '1.5rem',
+                  padding: '1.2rem 1.4rem',
+                  borderRadius: '18px',
+                  background: result.order.orderStatus === 'delivered' ? '#e7f4ec' : 'var(--bg-parchment)',
+                  border: '1px solid var(--border-warm)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1rem' }}>
+                    {result.order.orderStatus === 'delivered'
+                      ? 'Order Delivered! How was your Pure देसी experience?'
+                      : 'Enjoying Pure देसी? Share your feedback'}
+                  </div>
+                  <div style={{ fontSize: '0.85rem', color: 'var(--ink-700)', marginTop: '0.2rem' }}>
+                    Leave a verified purchase review for Order #{result.order.orderNumber}.
+                  </div>
+                </div>
+                <Link
+                  to={`/reviews?order=${result.order.orderNumber}`}
+                  className="btn-gold"
+                  style={{ padding: '0.55rem 1.1rem', fontSize: '0.86rem' }}
+                >
+                  <Star size={15} /> Write a Review
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>

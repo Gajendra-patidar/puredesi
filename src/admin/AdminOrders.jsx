@@ -1,18 +1,38 @@
 import { useState, useMemo } from 'react';
-import { Search, Truck, ChevronDown, ChevronUp, Trash2, MapPin } from 'lucide-react';
+import { Search, Truck, ChevronDown, ChevronUp, Trash2, MapPin, Clock, History, PackageCheck } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
 
+const INCOMING_STATUSES = new Set(['placed', 'packed', 'shipped', 'in_transit']);
+const HISTORY_STATUSES = new Set(['delivered', 'cancelled']);
+
 export default function AdminOrders({ orders, onRefresh, notify }) {
+  const [orderView, setOrderView] = useState('incoming');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState('');
 
+  const counts = useMemo(() => {
+    let incoming = 0;
+    let history = 0;
+    let delivered = 0;
+    let inTransit = 0;
+    for (const o of orders) {
+      if (INCOMING_STATUSES.has(o.orderStatus)) incoming++;
+      if (HISTORY_STATUSES.has(o.orderStatus)) history++;
+      if (o.orderStatus === 'delivered') delivered++;
+      if (o.orderStatus === 'shipped' || o.orderStatus === 'in_transit') inTransit++;
+    }
+    return { incoming, history, all: orders.length, delivered, inTransit };
+  }, [orders]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
+      if (orderView === 'incoming' && !INCOMING_STATUSES.has(o.orderStatus)) return false;
+      if (orderView === 'history' && !HISTORY_STATUSES.has(o.orderStatus)) return false;
       if (statusFilter !== 'all' && o.orderStatus !== statusFilter) return false;
       if (paymentFilter !== 'all' && o.paymentStatus !== paymentFilter) return false;
       if (!q) return true;
@@ -24,7 +44,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
         o.shiprocketInfo?.awbCode?.toLowerCase().includes(q)
       );
     });
-  }, [orders, search, statusFilter, paymentFilter]);
+  }, [orders, orderView, search, statusFilter, paymentFilter]);
 
   const handleStatusUpdate = async (orderId, patch) => {
     setBusyId(orderId);
@@ -68,6 +88,63 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
 
   return (
     <div style={{ display: 'grid', gap: '1.1rem' }}>
+      {/* Incoming vs Order History Tabs & Summary */}
+      <div
+        style={{
+          ...cardBox,
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.85rem',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+          {[
+            { id: 'incoming', label: `Incoming Orders (${counts.incoming})`, icon: Clock },
+            { id: 'history', label: `Order History (${counts.history})`, icon: History },
+            { id: 'all', label: `All Orders (${counts.all})`, icon: PackageCheck },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = orderView === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setOrderView(tab.id);
+                  setStatusFilter('all');
+                }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  padding: '0.55rem 1rem',
+                  borderRadius: '999px',
+                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: active ? '#143d29' : 'var(--bg-ivory)',
+                  color: active ? '#f6dfad' : 'var(--forest-800)',
+                  fontWeight: 700,
+                  fontSize: '0.84rem',
+                }}
+              >
+                <Icon size={15} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', fontSize: '0.82rem', color: 'var(--ink-700)' }}>
+          <span>
+            <strong>In Transit:</strong> {counts.inTransit}
+          </span>
+          <span>
+            <strong>Delivered:</strong> {counts.delivered}
+          </span>
+        </div>
+      </div>
+
       {/* Filters Bar */}
       <div
         style={{
@@ -78,7 +155,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
           alignItems: 'center',
         }}
       >
-        <div style={{ position: 'relative', flex: '1 1 240px' }}>
+        <div style={{ position: 'relative', flex: '1 1 220px' }}>
           <Search
             size={16}
             color="#6e6659"
@@ -96,7 +173,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          style={{ ...inputStyle, width: 'auto', minWidth: '150px' }}
+          style={{ ...inputStyle, width: 'auto', minWidth: '140px' }}
         >
           <option value="all">All Order Status</option>
           <option value="placed">Placed</option>
@@ -110,7 +187,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
         <select
           value={paymentFilter}
           onChange={(e) => setPaymentFilter(e.target.value)}
-          style={{ ...inputStyle, width: 'auto', minWidth: '150px' }}
+          style={{ ...inputStyle, width: 'auto', minWidth: '140px' }}
         >
           <option value="all">All Payments</option>
           <option value="paid">Paid</option>

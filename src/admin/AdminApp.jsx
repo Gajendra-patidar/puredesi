@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Menu,
   X,
+  Star,
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -30,6 +31,7 @@ import AdminProducts from './AdminProducts';
 import AdminRecipes from './AdminRecipes';
 import AdminSiteCMS from './AdminSiteCMS';
 import AdminInbox from './AdminInbox';
+import AdminReviews from './AdminReviews';
 import AdminNotifications from './AdminNotifications';
 import AdminAccount from './AdminAccount';
 
@@ -38,6 +40,7 @@ const NAV_ITEMS = [
   { id: 'orders', path: '/admin/orders', label: 'Orders & Shiprocket', icon: ShoppingBag },
   { id: 'products', path: '/admin/products', label: 'Products & Stock', icon: Package },
   { id: 'recipes', path: '/admin/recipes', label: 'Recipes', icon: BookOpen },
+  { id: 'reviews', path: '/admin/reviews', label: 'Customer Reviews', icon: Star },
   { id: 'cms', path: '/admin/cms', label: 'Website CMS & Shipping', icon: Sliders },
   { id: 'inbox', path: '/admin/inbox', label: 'Inquiries & Subscribers', icon: Inbox },
   { id: 'notifications', path: '/admin/notifications', label: 'Order Alerts & Push', icon: Bell },
@@ -65,6 +68,7 @@ export default function AdminApp() {
   const [recipes, setRecipes] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [subscribers, setSubscribers] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [pushActive, setPushActive] = useState(false);
@@ -83,7 +87,7 @@ export default function AdminApp() {
     if (!token) return;
     setLoading(true);
     try {
-      const [meRes, s, o, p, r, i, sub] = await Promise.all([
+      const [meRes, s, o, p, r, i, sub, rev] = await Promise.all([
         api.getAdminMe(),
         api.getAdminStats(),
         api.getAllOrders(),
@@ -91,6 +95,7 @@ export default function AdminApp() {
         api.getRecipes(true),
         api.getAllInquiries(),
         api.getSubscribers(),
+        api.getAdminReviews(),
       ]);
       setAdminUser(meRes.user);
       setStats(s);
@@ -99,6 +104,7 @@ export default function AdminApp() {
       setRecipes(r);
       setInquiries(i);
       setSubscribers(sub);
+      setReviews(Array.isArray(rev) ? rev : []);
     } catch (err) {
       if (err.message.includes('401') || err.message.toLowerCase().includes('token')) {
         setAdminToken('');
@@ -470,6 +476,9 @@ export default function AdminApp() {
           )}
           {activeTab === 'recipes' && (
             <AdminRecipes recipes={recipes} onRefresh={loadAll} notify={notify} />
+          )}
+          {activeTab === 'reviews' && (
+            <AdminReviews reviews={reviews} onRefresh={loadAll} notify={notify} />
           )}
           {activeTab === 'cms' && (
             <AdminSiteCMS
