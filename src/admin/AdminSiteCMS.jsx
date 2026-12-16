@@ -22,7 +22,10 @@ export default function AdminSiteCMS({ settings, onSaved, notify }) {
         categories: (form.categories || []).map((c) => c.trim()).filter(Boolean),
         marqueeItems: (form.marqueeItems || []).map((m) => m.trim()).filter(Boolean),
       };
-      await api.updateSiteSettings(payload);
+      const updated = await api.updateSiteSettings(payload);
+      if (updated && typeof updated === 'object') {
+        setForm(updated);
+      }
       await onSaved();
       notify('Website content & settings saved live!');
     } catch (err) {

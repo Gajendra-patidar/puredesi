@@ -11,7 +11,9 @@ class SettingsController extends Controller
 {
     public function show(): JsonResponse
     {
-        return response()->json(SiteSettings::getOrCreateDefault());
+        return response()
+            ->json(SiteSettings::getOrCreateDefault())
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function update(Request $request): JsonResponse

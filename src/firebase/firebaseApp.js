@@ -70,7 +70,26 @@ export async function requestFcmToken(vapidKeyFromServer = '') {
     throw new Error('Browser notification permission was denied.');
   }
 
-  const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+  let registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+  if (!registration.active) {
+    await new Promise((resolve) => {
+      const sw = registration.installing || registration.waiting;
+      if (!sw) {
+        navigator.serviceWorker.ready.then(resolve);
+        return;
+      }
+      const onStateChange = () => {
+        if (sw.state === 'activated') {
+          sw.removeEventListener('statechange', onStateChange);
+          resolve();
+        }
+      };
+      sw.addEventListener('statechange', onStateChange);
+      navigator.serviceWorker.ready.then(resolve);
+    });
+    registration = await navigator.serviceWorker.ready;
+  }
+
   const messaging = getMessaging(getFirebaseApp());
   const vapidKey = (import.meta.env.VITE_FIREBASE_VAPID_KEY || vapidKeyFromServer || '').trim();
 
