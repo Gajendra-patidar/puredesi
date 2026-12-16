@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
+import { ShadowfaxConsole, OrderShadowfaxSection } from './ShadowfaxPanel';
 
 const INCOMING_STATUSES = new Set(['placed', 'packed', 'shipped', 'in_transit']);
 const HISTORY_STATUSES = new Set(['delivered', 'cancelled']);
@@ -96,7 +97,8 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
         o.shippingAddress?.fullName?.toLowerCase().includes(q) ||
         o.shippingAddress?.phone?.toLowerCase().includes(q) ||
         o.shippingAddress?.email?.toLowerCase().includes(q) ||
-        o.shiprocketInfo?.awbCode?.toLowerCase().includes(q)
+        o.shiprocketInfo?.awbCode?.toLowerCase().includes(q) ||
+        o.shadowfaxShipment?.awbNumber?.toLowerCase().includes(q)
       );
     });
   }, [orders, orderView, search, statusFilter, paymentFilter]);
@@ -272,6 +274,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
           </div>
         )}
       </div>
+      <ShadowfaxConsole notify={notify} />
       {/* Incoming vs Order History Tabs & Summary */}
       <div
         style={{
@@ -656,6 +659,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   </button>
                 </div>
               </div>
+              <OrderShadowfaxSection order={order} onRefresh={onRefresh} notify={notify} />
             </div>
           );
         })

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\SerializesApiAttributes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -40,6 +42,18 @@ class Order extends Model
         ];
     }
 
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class)->orderByDesc('id');
+    }
+
+    public function shadowfaxShipment(): HasOne
+    {
+        return $this->hasOne(Shipment::class)
+            ->where('courier', 'shadowfax')
+            ->latestOfMany();
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Order $order): void {
@@ -71,6 +85,10 @@ class Order extends Model
             'mode' => 'live',
         ];
 
+        $sfxShipment = $this->relationLoaded('shadowfaxShipment')
+            ? $this->shadowfaxShipment
+            : $this->shadowfaxShipment()->with('trackingHistories')->first();
+
         return array_merge($this->apiBaseAttributes(), [
             'orderNumber' => $this->order_number,
             'items' => $this->items ?? [],
@@ -83,6 +101,7 @@ class Order extends Model
             'paymentInfo' => array_merge(['mode' => 'live'], $this->payment_info ?? []),
             'orderStatus' => $this->order_status,
             'shiprocketInfo' => array_merge($defaultShiprocket, $this->shiprocket_info ?? []),
+            'shadowfaxShipment' => $sfxShipment?->toPublicSummary(),
         ]);
     }
 }

@@ -78,6 +78,7 @@ function StorefrontRoutes() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/track-order" element={<TrackOrderPage />} />
+          <Route path="/track-order/:orderId" element={<TrackOrderPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </AnimatePresence>

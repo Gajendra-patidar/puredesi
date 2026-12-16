@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\RecipeController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\ShadowfaxController;
+use App\Http\Controllers\Api\ShadowfaxWebhookController;
 use App\Http\Controllers\Api\SubscriberController;
 use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
@@ -44,7 +46,14 @@ Route::prefix('payments')->group(function (): void {
 
 // Orders & Shiprocket
 Route::get('/orders/history', [OrderController::class, 'history']);
-Route::get('/orders/track/{query}', [OrderController::class, 'track']);
+Route::get('/orders/track/{query}', [OrderController::class, 'track'])->middleware('throttle:60,1');
+Route::get('/shipping/shadowfax/serviceability', [ShadowfaxController::class, 'publicServiceability'])
+    ->middleware('throttle:60,1');
+
+// Shadowfax Webhook
+Route::post('/webhooks/shadowfax', [ShadowfaxWebhookController::class, 'handle'])
+    ->middleware('throttle:120,1');
+
 Route::middleware('admin')->group(function (): void {
     Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);
     Route::get('/orders/shiprocket/status', [OrderController::class, 'shiprocketStatus']);
@@ -58,6 +67,23 @@ Route::middleware('admin')->group(function (): void {
     Route::get('/orders/{id}/shiprocket/invoice', [OrderController::class, 'shiprocketInvoice']);
     Route::post('/orders/{id}/shiprocket/cancel', [OrderController::class, 'cancelShiprocket']);
     Route::delete('/orders/{id}', [OrderController::class, 'destroy']);
+
+    // Shadowfax Admin Logistics
+    Route::prefix('admin/shadowfax')->group(function (): void {
+        Route::get('/status', [ShadowfaxController::class, 'status']);
+        Route::get('/dashboard', [ShadowfaxController::class, 'dashboard']);
+        Route::post('/serviceability', [ShadowfaxController::class, 'adminServiceability']);
+        Route::post('/rate-calculator', [ShadowfaxController::class, 'calculateRate']);
+    });
+
+    Route::prefix('admin/orders/{id}/shadowfax')->group(function (): void {
+        Route::post('/shipment', [ShadowfaxController::class, 'createShipment']);
+        Route::get('/track', [ShadowfaxController::class, 'trackOrderShipment']);
+        Route::post('/cancel', [ShadowfaxController::class, 'cancelShipment']);
+        Route::get('/label', [ShadowfaxController::class, 'label']);
+        Route::get('/pod', [ShadowfaxController::class, 'pod']);
+        Route::get('/history', [ShadowfaxController::class, 'history']);
+    });
 });
 
 // Inquiries

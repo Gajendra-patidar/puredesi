@@ -157,6 +157,42 @@ export const api = {
   getShiprocketInvoice: (id) => apiRequest(`/orders/${id}/shiprocket/invoice`),
   cancelShiprocketOrder: (id) =>
     apiRequest(`/orders/${id}/shiprocket/cancel`, { method: 'POST' }),
+
+  // Shadowfax Logistics
+  checkShadowfaxServiceability: (pincode) =>
+    apiRequest(`/shipping/shadowfax/serviceability?pincode=${encodeURIComponent(pincode)}`),
+  getShadowfaxStatus: () => apiRequest('/admin/shadowfax/status'),
+  getShadowfaxDashboard: () => apiRequest('/admin/shadowfax/dashboard'),
+  checkAdminShadowfaxServiceability: (deliveryPincode, pickupPincode = '') =>
+    apiRequest('/admin/shadowfax/serviceability', {
+      method: 'POST',
+      body: JSON.stringify({
+        deliveryPincode,
+        ...(pickupPincode ? { pickupPincode } : {}),
+      }),
+    }),
+  calculateShadowfaxRate: (payload) =>
+    apiRequest('/admin/shadowfax/rate-calculator', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  createShadowfaxShipment: (id, payload = {}) =>
+    apiRequest(`/admin/orders/${id}/shadowfax/shipment`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  trackShadowfaxShipment: (id) =>
+    apiRequest(`/admin/orders/${id}/shadowfax/track`),
+  cancelShadowfaxShipment: (id, reason = 'Cancelled by admin') =>
+    apiRequest(`/admin/orders/${id}/shadowfax/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+  getShadowfaxLabel: (id, fileType = 'pdf') =>
+    apiRequest(`/admin/orders/${id}/shadowfax/label?fileType=${encodeURIComponent(fileType)}`),
+  getShadowfaxPod: (id) => apiRequest(`/admin/orders/${id}/shadowfax/pod`),
+  getShadowfaxHistory: (id) => apiRequest(`/admin/orders/${id}/shadowfax/history`),
+
   deleteOrder: (id) => apiRequest(`/orders/${id}`, { method: 'DELETE' }),
   getAllInquiries: () => apiRequest('/inquiries'),
   updateInquiryStatus: (id, status) =>

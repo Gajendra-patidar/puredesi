@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History, MapPin } from 'lucide-react';
 import { api } from '../api/client';
 import { requestFcmToken } from '../firebase/firebaseApp';
 import SeoHead from '../components/SeoHead';
@@ -9,7 +9,7 @@ import SeoHead from '../components/SeoHead';
 const STEPS = [
   { key: 'placed', label: 'Order Placed', icon: Clock },
   { key: 'packed', label: 'Bilona Glass-Packed', icon: Package },
-  { key: 'shipped', label: 'Shiprocket Dispatched', icon: Truck },
+  { key: 'shipped', label: 'Dispatched', icon: Truck },
   { key: 'delivered', label: 'Delivered', icon: CheckCircle2 },
 ];
 
@@ -25,7 +25,8 @@ function loadSavedOrders() {
 
 export default function TrackOrderPage() {
   const [searchParams] = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
+  const { orderId: routeOrderId } = useParams();
+  const initialQuery = routeOrderId || searchParams.get('q') || '';
   const [query, setQuery] = useState(initialQuery);
   const [result, setResult] = useState(null);
   const [historyOrders, setHistoryOrders] = useState(loadSavedOrders);
@@ -227,18 +228,51 @@ export default function TrackOrderPage() {
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Shiprocket AWB</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--gold-600)' }}>
-                  {result.order.shiprocketInfo?.awbCode || 'Pending Assignment'}
+                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
+                  {result.order.shadowfaxShipment?.awbNumber
+                    ? 'Shadowfax AWB'
+                    : 'Courier AWB'}
                 </div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--gold-600)' }}>
+                  {result.order.shadowfaxShipment?.awbNumber ||
+                    result.order.shiprocketInfo?.awbCode ||
+                    'Pending Assignment'}
+                </div>
+                {result.order.shadowfaxShipment?.awbNumber && (
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: '0.15rem' }}>
+                    Courier: <strong>Shadowfax</strong> • Status:{' '}
+                    <strong>{result.shadowfaxTracking?.statusDisplay || result.order.shadowfaxShipment.shipmentStatus}</strong>
+                  </div>
+                )}
               </div>
               <div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Paid</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Payable / Paid</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                   ₹{result.order.totalAmount}
                 </div>
               </div>
             </div>
+
+            {result.shadowfaxTracking?.promisedDeliveryDate && (
+              <div
+                style={{
+                  marginBottom: '1rem',
+                  padding: '0.65rem 1rem',
+                  borderRadius: '12px',
+                  background: '#e7f4ec',
+                  color: '#143d29',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                }}
+              >
+                Estimated Delivery Date:{' '}
+                {new Date(result.shadowfaxTracking.promisedDeliveryDate).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </div>
+            )}
 
             {/* Milestones */}
             <div
@@ -273,6 +307,62 @@ export default function TrackOrderPage() {
                 );
               })}
             </div>
+
+            {/* Shadowfax Tracking Timeline */}
+            {Array.isArray(result.shadowfaxTracking?.events) &&
+              result.shadowfaxTracking.events.length > 0 && (
+                <div
+                  style={{
+                    marginBottom: '1.25rem',
+                    padding: '1rem 1.15rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-ivory)',
+                    border: '1px solid var(--border-warm)',
+                    display: 'grid',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '0.94rem' }}>
+                    Shadowfax Live Tracking History ({result.shadowfaxTracking.awbNumber})
+                  </div>
+                  <div style={{ display: 'grid', gap: '0.5rem' }}>
+                    {result.shadowfaxTracking.events.map((ev, idx) => (
+                      <div
+                        key={`${ev.eventCode}-${idx}`}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '0.4rem',
+                          paddingBottom: '0.45rem',
+                          borderBottom:
+                            idx < result.shadowfaxTracking.events.length - 1
+                              ? '1px dashed var(--border-warm)'
+                              : 'none',
+                          fontSize: '0.84rem',
+                        }}
+                      >
+                        <div>
+                          <strong style={{ color: 'var(--forest-800)' }}>{ev.statusLabel}</strong>
+                          {ev.location && (
+                            <span style={{ color: 'var(--ink-700)', marginLeft: '0.45rem' }}>
+                              <MapPin size={12} style={{ display: 'inline', verticalAlign: 'middle' }} /> {ev.location}
+                            </span>
+                          )}
+                          {ev.remarks && (
+                            <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>{ev.remarks}</div>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
+                          {ev.eventTimestamp
+                            ? new Date(ev.eventTimestamp).toLocaleString('en-IN')
+                            : ''}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {/* Ordered Items */}
             {Array.isArray(result.order.items) && result.order.items.length > 0 && (

@@ -8,9 +8,11 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Recipe;
 use App\Models\Review;
+use App\Models\Shipment;
 use App\Models\Subscriber;
 use App\Services\FcmService;
 use App\Services\PricingService;
+use App\Services\ShadowfaxService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +23,7 @@ class OrderController extends Controller
     public function __construct(
         private readonly PricingService $pricing,
         private readonly ShiprocketService $shiprocket,
+        private readonly ShadowfaxService $shadowfax,
         private readonly FcmService $fcm,
     ) {}
 
@@ -88,6 +91,16 @@ class OrderController extends Controller
             ->orWhere('shiprocket_awb_code', $q)
             ->first();
 
+        if (! $order && Schema::hasTable('shipments')) {
+            $shipmentMatch = Shipment::query()
+                ->where('awb_number', $q)
+                ->orWhere('client_order_id', $q)
+                ->first();
+            if ($shipmentMatch) {
+                $order = $shipmentMatch->order;
+            }
+        }
+
         if (! $order) {
             return response()->json(['message' => 'Order or AWB not found'], 404);
         }
@@ -102,9 +115,38 @@ class OrderController extends Controller
             }
         }
 
+        $shadowfaxTracking = null;
+        $sfxShipment = Schema::hasTable('shipments')
+            ? $order->shadowfaxShipment()->with('trackingHistories')->first()
+            : null;
+
+        if ($sfxShipment && ! empty($sfxShipment->awb_number)) {
+            try {
+                if ($this->shadowfax->isConfigured()) {
+                    $shadowfaxTracking = $this->shadowfax->trackShipment($sfxShipment->awb_number);
+                    $sfxShipment->refresh()->load('trackingHistories');
+                }
+            } catch (\Throwable) {
+                $shadowfaxTracking = null;
+            }
+
+            if ($shadowfaxTracking === null) {
+                $shadowfaxTracking = [
+                    'awbNumber' => $sfxShipment->awb_number,
+                    'courier' => 'shadowfax',
+                    'courierName' => 'Shadowfax',
+                    'status' => $sfxShipment->shipment_status,
+                    'statusDisplay' => ShadowfaxService::mapStatusLabel((string) $sfxShipment->shipment_status),
+                    'promisedDeliveryDate' => $sfxShipment->response_payload['data']['promised_delivery_date'] ?? null,
+                    'events' => $sfxShipment->trackingHistories->map->toPublicArray()->values()->all(),
+                ];
+            }
+        }
+
         return response()->json([
             'order' => $order,
             'liveTracking' => $liveTracking,
+            'shadowfaxTracking' => $shadowfaxTracking,
         ]);
     }
 

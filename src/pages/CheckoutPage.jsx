@@ -85,7 +85,36 @@ export default function CheckoutPage() {
   const shippingFee = subtotal === 0 || isIndore ? 0 : stdFee;
   const totalAmount = subtotal + shippingFee;
 
+  const [pincodeCheck, setPincodeCheck] = useState(null);
+  const [checkingPincode, setCheckingPincode] = useState(false);
+
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
+
+  useEffect(() => {
+    const pin = String(address.pincode || '').trim();
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      setPincodeCheck(null);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setCheckingPincode(true);
+      try {
+        const res = await api.checkShadowfaxServiceability(pin);
+        if (!cancelled) setPincodeCheck(res);
+      } catch {
+        if (!cancelled) setPincodeCheck(null);
+      } finally {
+        if (!cancelled) setCheckingPincode(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [address.pincode]);
 
   const finalizeOrderSuccess = (order) => {
     try {
@@ -415,6 +444,30 @@ export default function CheckoutPage() {
                       style={inputStyle}
                     />
                   </div>
+                  {(checkingPincode || pincodeCheck) && (
+                    <div
+                      style={{
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        padding: '0.5rem 0.85rem',
+                        borderRadius: '10px',
+                        background: checkingPincode
+                          ? 'var(--bg-ivory)'
+                          : pincodeCheck?.serviceable
+                          ? '#e7f4ec'
+                          : '#fdecec',
+                        color: checkingPincode
+                          ? 'var(--ink-700)'
+                          : pincodeCheck?.serviceable
+                          ? '#143d29'
+                          : '#9c2b2b',
+                      }}
+                    >
+                      {checkingPincode
+                        ? 'Checking Shadowfax delivery serviceability...'
+                        : pincodeCheck?.message}
+                    </div>
+                  )}
                 </div>
               </div>
 

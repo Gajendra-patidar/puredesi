@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    'shadowfax' => [
+        'env' => env('SHADOWFAX_ENV', 'staging'),
+        'base_url' => env('SHADOWFAX_BASE_URL', 'https://dale.staging.shadowfax.in/api'),
+        'api_token' => env('SHADOWFAX_API_TOKEN', ''),
+        'webhook_token' => env('SHADOWFAX_WEBHOOK_TOKEN', ''),
+        'timeout' => (int) env('SHADOWFAX_TIMEOUT', 15),
+        'pickup' => [
+            'type' => env('SHADOWFAX_PICKUP_TYPE', 'seller'),
+            'name' => env('SHADOWFAX_PICKUP_NAME', 'Pure Desi'),
+            'contact' => env('SHADOWFAX_PICKUP_CONTACT', '9825014321'),
+            'address_line_1' => env('SHADOWFAX_PICKUP_ADDRESS', '104 MG Road'),
+            'city' => env('SHADOWFAX_PICKUP_CITY', 'Indore'),
+            'state' => env('SHADOWFAX_PICKUP_STATE', 'Madhya Pradesh'),
+            'pincode' => env('SHADOWFAX_PICKUP_PINCODE', '452001'),
+        ],
+    ],
+
 ];
