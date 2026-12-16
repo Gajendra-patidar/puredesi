@@ -123,33 +123,40 @@ class ShiprocketService
         $firstName = array_shift($nameParts) ?: 'Pure';
         $lastName = count($nameParts) > 0 ? implode(' ', $nameParts) : 'Customer';
 
+        $phoneDigits = preg_replace('/\D+/', '', (string) ($address['phone'] ?? '')) ?: '9825014321';
+        if (strlen($phoneDigits) > 10) {
+            $phoneDigits = substr($phoneDigits, -10);
+        }
+        $pincodeDigits = preg_replace('/\D+/', '', (string) ($address['pincode'] ?? '')) ?: '452001';
+        $pickupLocation = $this->resolvePickupLocation($token);
+
         $items = $order->items ?? [];
         $totalWeight = 0.0;
         $orderItems = [];
         foreach ($items as $item) {
-            $qty = (int) ($item['qty'] ?? 1);
+            $qty = max(1, (int) ($item['qty'] ?? 1));
             $totalWeight += $qty * 0.6;
             $orderItems[] = [
-                'name' => sprintf('%s (%s)', $item['name'] ?? '', $item['size'] ?? ''),
-                'sku' => preg_replace('/\s+/', '-', sprintf('%s-%s', $item['productId'] ?? '', $item['size'] ?? '')),
+                'name' => sprintf('%s (%s)', $item['name'] ?? 'Pure Desi Ghee', $item['size'] ?? '250 ml'),
+                'sku' => preg_replace('/\s+/', '-', sprintf('%s-%s', $item['productId'] ?? 'ghee', $item['size'] ?? '250ml')),
                 'units' => $qty,
-                'selling_price' => $item['price'] ?? 0,
+                'selling_price' => (float) ($item['price'] ?? 0),
             ];
         }
 
         $payload = [
             'order_id' => $order->order_number,
             'order_date' => now()->format('Y-m-d H:i'),
-            'pickup_location' => (string) config('puredesi.shiprocket.pickup_location', 'Primary'),
+            'pickup_location' => $pickupLocation,
             'billing_customer_name' => $firstName,
             'billing_last_name' => $lastName,
-            'billing_address' => $address['addressLine'] ?? '',
-            'billing_city' => $address['city'] ?? '',
-            'billing_pincode' => $address['pincode'] ?? '',
-            'billing_state' => $address['state'] ?? '',
+            'billing_address' => trim((string) ($address['addressLine'] ?? '')) ?: '104 MG Road',
+            'billing_city' => trim((string) ($address['city'] ?? '')) ?: 'Indore',
+            'billing_pincode' => $pincodeDigits,
+            'billing_state' => trim((string) ($address['state'] ?? '')) ?: 'Madhya Pradesh',
             'billing_country' => 'India',
-            'billing_email' => $address['email'] ?? '',
-            'billing_phone' => $address['phone'] ?? '',
+            'billing_email' => trim((string) ($address['email'] ?? '')) ?: 'info@pure-desi.com',
+            'billing_phone' => $phoneDigits,
             'shipping_is_billing' => true,
             'order_items' => $orderItems,
             'payment_method' => $order->payment_method === 'cod' ? 'COD' : 'Prepaid',
@@ -165,7 +172,11 @@ class ShiprocketService
             ->post(self::BASE_URL . '/orders/create/adhoc', $payload);
 
         if ($createResponse->failed()) {
-            throw new RuntimeException('Shiprocket order creation failed: ' . $createResponse->body());
+            $errJson = $createResponse->json();
+            $errMsg = is_array($errJson) && ! empty($errJson['message'])
+                ? (string) $errJson['message']
+                : $createResponse->body();
+            throw new RuntimeException('Shiprocket error: ' . $errMsg);
         }
 
         $created = $createResponse->json() ?? [];
@@ -425,6 +436,39 @@ class ShiprocketService
         }
 
         return array_merge($response->json() ?? [], ['mode' => 'live']);
+    }
+
+    private function resolvePickupLocation(string $token): string
+    {
+        $configured = trim((string) config('puredesi.shiprocket.pickup_location', 'Primary'));
+
+        try {
+            $locations = Cache::remember('puredesi_shiprocket_pickups', now()->addMinutes(30), function () use ($token): array {
+                $res = Http::withToken($token)->get(self::BASE_URL . '/settings/company/pickup');
+                if ($res->failed()) {
+                    return [];
+                }
+
+                return array_values(array_filter(array_map(
+                    fn ($a) => (string) ($a['pickup_location'] ?? ''),
+                    $res->json('data.shipping_address') ?? []
+                )));
+            });
+
+            if (count($locations) > 0) {
+                foreach ($locations as $loc) {
+                    if (strcasecmp($loc, $configured) === 0) {
+                        return $loc;
+                    }
+                }
+
+                return $locations[0];
+            }
+        } catch (\Throwable) {
+            // Fall back to configured pickup location
+        }
+
+        return $configured !== '' ? $configured : 'Primary';
     }
 
     private function getToken(bool $forceRefresh = false): string

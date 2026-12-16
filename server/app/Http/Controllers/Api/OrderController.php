@@ -228,7 +228,7 @@ class OrderController extends Controller
 
             return response()->json($order);
         } catch (\Throwable $e) {
-            return response()->json(['message' => $e->getMessage()], 500);
+            return response()->json(['message' => $e->getMessage()], 422);
         }
     }
 
