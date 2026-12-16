@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Blog;
 use App\Models\Product;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-// Dynamic XML Sitemap for SEO (includes active product slugs from DB)
+// Dynamic XML Sitemap for SEO (includes active product and blog slugs from DB)
 Route::get('/sitemap.xml', function () {
     $baseUrl = rtrim((string) config('app.url', 'https://pure-desi.com'), '/');
     $staticPaths = [
@@ -17,6 +18,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => '/shop', 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => '/our-story', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => '/recipes', 'changefreq' => 'weekly', 'priority' => '0.8'],
+        ['loc' => '/blog', 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => '/lab-reports', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => '/reviews', 'changefreq' => 'daily', 'priority' => '0.8'],
         ['loc' => '/track-order', 'changefreq' => 'monthly', 'priority' => '0.6'],
@@ -40,7 +42,22 @@ Route::get('/sitemap.xml', function () {
         }
     }
 
-    $urls = array_merge($staticPaths, $productUrls);
+    $blogUrls = [];
+    try {
+        $blogs = Blog::query()->where('is_active', true)->get(['slug', 'updated_at']);
+        foreach ($blogs as $blog) {
+            $blogUrls[] = [
+                'loc' => '/blog/' . $blog->slug,
+                'lastmod' => $blog->updated_at?->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ];
+        }
+    } catch (\Throwable) {
+        // Blogs table not migrated yet
+    }
+
+    $urls = array_merge($staticPaths, $productUrls, $blogUrls);
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
     $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $u) {

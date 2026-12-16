@@ -16,6 +16,7 @@ class StoreCache
 {
     private const PRODUCT_KEYS_INDEX = 'puredesi_cache_product_keys';
     private const REVIEW_KEYS_INDEX = 'puredesi_cache_review_keys';
+    private const BLOG_KEYS_INDEX = 'puredesi_cache_blog_keys';
 
     public static function store(): Repository
     {
@@ -41,6 +42,13 @@ class StoreCache
     public static function rememberReviewKey(string $key, int $ttlSeconds, Closure $callback): mixed
     {
         self::trackKey(self::REVIEW_KEYS_INDEX, $key);
+
+        return self::remember($key, $ttlSeconds, $callback);
+    }
+
+    public static function rememberBlogKey(string $key, int $ttlSeconds, Closure $callback): mixed
+    {
+        self::trackKey(self::BLOG_KEYS_INDEX, $key);
 
         return self::remember($key, $ttlSeconds, $callback);
     }
@@ -71,6 +79,11 @@ class StoreCache
     public static function forgetReviews(): void
     {
         self::forgetTrackedKeys(self::REVIEW_KEYS_INDEX);
+    }
+
+    public static function forgetBlogs(): void
+    {
+        self::forgetTrackedKeys(self::BLOG_KEYS_INDEX);
     }
 
     private static function trackKey(string $indexKey, string $key): void

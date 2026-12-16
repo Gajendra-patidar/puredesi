@@ -81,6 +81,15 @@ export const api = {
     apiRequest(`/recipes/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteRecipe: (id) => apiRequest(`/recipes/${id}`, { method: 'DELETE' }),
 
+  // Blogs
+  getBlogs: (all = false) => apiRequest(`/blogs${all ? '?all=true' : ''}`),
+  getBlogBySlug: (slug) => apiRequest(`/blogs/${encodeURIComponent(slug)}`),
+  createBlog: (payload) =>
+    apiRequest('/blogs', { method: 'POST', body: JSON.stringify(payload) }),
+  updateBlog: (id, payload) =>
+    apiRequest(`/blogs/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteBlog: (id) => apiRequest(`/blogs/${id}`, { method: 'DELETE' }),
+
   // Payments & Checkout
   createRazorpayOrder: (payload) =>
     apiRequest('/payments/razorpay/create-order', {

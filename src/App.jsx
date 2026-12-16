@@ -28,6 +28,8 @@ const ShopPage = lazyWithRetry(() => import('./pages/ShopPage'));
 const ProductDetailPage = lazyWithRetry(() => import('./pages/ProductDetailPage'));
 const StoryPage = lazyWithRetry(() => import('./pages/StoryPage'));
 const RecipesPage = lazyWithRetry(() => import('./pages/RecipesPage'));
+const BlogPage = lazyWithRetry(() => import('./pages/BlogPage'));
+const BlogDetailPage = lazyWithRetry(() => import('./pages/BlogDetailPage'));
 const LabReportsPage = lazyWithRetry(() => import('./pages/LabReportsPage'));
 const ReviewsPage = lazyWithRetry(() => import('./pages/ReviewsPage'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
@@ -69,6 +71,8 @@ function StorefrontRoutes() {
           <Route path="/product/:slug" element={<ProductDetailPage />} />
           <Route path="/our-story" element={<StoryPage />} />
           <Route path="/recipes" element={<RecipesPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogDetailPage />} />
           <Route path="/lab-reports" element={<LabReportsPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/contact" element={<ContactPage />} />

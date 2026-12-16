@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   Star,
+  Newspaper,
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -29,6 +30,7 @@ import AdminOverview from './AdminOverview';
 import AdminOrders from './AdminOrders';
 import AdminProducts from './AdminProducts';
 import AdminRecipes from './AdminRecipes';
+import AdminBlogs from './AdminBlogs';
 import AdminSiteCMS from './AdminSiteCMS';
 import AdminInbox from './AdminInbox';
 import AdminReviews from './AdminReviews';
@@ -40,6 +42,7 @@ const NAV_ITEMS = [
   { id: 'orders', path: '/admin/orders', label: 'Orders & Shiprocket', icon: ShoppingBag },
   { id: 'products', path: '/admin/products', label: 'Products & Stock', icon: Package },
   { id: 'recipes', path: '/admin/recipes', label: 'Recipes', icon: BookOpen },
+  { id: 'blogs', path: '/admin/blogs', label: 'Blog & Articles', icon: Newspaper },
   { id: 'reviews', path: '/admin/reviews', label: 'Customer Reviews', icon: Star },
   { id: 'cms', path: '/admin/cms', label: 'Website CMS & Shipping', icon: Sliders },
   { id: 'inbox', path: '/admin/inbox', label: 'Inquiries & Subscribers', icon: Inbox },
@@ -66,6 +69,7 @@ export default function AdminApp() {
   const [orders, setOrders] = useState([]);
   const [products, setProducts] = useState([]);
   const [recipes, setRecipes] = useState([]);
+  const [blogs, setBlogs] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [subscribers, setSubscribers] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -88,12 +92,13 @@ export default function AdminApp() {
     if (!token) return;
     setLoading(true);
     try {
-      const [meRes, s, o, p, r, i, sub, rev] = await Promise.all([
+      const [meRes, s, o, p, r, b, i, sub, rev] = await Promise.all([
         api.getAdminMe(),
         api.getAdminStats(),
         api.getAllOrders(),
         api.getProducts(true),
         api.getRecipes(true),
+        api.getBlogs(true).catch(() => []),
         api.getAllInquiries(),
         api.getSubscribers(),
         api.getAdminReviews(),
@@ -103,6 +108,7 @@ export default function AdminApp() {
       setOrders(o);
       setProducts(p);
       setRecipes(r);
+      setBlogs(Array.isArray(b) ? b : []);
       setInquiries(i);
       setSubscribers(sub);
       setReviews(Array.isArray(rev) ? rev : []);
@@ -556,6 +562,9 @@ export default function AdminApp() {
           )}
           {activeTab === 'recipes' && (
             <AdminRecipes recipes={recipes} onRefresh={loadAll} notify={notify} />
+          )}
+          {activeTab === 'blogs' && (
+            <AdminBlogs blogs={blogs} onRefresh={loadAll} notify={notify} />
           )}
           {activeTab === 'reviews' && (
             <AdminReviews reviews={reviews} onRefresh={loadAll} notify={notify} />

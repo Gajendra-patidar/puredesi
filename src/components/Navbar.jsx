@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/shop', label: 'Shop Ghee' },
   { to: '/our-story', label: 'Bilona Story' },
   { to: '/recipes', label: 'Recipes' },
+  { to: '/blog', label: 'Blog' },
   { to: '/reviews', label: 'Reviews' },
   { to: '/track-order', label: 'My Orders' },
   { to: '/contact', label: 'Contact' },

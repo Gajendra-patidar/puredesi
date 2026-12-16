@@ -9,17 +9,13 @@ import {
   Clock,
   History,
   PackageCheck,
-  FileText,
   Tag,
-  CalendarCheck,
   XCircle,
   CheckCircle2,
   RefreshCw,
-  Printer,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
-import OrderInvoiceModal from './OrderInvoiceModal';
 
 const INCOMING_STATUSES = new Set(['placed', 'packed', 'shipped', 'in_transit']);
 const HISTORY_STATUSES = new Set(['delivered', 'cancelled']);
@@ -31,7 +27,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState('');
-  const [invoiceOrder, setInvoiceOrder] = useState(null);
 
   // Shiprocket panel state
   const [srStatus, setSrStatus] = useState(null);
@@ -138,38 +133,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
       await api.assignShiprocketAwb(orderId);
       notify('AWB assigned in Shiprocket');
       await onRefresh();
-    } catch (err) {
-      notify(err.message, true);
-    } finally {
-      setBusyId('');
-    }
-  };
-
-  const handleRequestPickup = async (orderId) => {
-    setBusyId(orderId);
-    try {
-      await api.requestShiprocketPickup(orderId);
-      notify('Shiprocket courier pickup scheduled');
-      await onRefresh();
-    } catch (err) {
-      notify(err.message, true);
-    } finally {
-      setBusyId('');
-    }
-  };
-
-  const handleOpenDocument = async (orderId, type) => {
-    setBusyId(orderId);
-    try {
-      const res =
-        type === 'label'
-          ? await api.getShiprocketLabel(orderId)
-          : await api.getShiprocketInvoice(orderId);
-      if (res?.url) {
-        window.open(res.url, '_blank', 'noopener,noreferrer');
-      } else {
-        notify('Document URL not returned by Shiprocket', true);
-      }
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -629,15 +592,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     <option value="failed">failed</option>
                   </select>
 
-                  <button
-                    type="button"
-                    onClick={() => setInvoiceOrder(order)}
-                    className="btn-outline"
-                    style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem', borderColor: '#B87A14', color: '#8A5A00' }}
-                  >
-                    <Printer size={13} /> Print Label &amp; Invoice
-                  </button>
-
                   {!order.shiprocketInfo?.synced ? (
                     <button
                       type="button"
@@ -661,35 +615,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                           <Tag size={13} /> Assign AWB
                         </button>
                       )}
-                      {!order.shiprocketInfo?.pickupScheduled && (
-                        <button
-                          type="button"
-                          disabled={busyId === order._id}
-                          onClick={() => handleRequestPickup(order._id)}
-                          className="btn-outline"
-                          style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
-                        >
-                          <CalendarCheck size={13} /> Schedule Pickup
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        disabled={busyId === order._id}
-                        onClick={() => handleOpenDocument(order._id, 'label')}
-                        className="btn-outline"
-                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
-                      >
-                        <Tag size={13} /> SR Label
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === order._id}
-                        onClick={() => handleOpenDocument(order._id, 'invoice')}
-                        className="btn-outline"
-                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
-                      >
-                        <FileText size={13} /> SR Invoice
-                      </button>
                       {order.orderStatus !== 'cancelled' && (
                         <button
                           type="button"
@@ -734,10 +659,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             </div>
           );
         })
-      )}
-
-      {invoiceOrder && (
-        <OrderInvoiceModal order={invoiceOrder} onClose={() => setInvoiceOrder(null)} />
       )}
     </div>
   );
