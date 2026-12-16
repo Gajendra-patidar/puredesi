@@ -354,6 +354,15 @@ class FcmService
                                 'body' => $body,
                             ],
                             'data' => $stringData,
+                            'android' => [
+                                'priority' => 'high',
+                                'notification' => [
+                                    'channel_id' => 'puredesi_admin_alerts_v2',
+                                    'sound' => 'puredesi_alert',
+                                    'notification_priority' => 'PRIORITY_MAX',
+                                    'visibility' => 'PUBLIC',
+                                ],
+                            ],
                             'webpush' => [
                                 'headers' => [
                                     'Urgency' => 'high',
