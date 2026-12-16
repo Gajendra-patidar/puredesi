@@ -176,6 +176,9 @@ class ShiprocketService
             $errMsg = is_array($errJson) && ! empty($errJson['message'])
                 ? (string) $errJson['message']
                 : $createResponse->body();
+            if (is_array($errJson) && ! empty($errJson['errors'])) {
+                $errMsg .= ' — ' . json_encode($errJson['errors']);
+            }
             throw new RuntimeException('Shiprocket error: ' . $errMsg);
         }
 
