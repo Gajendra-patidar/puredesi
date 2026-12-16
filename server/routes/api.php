@@ -48,7 +48,6 @@ Route::middleware('admin')->group(function (): void {
     Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);
     Route::get('/orders/shiprocket/status', [OrderController::class, 'shiprocketStatus']);
     Route::get('/orders/shiprocket/serviceability', [OrderController::class, 'shiprocketServiceability']);
-    Route::post('/orders/shiprocket/test-order', [OrderController::class, 'createTestOrder']);
     Route::get('/orders', [OrderController::class, 'index']);
     Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     Route::post('/orders/{id}/shiprocket', [OrderController::class, 'pushShiprocket']);

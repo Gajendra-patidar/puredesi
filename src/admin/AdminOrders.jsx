@@ -37,20 +37,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
   const [deliveryPin, setDeliveryPin] = useState('');
   const [serviceability, setServiceability] = useState(null);
   const [checkingService, setCheckingService] = useState(false);
-  const [creatingTest, setCreatingTest] = useState(false);
-
-  const handleCreateTestOrder = async () => {
-    setCreatingTest(true);
-    try {
-      const ord = await api.createShiprocketTestOrder();
-      notify(`Test Order #${ord.orderNumber} created! Click "Push Shiprocket" to test.`);
-      await onRefresh();
-    } catch (err) {
-      notify(err.message, true);
-    } finally {
-      setCreatingTest(false);
-    }
-  };
 
   const loadShiprocketStatus = useCallback(async () => {
     setSrLoading(true);
@@ -250,26 +236,15 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             )}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <button
-              type="button"
-              onClick={handleCreateTestOrder}
-              disabled={creatingTest}
-              className="btn-gold"
-              style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem' }}
-            >
-              {creatingTest ? 'Creating...' : '+ Create Test Order'}
-            </button>
-            <button
-              type="button"
-              onClick={loadShiprocketStatus}
-              disabled={srLoading}
-              className="btn-outline"
-              style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem' }}
-            >
-              <RefreshCw size={13} /> {srLoading ? 'Checking...' : 'Test Shiprocket'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={loadShiprocketStatus}
+            disabled={srLoading}
+            className="btn-outline"
+            style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem' }}
+          >
+            <RefreshCw size={13} /> {srLoading ? 'Checking...' : 'Test Shiprocket'}
+          </button>
         </div>
 
         {srStatus?.pickupLocations?.length > 0 && (

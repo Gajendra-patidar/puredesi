@@ -136,11 +136,6 @@ export const api = {
   pushOrderToShiprocket: (id) =>
     apiRequest(`/orders/${id}/shiprocket`, { method: 'POST' }),
   getShiprocketStatus: () => apiRequest('/orders/shiprocket/status'),
-  createShiprocketTestOrder: (payload = {}) =>
-    apiRequest('/orders/shiprocket/test-order', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
   checkShiprocketServiceability: (pickup, delivery, weight = 0.5) =>
     apiRequest(
       `/orders/shiprocket/serviceability?pickup=${encodeURIComponent(pickup)}&delivery=${encodeURIComponent(delivery)}&weight=${encodeURIComponent(weight)}`
