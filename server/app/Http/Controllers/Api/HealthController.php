@@ -18,16 +18,18 @@ class HealthController extends Controller
             $dbConnected = true;
         } catch (\Throwable $e) {
             $dbConnected = false;
-            $dbError = $e->getMessage();
+            $msg = $e->getMessage();
+            $dbError = (str_contains($msg, '1226') || str_contains($msg, 'max_connections_per_hour'))
+                ? 'Hourly database connection quota exceeded (SQLSTATE 1226).'
+                : 'Database connection unavailable.';
         }
 
         return response()->json(array_filter([
-            'ok' => true,
+            'ok' => $dbConnected,
             'service' => 'Pure Desi Laravel API',
             'dbConnected' => $dbConnected,
             'dbDriver' => config('database.default'),
-            'dbHost' => config('database.connections.' . config('database.default') . '.host'),
             'dbError' => $dbError,
-        ], fn ($v) => $v !== null));
+        ], fn ($v) => $v !== null), $dbConnected ? 200 : 503);
     }
 }

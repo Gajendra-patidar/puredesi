@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\SiteSettings;
+use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -11,8 +12,12 @@ class SettingsController extends Controller
 {
     public function show(): JsonResponse
     {
+        $payload = StoreCache::remember('puredesi_site_settings_v1', 1800, function (): array {
+            return SiteSettings::getOrCreateDefault()->toArray();
+        });
+
         return response()
-            ->json(SiteSettings::getOrCreateDefault())
+            ->json($payload)
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
@@ -42,6 +47,7 @@ class SettingsController extends Controller
         }
 
         $settings->save();
+        StoreCache::forgetSettings();
 
         return response()->json($settings->fresh());
     }

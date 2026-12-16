@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Recipe;
+use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,13 +13,22 @@ class RecipeController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Recipe::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
-
-        if ($request->query('all') !== 'true') {
-            $query->where('is_active', true);
+        if ($request->query('all') === 'true') {
+            return response()->json(
+                Recipe::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get()
+            );
         }
 
-        return response()->json($query->get());
+        $recipes = StoreCache::remember('puredesi_recipes_active_v1', 1800, function (): array {
+            return Recipe::query()
+                ->where('is_active', true)
+                ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
+                ->get()
+                ->toArray();
+        });
+
+        return response()->json($recipes);
     }
 
     public function store(Request $request): JsonResponse
@@ -49,6 +59,8 @@ class RecipeController extends Controller
             'is_active' => array_key_exists('isActive', $data) ? (bool) $data['isActive'] : true,
         ]);
 
+        StoreCache::forgetRecipes();
+
         return response()->json($recipe, 201);
     }
 
@@ -78,6 +90,7 @@ class RecipeController extends Controller
         }
 
         $recipe->save();
+        StoreCache::forgetRecipes();
 
         return response()->json($recipe);
     }
@@ -91,6 +104,7 @@ class RecipeController extends Controller
         }
 
         $recipe->delete();
+        StoreCache::forgetRecipes();
 
         return response()->json(['message' => 'Recipe deleted']);
     }

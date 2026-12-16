@@ -455,7 +455,7 @@ class ShiprocketService
         $configured = trim((string) config('puredesi.shiprocket.pickup_location', 'Primary'));
 
         try {
-            $locations = Cache::remember('puredesi_shiprocket_pickups', now()->addMinutes(30), function () use ($token): array {
+            $locations = StoreCache::store()->remember('puredesi_shiprocket_pickups', now()->addMinutes(30), function () use ($token): array {
                 $res = Http::withToken($token)->get(self::BASE_URL . '/settings/company/pickup');
                 if ($res->failed()) {
                     return [];
@@ -486,10 +486,10 @@ class ShiprocketService
     private function getToken(bool $forceRefresh = false): string
     {
         if ($forceRefresh) {
-            Cache::forget('puredesi_shiprocket_token');
+            StoreCache::store()->forget('puredesi_shiprocket_token');
         }
 
-        return Cache::remember('puredesi_shiprocket_token', now()->addHours(24), function (): string {
+        return StoreCache::store()->remember('puredesi_shiprocket_token', now()->addHours(24), function (): string {
             $response = Http::post(self::BASE_URL . '/auth/login', [
                 'email' => (string) config('puredesi.shiprocket.email'),
                 'password' => (string) config('puredesi.shiprocket.password'),

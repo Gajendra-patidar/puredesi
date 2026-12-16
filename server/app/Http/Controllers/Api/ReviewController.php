@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\FcmService;
+use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,48 +21,54 @@ class ReviewController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        if (! Schema::hasTable('reviews')) {
-            return response()->json([
-                'reviews' => [],
-                'totalCount' => 0,
-                'averageRating' => 4.9,
-                'breakdown' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
-            ]);
-        }
-
-        $query = Review::query()
-            ->where('is_approved', true)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
-
         $productCode = trim((string) $request->query('productCode', ''));
-        if ($productCode !== '') {
-            $query->where('product_code', $productCode);
-        }
-
-        $allMatching = (clone $query)->get();
-        $totalCount = $allMatching->count();
-        $averageRating = $totalCount > 0
-            ? round((float) $allMatching->avg('rating'), 2)
-            : 4.9;
-
-        $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
-        foreach ($allMatching as $rev) {
-            $r = (int) $rev->rating;
-            if (isset($breakdown[$r])) {
-                $breakdown[$r]++;
-            }
-        }
-
         $limit = (int) $request->query('limit', 0);
-        $reviews = $limit > 0 ? $allMatching->take($limit)->values() : $allMatching;
+        $cacheKey = 'puredesi_reviews_v1_' . md5($productCode) . '_' . $limit;
 
-        return response()->json([
-            'reviews' => $reviews,
-            'totalCount' => $totalCount,
-            'averageRating' => $averageRating,
-            'breakdown' => $breakdown,
-        ]);
+        $payload = StoreCache::rememberReviewKey($cacheKey, 600, function () use ($productCode, $limit): array {
+            if (! Schema::hasTable('reviews')) {
+                return [
+                    'reviews' => [],
+                    'totalCount' => 0,
+                    'averageRating' => 4.9,
+                    'breakdown' => [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0],
+                ];
+            }
+
+            $query = Review::query()
+                ->where('is_approved', true)
+                ->orderByDesc('created_at')
+                ->orderByDesc('id');
+
+            if ($productCode !== '') {
+                $query->where('product_code', $productCode);
+            }
+
+            $allMatching = $query->get();
+            $totalCount = $allMatching->count();
+            $averageRating = $totalCount > 0
+                ? round((float) $allMatching->avg('rating'), 2)
+                : 4.9;
+
+            $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+            foreach ($allMatching as $rev) {
+                $r = (int) $rev->rating;
+                if (isset($breakdown[$r])) {
+                    $breakdown[$r]++;
+                }
+            }
+
+            $reviews = $limit > 0 ? $allMatching->take($limit)->values()->toArray() : $allMatching->toArray();
+
+            return [
+                'reviews' => $reviews,
+                'totalCount' => $totalCount,
+                'averageRating' => $averageRating,
+                'breakdown' => $breakdown,
+            ];
+        });
+
+        return response()->json($payload);
     }
 
     public function forOrder(string $orderNumber): JsonResponse
@@ -215,6 +222,8 @@ class ReviewController extends Controller
             Log::error('Failed to send admin review alert email: ' . $e->getMessage());
         }
 
+        StoreCache::forgetReviews();
+
         return response()->json([
             'review' => $review,
             'message' => 'Thank you! Your review is now live on Pure देसी.',
@@ -241,6 +250,7 @@ class ReviewController extends Controller
 
         $review->is_approved = (bool) $request->input('isApproved', true);
         $review->save();
+        StoreCache::forgetReviews();
 
         if ($review->product_id) {
             $product = Product::query()->find($review->product_id);
@@ -261,6 +271,7 @@ class ReviewController extends Controller
 
         $productId = $review->product_id;
         $review->delete();
+        StoreCache::forgetReviews();
 
         if ($productId) {
             $product = Product::query()->find($productId);
@@ -284,6 +295,7 @@ class ReviewController extends Controller
             $product->rating = $avg;
             $product->reviews = $count;
             $product->save();
+            StoreCache::forgetProducts();
         }
     }
 }

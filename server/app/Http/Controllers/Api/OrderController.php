@@ -7,12 +7,14 @@ use App\Models\Inquiry;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Recipe;
+use App\Models\Review;
 use App\Models\Subscriber;
 use App\Services\FcmService;
 use App\Services\PricingService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class OrderController extends Controller
 {
@@ -108,13 +110,16 @@ class OrderController extends Controller
 
     public function adminStats(): JsonResponse
     {
-        $orders = Order::query()->orderByDesc('created_at')->orderByDesc('id')->get();
+        $orders = Order::query()
+            ->select(['id', 'order_status', 'payment_status', 'payment_method', 'total_amount', 'shiprocket_info'])
+            ->get();
         $productCount = Product::query()->count();
         $activeProductCount = Product::query()->where('is_active', true)->count();
         $inquiryCount = Inquiry::query()->count();
         $newInquiryCount = Inquiry::query()->where('status', 'new')->count();
         $subscriberCount = Subscriber::query()->count();
         $recipeCount = Recipe::query()->where('is_active', true)->count();
+        $reviewCount = Schema::hasTable('reviews') ? Review::query()->count() : 0;
 
         $validOrders = $orders->filter(fn (Order $o) => $o->order_status !== 'cancelled');
         $totalRevenue = $validOrders
@@ -136,6 +141,7 @@ class OrderController extends Controller
             'newInquiryCount' => $newInquiryCount,
             'subscriberCount' => $subscriberCount,
             'recipeCount' => $recipeCount,
+            'reviewCount' => $reviewCount,
             'pendingShipments' => $pendingShipments,
         ]);
     }

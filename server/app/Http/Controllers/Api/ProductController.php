@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,25 +13,45 @@ class ProductController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Product::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+        if ($request->query('all') === 'true') {
+            $query = Product::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+            $category = $request->query('category');
+            if (is_string($category) && $category !== '' && $category !== 'All') {
+                $query->where('category', $category);
+            }
 
-        if ($request->query('all') !== 'true') {
-            $query->where('is_active', true);
+            return response()
+                ->json($query->get())
+                ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         }
 
-        $category = $request->query('category');
-        if (is_string($category) && $category !== '' && $category !== 'All') {
-            $query->where('category', $category);
-        }
+        $category = is_string($request->query('category')) ? trim($request->query('category')) : '';
+        $cacheKey = 'puredesi_products_active_' . ($category !== '' && $category !== 'All' ? md5($category) : 'all');
+
+        $products = StoreCache::rememberProductKey($cacheKey, 900, function () use ($category): array {
+            $query = Product::query()
+                ->where('is_active', true)
+                ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc');
+
+            if ($category !== '' && $category !== 'All') {
+                $query->where('category', $category);
+            }
+
+            return $query->get()->toArray();
+        });
 
         return response()
-            ->json($query->get())
+            ->json($products)
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function show(string $slug): JsonResponse
     {
-        $product = Product::query()->where('slug', $slug)->first();
+        $product = StoreCache::rememberProductKey('puredesi_product_slug_' . md5($slug), 900, function () use ($slug): ?array {
+            $found = Product::query()->where('slug', $slug)->first();
+            return $found ? $found->toArray() : null;
+        });
 
         if (! $product) {
             return response()->json(['message' => 'Product not found'], 404);
@@ -81,6 +102,8 @@ class ProductController extends Controller
             'is_active' => array_key_exists('isActive', $data) ? (bool) $data['isActive'] : true,
         ]);
 
+        StoreCache::forgetProducts();
+
         return response()->json($product, 201);
     }
 
@@ -119,6 +142,7 @@ class ProductController extends Controller
         }
 
         $product->save();
+        StoreCache::forgetProducts();
 
         return response()->json($product);
     }
@@ -132,6 +156,7 @@ class ProductController extends Controller
         }
 
         $product->delete();
+        StoreCache::forgetProducts();
 
         return response()->json(['message' => 'Product deleted']);
     }

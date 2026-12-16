@@ -73,8 +73,7 @@ export default function AdminApp() {
   const [toast, setToast] = useState(null);
   const [pushActive, setPushActive] = useState(false);
   const knownOrderIdsRef = useRef(null);
-  const knownReviewIdsRef = useRef(null);
-  const knownInquiryIdsRef = useRef(null);
+  const knownStatsRef = useRef(null);
 
   const activeTab = tabFromPath(location.pathname);
 
@@ -107,8 +106,15 @@ export default function AdminApp() {
       setInquiries(i);
       setSubscribers(sub);
       setReviews(Array.isArray(rev) ? rev : []);
+      if (s) {
+        knownStatsRef.current = {
+          totalOrders: s.totalOrders ?? o.length,
+          reviewCount: s.reviewCount ?? (Array.isArray(rev) ? rev.length : 0),
+          newInquiryCount: s.newInquiryCount ?? 0,
+        };
+      }
     } catch (err) {
-      if (err.message.includes('401') || err.message.toLowerCase().includes('token')) {
+      if (err?.status === 401 || err.message.includes('401') || err.message.toLowerCase().includes('token')) {
         setAdminToken('');
         setToken('');
       } else {
@@ -123,7 +129,7 @@ export default function AdminApp() {
     loadAll();
   }, [loadAll]);
 
-  // Register granted FCM token, listen to foreground pushes, and poll for new incoming orders
+  // Register granted FCM token, listen to foreground pushes, and lightly poll stats every 90s when tab is visible
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -157,65 +163,40 @@ export default function AdminApp() {
     })();
 
     const pollTimer = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.hidden) {
+        return;
+      }
       try {
-        const [latestOrders, latestReviews, latestInquiries] = await Promise.all([
-          api.getAllOrders(),
-          api.getAdminReviews(),
-          api.getAllInquiries(),
-        ]);
-        if (!active) return;
+        const latestStats = await api.getAdminStats();
+        if (!active || !latestStats) return;
 
-        let hasUpdates = false;
-        if (Array.isArray(latestOrders)) {
-          const latestIds = new Set(latestOrders.map((o) => o._id));
-          if (knownOrderIdsRef.current) {
-            const newOrders = latestOrders.filter((o) => !knownOrderIdsRef.current.has(o._id));
-            if (newOrders.length > 0) {
-              playOrderAlertChime();
-              const newest = newOrders[0];
-              notify(`New Incoming Order #${newest.orderNumber} (₹${newest.totalAmount})!`);
-              hasUpdates = true;
-            }
+        const prev = knownStatsRef.current;
+        if (prev) {
+          const newOrders = (latestStats.totalOrders ?? 0) - (prev.totalOrders ?? 0);
+          const newReviews = (latestStats.reviewCount ?? 0) - (prev.reviewCount ?? 0);
+          const newInquiries = (latestStats.newInquiryCount ?? 0) - (prev.newInquiryCount ?? 0);
+
+          if (newOrders > 0 || newReviews > 0 || newInquiries > 0) {
+            playOrderAlertChime();
+            if (newOrders > 0) notify(`${newOrders} new order(s) received!`);
+            else if (newReviews > 0) notify(`${newReviews} new customer review(s) submitted!`);
+            else if (newInquiries > 0) notify(`${newInquiries} new contact inquiry received!`);
+            loadAll();
           }
-          knownOrderIdsRef.current = latestIds;
         }
 
-        if (Array.isArray(latestReviews)) {
-          const latestRevIds = new Set(latestReviews.map((r) => r.id));
-          if (knownReviewIdsRef.current) {
-            const newRevs = latestReviews.filter((r) => !knownReviewIdsRef.current.has(r.id));
-            if (newRevs.length > 0) {
-              playOrderAlertChime();
-              notify(`New ${newRevs[0].rating}★ Review from ${newRevs[0].customerName}!`);
-              hasUpdates = true;
-            }
-          }
-          knownReviewIdsRef.current = latestRevIds;
-        }
-
-        if (Array.isArray(latestInquiries)) {
-          const latestInqIds = new Set(latestInquiries.map((i) => i._id));
-          if (knownInquiryIdsRef.current) {
-            const newInqs = latestInquiries.filter((i) => !knownInquiryIdsRef.current.has(i._id));
-            if (newInqs.length > 0) {
-              playOrderAlertChime();
-              notify(`New Contact Inquiry from ${newInqs[0].name}!`);
-              hasUpdates = true;
-            }
-          }
-          knownInquiryIdsRef.current = latestInqIds;
-        }
-
-        if (hasUpdates) {
-          loadAll();
-        }
+        knownStatsRef.current = {
+          totalOrders: latestStats.totalOrders ?? 0,
+          reviewCount: latestStats.reviewCount ?? 0,
+          newInquiryCount: latestStats.newInquiryCount ?? 0,
+        };
       } catch (err) {
         if (err?.status === 401 || err?.message?.toLowerCase().includes('token')) {
           setAdminToken('');
           setToken('');
         }
       }
-    }, 20000);
+    }, 90000);
 
     const onUnauthorized = () => {
       setAdminToken('');
@@ -235,13 +216,7 @@ export default function AdminApp() {
     if (orders.length > 0 && !knownOrderIdsRef.current) {
       knownOrderIdsRef.current = new Set(orders.map((o) => o._id));
     }
-    if (reviews.length > 0 && !knownReviewIdsRef.current) {
-      knownReviewIdsRef.current = new Set(reviews.map((r) => r.id));
-    }
-    if (inquiries.length > 0 && !knownInquiryIdsRef.current) {
-      knownInquiryIdsRef.current = new Set(inquiries.map((i) => i._id));
-    }
-  }, [orders, reviews, inquiries]);
+  }, [orders]);
 
   const handleEnableAdminPush = async () => {
     try {
