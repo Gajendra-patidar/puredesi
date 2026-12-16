@@ -169,14 +169,24 @@ export default function AdminApp() {
           }
         }
         knownOrderIdsRef.current = latestIds;
-      } catch {
-        // Ignore transient polling errors
+      } catch (err) {
+        if (err?.status === 401 || err?.message?.toLowerCase().includes('token')) {
+          setAdminToken('');
+          setToken('');
+        }
       }
     }, 20000);
+
+    const onUnauthorized = () => {
+      setAdminToken('');
+      setToken('');
+    };
+    window.addEventListener('puredesi:admin-unauthorized', onUnauthorized);
 
     return () => {
       active = false;
       clearInterval(pollTimer);
+      window.removeEventListener('puredesi:admin-unauthorized', onUnauthorized);
       if (typeof unsubForeground === 'function') unsubForeground();
     };
   }, [token, notify, loadAll]);

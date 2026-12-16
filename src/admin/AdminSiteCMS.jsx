@@ -17,7 +17,6 @@ export default function AdminSiteCMS({ settings, onSaved, notify }) {
     try {
       const payload = {
         ...form,
-        freeShippingThreshold: Number(form.freeShippingThreshold) || 0,
         shippingFee: Number(form.shippingFee) || 0,
         categories: (form.categories || []).map((c) => c.trim()).filter(Boolean),
         marqueeItems: (form.marqueeItems || []).map((m) => m.trim()).filter(Boolean),
@@ -61,16 +60,7 @@ export default function AdminSiteCMS({ settings, onSaved, notify }) {
               />
             </div>
             <div>
-              <label style={labelStyle}>Free Shipping Above (₹)</label>
-              <input
-                type="number"
-                value={form.freeShippingThreshold ?? 999}
-                onChange={(e) => setForm({ ...form, freeShippingThreshold: e.target.value })}
-                style={inputStyle}
-              />
-            </div>
-            <div>
-              <label style={labelStyle}>Standard Shipping Fee (₹)</label>
+              <label style={labelStyle}>Shipping Fee Outside Indore (₹)</label>
               <input
                 type="number"
                 value={form.shippingFee ?? 79}

@@ -54,7 +54,7 @@ class SiteSettings extends Model
         return [
             'key' => 'main',
             'brand_name' => 'Pure देसी',
-            'announcement_text' => 'Fresh Dawn Bilona Batch Ready • Free Shipping Above ₹999 • 100% Lab-Tested A2 Gir Cow Ghee',
+            'announcement_text' => 'Fresh Dawn Bilona Batch Ready • Free Delivery in Indore • 100% Lab-Tested A2 Gir Cow Ghee',
             'free_shipping_threshold' => 999,
             'shipping_fee' => 79,
             'categories' => [

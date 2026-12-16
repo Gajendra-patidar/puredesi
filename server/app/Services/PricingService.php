@@ -16,7 +16,6 @@ class PricingService
     public function computeOrderTotals(array $items = [], array $shippingAddress = []): array
     {
         $settings = SiteSettings::getOrCreateDefault();
-        $threshold = (float) ($settings->free_shipping_threshold ?? 999);
         $fee = (float) ($settings->shipping_fee ?? 79);
 
         $subtotal = 0.0;
@@ -28,7 +27,7 @@ class PricingService
         $addressLine = strtolower(trim((string) ($shippingAddress['addressLine'] ?? ($shippingAddress['address'] ?? ''))));
         $isIndore = str_contains($city, 'indore') || ($city === '' && str_contains($addressLine, 'indore'));
 
-        $shippingFee = ($subtotal == 0.0 || $isIndore || ($threshold > 0 && $subtotal >= $threshold)) ? 0.0 : $fee;
+        $shippingFee = ($subtotal == 0.0 || $isIndore) ? 0.0 : $fee;
         $totalAmount = $subtotal + $shippingFee;
 
         return [

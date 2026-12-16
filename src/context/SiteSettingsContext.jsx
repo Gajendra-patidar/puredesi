@@ -5,8 +5,7 @@ import { BILONA_STEPS, CATEGORIES } from '../data/products';
 export const DEFAULT_SITE_SETTINGS = {
   brandName: 'Pure देसी',
   announcementText:
-    'Fresh Dawn Bilona Batch Ready • Free Shipping Above ₹999 • 100% Lab-Tested A2 Gir Cow Ghee',
-  freeShippingThreshold: 999,
+    'Fresh Dawn Bilona Batch Ready • Free Delivery in Indore • 100% Lab-Tested A2 Gir Cow Ghee',
   shippingFee: 79,
   categories: CATEGORIES.filter((c) => c !== 'All'),
   hero: {

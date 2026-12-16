@@ -9,12 +9,7 @@ export default function CartDrawer() {
   const { settings } = useSiteSettings();
   const navigate = useNavigate();
 
-  const freeShippingThreshold = Number(settings.freeShippingThreshold ?? 999);
-  const remaining = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPct =
-    freeShippingThreshold > 0
-      ? Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100))
-      : 100;
+  const shippingFee = Number(settings.shippingFee ?? 79);
 
   const handleCheckout = () => {
     setIsOpen(false);
@@ -100,7 +95,7 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            {/* Free shipping progress */}
+            {/* Shipping Info */}
             <div
               style={{
                 padding: '0.85rem 1.4rem',
@@ -113,35 +108,13 @@ export default function CartDrawer() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.45rem',
-                  fontSize: '0.8rem',
+                  fontSize: '0.82rem',
                   fontWeight: 600,
                   color: 'var(--forest-800)',
-                  marginBottom: '0.45rem',
                 }}
               >
                 <Truck size={15} color="#b07314" />
-                {remaining === 0 ? (
-                  <span>Unlocked FREE Pan-India Glass-Safe Delivery!</span>
-                ) : (
-                  <span>Add ₹{remaining} more for FREE Pan-India Delivery</span>
-                )}
-              </div>
-              <div
-                style={{
-                  height: '6px',
-                  borderRadius: '99px',
-                  background: 'rgba(20, 61, 41, 0.12)',
-                  overflow: 'hidden',
-                }}
-              >
-                <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPct}%` }}
-                  style={{
-                    height: '100%',
-                    background: 'linear-gradient(90deg, var(--gold-500), var(--forest-800))',
-                  }}
-                />
+                <span>FREE Delivery in Indore • ₹{shippingFee} Shipping for Other Cities</span>
               </div>
             </div>
 

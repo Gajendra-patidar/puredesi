@@ -78,12 +78,11 @@ export default function CheckoutPage() {
     pincode: '',
   });
 
-  const threshold = Number(settings.freeShippingThreshold ?? 999);
   const stdFee = Number(settings.shippingFee ?? 79);
   const cityLower = address.city.trim().toLowerCase();
   const addrLower = address.addressLine.trim().toLowerCase();
   const isIndore = cityLower.includes('indore') || (!cityLower && addrLower.includes('indore'));
-  const shippingFee = subtotal === 0 || isIndore || (threshold > 0 && subtotal >= threshold) ? 0 : stdFee;
+  const shippingFee = subtotal === 0 || isIndore ? 0 : stdFee;
   const totalAmount = subtotal + shippingFee;
 
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));

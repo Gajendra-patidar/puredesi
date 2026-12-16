@@ -30,7 +30,15 @@ export async function apiRequest(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.message || `API error (${res.status})`);
+    if (res.status === 401 && token) {
+      setAdminToken('');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('puredesi:admin-unauthorized'));
+      }
+    }
+    const err = new Error(data.message || `API error (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
