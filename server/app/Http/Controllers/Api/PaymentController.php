@@ -35,7 +35,7 @@ class PaymentController extends Controller
         }
 
         try {
-            $totals = $this->pricing->computeOrderTotals($items);
+            $totals = $this->pricing->computeOrderTotals($items, is_array($shippingAddress) ? $shippingAddress : []);
             $orderNumber = Order::generateOrderNumber();
             $rzpOrder = $this->razorpay->createOrder($totals['totalAmount'], $orderNumber);
 

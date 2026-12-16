@@ -40,8 +40,8 @@ export default function ContactPage() {
       style={{ paddingTop: '3rem' }}
     >
       <SeoHead
-        title="Contact & Gaushala Visits"
-        description="Connect with Pure Desi for A2 Bilona Ghee batch inquiries, wholesale partnerships, festive gifting, or Gaushala visits."
+        title="Contact & Wholesale Support"
+        description="Connect with Pure Desi for A2 Bilona Ghee batch inquiries, wholesale partnerships, and festive gifting."
         path="/contact"
       />
       <div className="container">
@@ -55,13 +55,13 @@ export default function ContactPage() {
         >
           {/* Left Info */}
           <div>
-            <span className="eyebrow">Visit Our Gaushala</span>
+            <span className="eyebrow">Get In Touch</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.2vw, 3.4rem)' }}>
               Connect With Pure देसी
             </h1>
             <p className="section-subtitle" style={{ marginBottom: '2rem' }}>
-              Have questions about A2 Bilona Ghee batches, bulk wedding/festive gifting, or want to
-              visit our Gir Cow Gaushala at dawn? Write to us anytime.
+              Have questions about A2 Bilona Ghee batches, bulk wedding/festive gifting, or wholesale
+              partnerships? Write to us anytime.
             </p>
 
             <div style={{ display: 'grid', gap: '1.1rem' }}>
@@ -201,8 +201,8 @@ export default function ContactPage() {
                     }}
                   >
                     <option>Customer Support</option>
-                    <option>Book a Gaushala Visit</option>
-                    <option>Festive & Corporate Gifting</option>
+                    <option>Batch &amp; Purity Inquiry</option>
+                    <option>Festive &amp; Corporate Gifting</option>
                     <option>Wholesale / Retail Partnership</option>
                   </select>
                 </div>

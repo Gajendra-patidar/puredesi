@@ -151,7 +151,7 @@ export default function CartDrawer() {
                 <div style={{ textAlign: 'center', padding: '3.5rem 1rem', color: 'var(--ink-500)' }}>
                   <ShoppingBag size={44} style={{ margin: '0 auto 0.9rem', opacity: 0.45 }} />
                   <p style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--ink-700)' }}>
-                    Your dairy basket is empty
+                    Your ghee basket is empty
                   </p>
                   <p style={{ fontSize: '0.88rem' }}>
                     Explore our hand-churned A2 Gir Cow Ghee &amp; Ayurvedic ghee blends.

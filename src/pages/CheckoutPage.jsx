@@ -80,7 +80,10 @@ export default function CheckoutPage() {
 
   const threshold = Number(settings.freeShippingThreshold ?? 999);
   const stdFee = Number(settings.shippingFee ?? 79);
-  const shippingFee = subtotal >= threshold || subtotal === 0 ? 0 : stdFee;
+  const cityLower = address.city.trim().toLowerCase();
+  const addrLower = address.addressLine.trim().toLowerCase();
+  const isIndore = cityLower.includes('indore') || (!cityLower && addrLower.includes('indore'));
+  const shippingFee = subtotal === 0 || isIndore || (threshold > 0 && subtotal >= threshold) ? 0 : stdFee;
   const totalAmount = subtotal + shippingFee;
 
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
@@ -331,7 +334,7 @@ export default function CheckoutPage() {
           >
             <p style={{ fontSize: '1.05rem', color: 'var(--ink-700)' }}>Your basket is empty.</p>
             <Link to="/shop" className="btn-primary">
-              Browse Pure देसी Dairy
+              Browse Pure देसी Ghee
             </Link>
           </div>
         ) : (
@@ -505,7 +508,7 @@ export default function CheckoutPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Shiprocket Glass-Safe Shipping</span>
                   <span style={{ color: shippingFee === 0 ? '#1e5439' : 'inherit', fontWeight: 600 }}>
-                    {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}
+                    {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `₹${shippingFee}`}
                   </span>
                 </div>
                 <div

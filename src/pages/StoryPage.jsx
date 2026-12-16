@@ -24,7 +24,7 @@ export default function StoryPage() {
     >
       <div className="container">
         <div style={{ maxWidth: '760px', marginBottom: '2.8rem' }}>
-          <span className="eyebrow">Our Heritage & Gaushala</span>
+          <span className="eyebrow">Our Bilona Heritage</span>
           <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.5vw, 3.7rem)' }}>
             Why We Churn Curd, Never Cream
           </h1>

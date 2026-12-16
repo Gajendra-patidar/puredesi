@@ -46,7 +46,7 @@ export default function ShopPage() {
         <div style={{ marginBottom: '2.2rem' }}>
           <span className="eyebrow">100% Cultured & Lab-Verified</span>
           <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.5vw, 3.6rem)' }}>
-            Shop Pure देसी Dairy
+            Shop Pure देसी Ghee
           </h1>
           <p className="section-subtitle">
             Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive
@@ -155,7 +155,7 @@ export default function ShopPage() {
               border: '1px solid var(--border-warm)',
             }}
           >
-            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--forest-800)' }}>No matching dairy products</h3>
+            <h3 style={{ margin: '0 0 0.5rem', color: 'var(--forest-800)' }}>No matching ghee products</h3>
             <p style={{ color: 'var(--ink-500)', marginBottom: '1rem' }}>
               Try clearing your search or selecting "All" categories.
             </p>

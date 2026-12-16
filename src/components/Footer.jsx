@@ -68,12 +68,12 @@ export default function Footer() {
               Explore Pure देसी
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.6rem' }}>
-              <li><Link to="/shop" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Shop All Dairy</Link></li>
+              <li><Link to="/shop" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Shop All Ghee</Link></li>
               <li><Link to="/our-story" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>The Vedic Bilona Process</Link></li>
               <li><Link to="/recipes" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Ayurvedic Ghee Rituals</Link></li>
               <li><Link to="/lab-reports" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Batch Lab Reports</Link></li>
               <li><Link to="/reviews" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Customer Reviews</Link></li>
-              <li><Link to="/contact" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Farm Visits & Wholesale</Link></li>
+              <li><Link to="/contact" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Bulk &amp; Wholesale Gifting</Link></li>
             </ul>
           </div>
 
@@ -163,7 +163,7 @@ export default function Footer() {
             color: '#b6ac98',
           }}
         >
-          <span>© {new Date().getFullYear()} {settings.brandName} (Pure Desi) Organic Dairy. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {settings.brandName} (Pure Desi) Pure Bilona Ghee. All rights reserved.</span>
           <span>{settings.footer.certificationsText}</span>
         </div>
       </div>

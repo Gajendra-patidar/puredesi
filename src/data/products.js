@@ -11,7 +11,7 @@ export const PRODUCTS = [
     shortDesc:
       'Hand-churned from A2 curd of free-grazing Gir cows using traditional wooden bilona & slow-simmered on earthen chulha.',
     description:
-      'Crafted in small dawn batches from the whole milk of grass-fed indigenous Gir cows. We culture the milk into curd overnight in earthen pots, hand-churn it bi-directionally with a wooden madhani to separate makhan, and slow-simmer on cow-dung & wood-fired flames until aromatic golden danedar ghee emerges.',
+      'Crafted in small dawn batches from the whole milk of grass-fed indigenous Gir cows. We culture the milk into curd overnight in earthen pots, hand-churn it bi-directionally with a wooden madhani to separate cultured butter, and slow-simmer on cow-dung & wood-fired flames until aromatic golden danedar ghee emerges.',
     image: '/images/a2-gir-ghee.jpg',
     variants: [
       { size: '250 ml', price: 625, mrp: 699 },
@@ -129,13 +129,13 @@ export const BILONA_STEPS = [
     step: '03',
     title: 'Dawn Bilona Churning',
     hindi: 'ब्रह्म मुहूर्त बिलोना मथनी',
-    desc: 'Before sunrise, the whole curd is hand-churned bi-directionally with a wooden madhani until frothy white makhan rises.',
+    desc: 'Before sunrise, the whole curd is hand-churned bi-directionally with a wooden madhani until frothy white cultured butter rises.',
   },
   {
     step: '04',
     title: 'Slow Chulha Simmering',
     hindi: 'धीमी आंच पर पकाना',
-    desc: 'Pure makhan is simmered slowly over a gentle flame until moisture evaporates, leaving behind golden, nutty, danedar ghee.',
+    desc: 'Pure cultured butter is simmered slowly over a gentle flame until moisture evaporates, leaving behind golden, nutty, danedar ghee.',
   },
   {
     step: '05',

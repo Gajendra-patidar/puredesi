@@ -10,7 +10,7 @@ export const DEFAULT_SITE_SETTINGS = {
   shippingFee: 79,
   categories: CATEGORIES.filter((c) => c !== 'All'),
   hero: {
-    eyebrow: 'Vedic Bilona Dairy • Gujarat & Haryana',
+    eyebrow: 'Vedic Bilona Ghee • Gujarat & Haryana',
     titleLine1: 'Liquid Gold,',
     titleHighlight: 'Churned at Dawn.',
     description:
@@ -54,7 +54,7 @@ export const DEFAULT_SITE_SETTINGS = {
     },
   ],
   contact: {
-    gaushalaName: 'Pure Desi Gaushala & Bilona Kendra',
+    gaushalaName: 'Pure Desi Bilona Kendra',
     address: 'Survey 104, Bhavnagar Highway, Gujarat 364001',
     phone: '+91 98250 14321',
     hours: 'Mon–Sat, 9 AM – 7 PM',

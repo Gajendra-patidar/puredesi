@@ -98,7 +98,13 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
     try {
       const res = await api.uploadProductImage(file);
       setForm((prev) => ({ ...prev, image: res.url }));
-      notify('Image uploaded from device');
+      if (editingId && editingId !== 'new') {
+        await api.updateProduct(editingId, { image: res.url });
+        await onRefresh();
+        notify('Image uploaded & saved to product!');
+      } else {
+        notify('Image uploaded from device');
+      }
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -242,7 +248,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
             }}
           >
             <h3 style={{ margin: 0, color: 'var(--forest-800)', fontSize: '1.35rem' }}>
-              {editingId === 'new' ? 'Create New Dairy Product' : `Edit: ${form.name}`}
+              {editingId === 'new' ? 'Create New Ghee Product' : `Edit: ${form.name}`}
             </h3>
             <button
               type="button"

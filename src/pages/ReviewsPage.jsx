@@ -597,7 +597,7 @@ export default function ReviewsPage() {
               No reviews yet for this selection. Share your Pure देसी kitchen experience above.
             </p>
             <Link to="/shop" className="btn-outline">
-              Explore Pure देसी Dairy
+              Explore Pure देसी Ghee
             </Link>
           </div>
         ) : (

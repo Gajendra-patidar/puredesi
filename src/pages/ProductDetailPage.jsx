@@ -90,7 +90,7 @@ export default function ProductDetailPage() {
             marginBottom: '1.5rem',
           }}
         >
-          <ArrowLeft size={16} /> Back to Shop Dairy
+          <ArrowLeft size={16} /> Back to Shop Ghee
         </Link>
 
         {/* Main Product Split */}
@@ -346,7 +346,7 @@ export default function ProductDetailPage() {
         >
           <div>
             <span className="eyebrow">Small-Batch Harvest</span>
-            <h2 className="section-title">Pure देसी Dairy Craft</h2>
+            <h2 className="section-title">Pure देसी Bilona Craft</h2>
             <p className="section-subtitle">
               From golden A2 Gir Cow Bilona Ghee to Ayurvedic Lakadong Haldi &amp; Black Pepper
               Ghee—every jar is slow-simmered and glass-packed fresh.
@@ -462,7 +462,7 @@ export default function ProductDetailPage() {
         {/* Related Products */}
         <div style={{ marginTop: '4.5rem' }}>
           <h2 className="section-title" style={{ marginBottom: '1.6rem' }}>
-            Pair With More Pure देसी Dairy
+            Pair With More Pure देसी Ghee
           </h2>
           <div
             style={{

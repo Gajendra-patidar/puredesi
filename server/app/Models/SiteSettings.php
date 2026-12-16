@@ -63,7 +63,7 @@ class SiteSettings extends Model
                 'Combos',
             ],
             'hero' => [
-                'eyebrow' => 'Vedic Bilona Dairy • Gujarat & Haryana',
+                'eyebrow' => 'Vedic Bilona Ghee • Gujarat & Haryana',
                 'titleLine1' => 'Liquid Gold,',
                 'titleHighlight' => 'Churned at Dawn.',
                 'description' => 'Experience Pure देसी — authentic A2 Gir Cow Bilona Ghee and Lakadong Haldi A2 Ghee crafted from cultured whole curd, never cream. One warm drop on your phulka roti awakens generations of nourishment.',
@@ -105,13 +105,13 @@ class SiteSettings extends Model
                     'step' => '03',
                     'title' => 'Dawn Bilona Churning',
                     'hindi' => 'ब्रह्म मुहूर्त बिलोना मथनी',
-                    'desc' => 'Before sunrise, the whole curd is hand-churned bi-directionally with a wooden madhani until frothy white makhan rises.',
+                    'desc' => 'Before sunrise, the whole curd is hand-churned bi-directionally with a wooden madhani until frothy white cultured butter rises.',
                 ],
                 [
                     'step' => '04',
                     'title' => 'Slow Chulha Simmering',
                     'hindi' => 'धीमी आंच पर पकाना',
-                    'desc' => 'Pure makhan is simmered slowly over a gentle flame until moisture evaporates, leaving behind golden, nutty, danedar ghee.',
+                    'desc' => 'Pure cultured butter is simmered slowly over a gentle flame until moisture evaporates, leaving behind golden, nutty, danedar ghee.',
                 ],
                 [
                     'step' => '05',
@@ -136,7 +136,7 @@ class SiteSettings extends Model
                 ],
             ],
             'contact' => [
-                'gaushalaName' => 'Pure Desi Gaushala & Bilona Kendra',
+                'gaushalaName' => 'Pure Desi Bilona Kendra',
                 'address' => 'Survey 104, Bhavnagar Highway, Gujarat 364001',
                 'phone' => '+91 98250 14321',
                 'hours' => 'Mon–Sat, 9 AM – 7 PM',

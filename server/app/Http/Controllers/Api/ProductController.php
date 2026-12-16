@@ -23,7 +23,9 @@ class ProductController extends Controller
             $query->where('category', $category);
         }
 
-        return response()->json($query->get());
+        return response()
+            ->json($query->get())
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function show(string $slug): JsonResponse
@@ -34,7 +36,9 @@ class ProductController extends Controller
             return response()->json(['message' => 'Product not found'], 404);
         }
 
-        return response()->json($product);
+        return response()
+            ->json($product)
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function store(Request $request): JsonResponse

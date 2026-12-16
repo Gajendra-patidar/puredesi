@@ -35,7 +35,7 @@ class PureDesiSeeder extends Seeder
                 'rating' => 4.9,
                 'reviews' => 1284,
                 'short_desc' => 'Hand-churned from A2 curd of free-grazing Gir cows using traditional wooden bilona & slow-simmered on earthen chulha.',
-                'description' => 'Crafted in small dawn batches from the whole milk of grass-fed indigenous Gir cows. We culture the milk into curd overnight in earthen pots, hand-churn it bi-directionally with a wooden madhani to separate makhan, and slow-simmer on cow-dung & wood-fired flames until aromatic golden danedar ghee emerges.',
+                'description' => 'Crafted in small dawn batches from the whole milk of grass-fed indigenous Gir cows. We culture the milk into curd overnight in earthen pots, hand-churn it bi-directionally with a wooden madhani to separate cultured butter, and slow-simmer on cow-dung & wood-fired flames until aromatic golden danedar ghee emerges.',
                 'image' => '/images/a2-gir-ghee.jpg',
                 'variants' => [
                     ['size' => '250 ml', 'price' => 625, 'mrp' => 699, 'stock' => 80],

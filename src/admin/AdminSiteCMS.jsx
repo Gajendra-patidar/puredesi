@@ -361,11 +361,11 @@ export default function AdminSiteCMS({ settings, onSaved, notify }) {
       {/* Contact & Footer */}
       <div style={cardBox}>
         <h3 style={{ margin: '0 0 1rem', color: 'var(--forest-800)' }}>
-          7. Contact, Gaushala & Footer Details
+          7. Contact, Kendra &amp; Footer Details
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem', marginBottom: '0.9rem' }}>
           <div>
-            <label style={labelStyle}>Gaushala Name</label>
+            <label style={labelStyle}>Bilona Kendra / Store Name</label>
             <input
               value={form.contact?.gaushalaName || ''}
               onChange={(e) =>

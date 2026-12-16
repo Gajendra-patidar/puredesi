@@ -32,7 +32,7 @@ export default function SeoHead({
   useEffect(() => {
     const fullTitle = title
       ? `${title} | Pure देसी (Pure Desi)`
-      : 'Pure देसी (Pure Desi) — Vedic Bilona A2 Gir Cow Ghee & Organic Dairy';
+      : 'Pure देसी (Pure Desi) — Vedic Bilona A2 Gir Cow Ghee';
     const fullUrl = `https://pure-desi.com${path.startsWith('/') ? path : `/${path}`}`;
 
     document.title = fullTitle;

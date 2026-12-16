@@ -7,7 +7,7 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
-  { to: '/shop', label: 'Shop Dairy' },
+  { to: '/shop', label: 'Shop Ghee' },
   { to: '/our-story', label: 'Bilona Story' },
   { to: '/recipes', label: 'Recipes' },
   { to: '/reviews', label: 'Reviews' },

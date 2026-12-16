@@ -47,8 +47,8 @@ export default function HomePage() {
       transition={{ duration: 0.35 }}
     >
       <SeoHead
-        title="Vedic Bilona A2 Gir Cow Ghee & Organic Dairy"
-        description="Shop 100% pure A2 Gir Cow Bilona Ghee, Lakadong Haldi Ghee, and Ayurvedic dairy crafted via traditional hand-churning from free-grazing Indian Gir cows."
+        title="Vedic Bilona A2 Gir Cow Ghee"
+        description="Shop 100% pure A2 Gir Cow Bilona Ghee, Lakadong Haldi Ghee, and Ayurvedic spiced ghee crafted via traditional hand-churning from free-grazing Indian Gir cows."
         path="/"
       />
       {/* HERO SECTION */}
@@ -188,7 +188,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* FEATURED DAIRY COLLECTION */}
+      {/* FEATURED GHEE COLLECTION */}
       <section className="section-pad">
         <div className="container">
           <div
@@ -203,7 +203,7 @@ export default function HomePage() {
           >
             <div>
               <span className="eyebrow">Small-Batch Farm Harvest</span>
-              <h2 className="section-title">Pure देसी Dairy Collection</h2>
+              <h2 className="section-title">Pure देसी Ghee Collection</h2>
               <p className="section-subtitle">
                 Every jar is slow-simmered in small batches, lab-verified for A2 purity, and sealed
                 in glass to preserve its nutty danedar aroma.
@@ -311,7 +311,7 @@ export default function HomePage() {
                 {
                   icon: <Award size={19} color="#9c4a2b" />,
                   title: 'Zero Cream Shortcut',
-                  desc: 'Never made from industrial milk cream—only whole curd makhan.',
+                  desc: 'Never made from industrial milk cream—only whole cultured butter.',
                 },
                 {
                   icon: <Leaf size={19} color="#1e5439" />,
