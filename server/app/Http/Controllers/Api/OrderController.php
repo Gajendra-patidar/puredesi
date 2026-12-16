@@ -232,6 +232,61 @@ class OrderController extends Controller
         }
     }
 
+    public function createTestOrder(Request $request): JsonResponse
+    {
+        $city = trim((string) $request->input('city', 'Indore'));
+        $state = trim((string) $request->input('state', 'Madhya Pradesh'));
+        $pincode = trim((string) $request->input('pincode', '452001'));
+        $phone = trim((string) $request->input('phone', '9825014321'));
+        $email = trim((string) $request->input('email', 'info@pure-desi.com'));
+        $fullName = trim((string) $request->input('fullName', 'Shiprocket Test Customer'));
+        $addressLine = trim((string) $request->input('addressLine', '104 MG Road, Near Rajwada'));
+
+        $items = [
+            [
+                'productId' => 'a2-gir-cow-ghee',
+                'slug' => 'a2-gir-cow-bilona-ghee',
+                'name' => 'A2 Gir Cow Cultured Bilona Ghee',
+                'size' => '250 ml',
+                'price' => 625,
+                'mrp' => 699,
+                'image' => '/images/a2-gir-ghee.jpg',
+                'qty' => 1,
+            ],
+        ];
+
+        $shippingAddress = [
+            'fullName' => $fullName,
+            'email' => $email,
+            'phone' => $phone,
+            'addressLine' => $addressLine,
+            'city' => $city,
+            'state' => $state,
+            'pincode' => $pincode,
+        ];
+
+        $totals = $this->pricing->computeOrderTotals($items, $shippingAddress);
+
+        $order = Order::create([
+            'order_number' => Order::generateOrderNumber(),
+            'items' => $items,
+            'shipping_address' => $shippingAddress,
+            'subtotal' => $totals['subtotal'],
+            'shipping_fee' => $totals['shippingFee'],
+            'total_amount' => $totals['totalAmount'],
+            'payment_method' => 'razorpay',
+            'payment_status' => 'paid',
+            'payment_info' => [
+                'razorpayOrderId' => 'order_test_' . time(),
+                'razorpayPaymentId' => 'pay_test_' . time(),
+                'mode' => 'admin_test',
+            ],
+            'order_status' => 'packed',
+        ]);
+
+        return response()->json($order, 201);
+    }
+
     public function shiprocketStatus(): JsonResponse
     {
         return response()->json($this->shiprocket->getStatus());
