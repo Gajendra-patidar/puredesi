@@ -46,9 +46,16 @@ Route::get('/orders/history', [OrderController::class, 'history']);
 Route::get('/orders/track/{query}', [OrderController::class, 'track']);
 Route::middleware('admin')->group(function (): void {
     Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);
+    Route::get('/orders/shiprocket/status', [OrderController::class, 'shiprocketStatus']);
+    Route::get('/orders/shiprocket/serviceability', [OrderController::class, 'shiprocketServiceability']);
     Route::get('/orders', [OrderController::class, 'index']);
     Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     Route::post('/orders/{id}/shiprocket', [OrderController::class, 'pushShiprocket']);
+    Route::post('/orders/{id}/shiprocket/awb', [OrderController::class, 'assignShiprocketAwb']);
+    Route::post('/orders/{id}/shiprocket/pickup', [OrderController::class, 'requestShiprocketPickup']);
+    Route::get('/orders/{id}/shiprocket/label', [OrderController::class, 'shiprocketLabel']);
+    Route::get('/orders/{id}/shiprocket/invoice', [OrderController::class, 'shiprocketInvoice']);
+    Route::post('/orders/{id}/shiprocket/cancel', [OrderController::class, 'cancelShiprocket']);
     Route::delete('/orders/{id}', [OrderController::class, 'destroy']);
 });
 

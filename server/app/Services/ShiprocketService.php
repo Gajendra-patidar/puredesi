@@ -18,6 +18,68 @@ class ShiprocketService
     }
 
     /**
+     * Return Shiprocket connection status, configured email, and pickup locations.
+     *
+     * @return array<string, mixed>
+     */
+    public function getStatus(): array
+    {
+        $email = (string) config('puredesi.shiprocket.email', '');
+        $pickupLocation = (string) config('puredesi.shiprocket.pickup_location', 'Primary');
+
+        if (! $this->isConfigured()) {
+            return [
+                'configured' => false,
+                'mode' => 'sandbox',
+                'email' => '',
+                'pickupLocation' => $pickupLocation,
+                'pickupLocations' => [],
+                'connected' => false,
+                'message' => 'Shiprocket credentials not configured in .env (running in sandbox mode).',
+            ];
+        }
+
+        try {
+            $token = $this->getToken(forceRefresh: true);
+            $pickupRes = Http::withToken($token)->get(self::BASE_URL . '/settings/company/pickup');
+            $locations = [];
+            if ($pickupRes->successful()) {
+                $raw = $pickupRes->json('data.shipping_address') ?? [];
+                foreach ($raw as $addr) {
+                    $locations[] = [
+                        'id' => $addr['id'] ?? null,
+                        'pickupLocation' => $addr['pickup_location'] ?? '',
+                        'city' => $addr['city'] ?? '',
+                        'state' => $addr['state'] ?? '',
+                        'pinCode' => $addr['pin_code'] ?? '',
+                        'phone' => $addr['phone'] ?? '',
+                    ];
+                }
+            }
+
+            return [
+                'configured' => true,
+                'mode' => 'live',
+                'email' => $email,
+                'pickupLocation' => $pickupLocation,
+                'pickupLocations' => $locations,
+                'connected' => true,
+                'message' => 'Connected to Shiprocket Live API.',
+            ];
+        } catch (\Throwable $e) {
+            return [
+                'configured' => true,
+                'mode' => 'live',
+                'email' => $email,
+                'pickupLocation' => $pickupLocation,
+                'pickupLocations' => [],
+                'connected' => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
      * Attempt to create a Shiprocket shipment and update the order without failing checkout.
      */
     public function syncOrderSafely(Order $order, string $pendingPrefix = 'Pending Shiprocket sync'): void
@@ -91,7 +153,8 @@ class ShiprocketService
             'shipping_is_billing' => true,
             'order_items' => $orderItems,
             'payment_method' => $order->payment_method === 'cod' ? 'COD' : 'Prepaid',
-            'sub_total' => (float) $order->total_amount,
+            'shipping_charges' => (float) ($order->shipping_fee ?? 0),
+            'sub_total' => (float) ($order->subtotal > 0 ? $order->subtotal : $order->total_amount),
             'length' => 18,
             'breadth' => 14,
             'height' => 14,
@@ -120,7 +183,7 @@ class ShiprocketService
                     $courierName = (string) ($awbData['courier_name'] ?? $courierName);
                 }
             } catch (\Throwable) {
-                // AWB can be assigned later from Shiprocket / Admin panel if courier rate is pending
+                // AWB can be assigned later from Admin panel
             }
         }
 
@@ -133,6 +196,210 @@ class ShiprocketService
             'trackingUrl' => $awbCode !== '' ? "https://shiprocket.co/tracking/{$awbCode}" : '',
             'statusText' => $awbCode !== '' ? 'AWB Generated • Ready for Pickup' : 'Order Created in Shiprocket',
             'mode' => 'live',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function assignAwb(Order $order): array
+    {
+        $sr = $order->shiprocket_info ?? [];
+        $shipmentId = (string) ($sr['shipmentId'] ?? '');
+        if ($shipmentId === '') {
+            throw new RuntimeException('Create Shiprocket shipment first before assigning AWB.');
+        }
+
+        if (! $this->isConfigured()) {
+            $mockAwb = 'PD' . random_int(100000000, 999999999);
+            $sr['awbCode'] = $mockAwb;
+            $sr['courierName'] = 'Delhivery Surface (Sandbox)';
+            $sr['trackingUrl'] = "https://shiprocket.co/tracking/{$mockAwb}";
+            $sr['statusText'] = 'AWB Generated (Sandbox)';
+
+            return $sr;
+        }
+
+        $token = $this->getToken();
+        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/assign/awb', [
+            'shipment_id' => $shipmentId,
+        ]);
+
+        if ($res->failed()) {
+            throw new RuntimeException('AWB assignment failed: ' . $res->body());
+        }
+
+        $awbData = $res->json('response.data') ?? [];
+        $awbCode = (string) ($awbData['awb_code'] ?? '');
+        if ($awbCode === '') {
+            throw new RuntimeException('Shiprocket did not return an AWB code: ' . $res->body());
+        }
+
+        $sr['awbCode'] = $awbCode;
+        $sr['courierName'] = (string) ($awbData['courier_name'] ?? ($sr['courierName'] ?? 'Shiprocket Courier'));
+        $sr['trackingUrl'] = "https://shiprocket.co/tracking/{$awbCode}";
+        $sr['statusText'] = 'AWB Generated • Ready for Pickup';
+
+        return $sr;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function requestPickup(Order $order): array
+    {
+        $sr = $order->shiprocket_info ?? [];
+        $shipmentId = (string) ($sr['shipmentId'] ?? '');
+        if ($shipmentId === '') {
+            throw new RuntimeException('Shipment ID missing. Sync order with Shiprocket first.');
+        }
+
+        if (! $this->isConfigured()) {
+            $sr['pickupScheduled'] = true;
+            $sr['statusText'] = 'Pickup Scheduled (Sandbox)';
+
+            return $sr;
+        }
+
+        $token = $this->getToken();
+        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/generate/pickup', [
+            'shipment_id' => [$shipmentId],
+        ]);
+
+        if ($res->failed()) {
+            throw new RuntimeException('Pickup request failed: ' . $res->body());
+        }
+
+        $sr['pickupScheduled'] = true;
+        $sr['statusText'] = 'Pickup Scheduled with Courier';
+
+        return $sr;
+    }
+
+    public function generateLabel(Order $order): string
+    {
+        $sr = $order->shiprocket_info ?? [];
+        $shipmentId = (string) ($sr['shipmentId'] ?? '');
+        if ($shipmentId === '') {
+            throw new RuntimeException('Shipment ID missing.');
+        }
+
+        if (! $this->isConfigured()) {
+            return "https://shiprocket.co/tracking/" . ($sr['awbCode'] ?? $order->order_number);
+        }
+
+        $token = $this->getToken();
+        $res = Http::withToken($token)->post(self::BASE_URL . '/courier/generate/label', [
+            'shipment_id' => [$shipmentId],
+        ]);
+
+        if ($res->failed()) {
+            throw new RuntimeException('Label generation failed: ' . $res->body());
+        }
+
+        $url = (string) ($res->json('label_url') ?? '');
+        if ($url === '') {
+            throw new RuntimeException('Shiprocket label URL not returned.');
+        }
+
+        return $url;
+    }
+
+    public function generateInvoice(Order $order): string
+    {
+        $sr = $order->shiprocket_info ?? [];
+        $srOrderId = (string) ($sr['shiprocketOrderId'] ?? '');
+        if ($srOrderId === '') {
+            throw new RuntimeException('Shiprocket Order ID missing.');
+        }
+
+        if (! $this->isConfigured()) {
+            return "https://shiprocket.co/tracking/" . ($sr['awbCode'] ?? $order->order_number);
+        }
+
+        $token = $this->getToken();
+        $res = Http::withToken($token)->post(self::BASE_URL . '/orders/print/invoice', [
+            'ids' => [$srOrderId],
+        ]);
+
+        if ($res->failed()) {
+            throw new RuntimeException('Invoice generation failed: ' . $res->body());
+        }
+
+        $url = (string) ($res->json('invoice_url') ?? '');
+        if ($url === '') {
+            throw new RuntimeException('Shiprocket invoice URL not returned.');
+        }
+
+        return $url;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function cancelShipment(Order $order): array
+    {
+        $sr = $order->shiprocket_info ?? [];
+        $srOrderId = (string) ($sr['shiprocketOrderId'] ?? '');
+
+        if ($this->isConfigured() && $srOrderId !== '') {
+            $token = $this->getToken();
+            $res = Http::withToken($token)->post(self::BASE_URL . '/orders/cancel', [
+                'ids' => [$srOrderId],
+            ]);
+
+            if ($res->failed()) {
+                throw new RuntimeException('Shiprocket cancellation failed: ' . $res->body());
+            }
+        }
+
+        $sr['synced'] = false;
+        $sr['statusText'] = 'Cancelled in Shiprocket';
+
+        return $sr;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function checkServiceability(string $pickupPincode, string $deliveryPincode, float $weight = 0.5): array
+    {
+        if (! $this->isConfigured()) {
+            return [
+                'serviceable' => true,
+                'mode' => 'sandbox',
+                'couriers' => [
+                    ['name' => 'Delhivery Surface (Sandbox)', 'rate' => 79, 'etd' => '3-5 Days'],
+                ],
+            ];
+        }
+
+        $token = $this->getToken();
+        $res = Http::withToken($token)->get(self::BASE_URL . '/courier/serviceability/', [
+            'pickup_postcode' => $pickupPincode,
+            'delivery_postcode' => $deliveryPincode,
+            'weight' => max(0.5, $weight),
+            'cod' => 0,
+        ]);
+
+        if ($res->failed()) {
+            throw new RuntimeException('Serviceability check failed: ' . $res->body());
+        }
+
+        $couriers = [];
+        foreach (($res->json('data.available_courier_companies') ?? []) as $c) {
+            $couriers[] = [
+                'id' => $c['courier_company_id'] ?? null,
+                'name' => $c['courier_name'] ?? 'Courier',
+                'rate' => $c['rate'] ?? 0,
+                'etd' => $c['etd'] ?? '',
+            ];
+        }
+
+        return [
+            'serviceable' => count($couriers) > 0,
+            'mode' => 'live',
+            'couriers' => array_slice($couriers, 0, 6),
         ];
     }
 
@@ -160,8 +427,12 @@ class ShiprocketService
         return array_merge($response->json() ?? [], ['mode' => 'live']);
     }
 
-    private function getToken(): string
+    private function getToken(bool $forceRefresh = false): string
     {
+        if ($forceRefresh) {
+            Cache::forget('puredesi_shiprocket_token');
+        }
+
         return Cache::remember('puredesi_shiprocket_token', now()->addHours(24), function (): string {
             $response = Http::post(self::BASE_URL . '/auth/login', [
                 'email' => (string) config('puredesi.shiprocket.email'),
@@ -169,7 +440,7 @@ class ShiprocketService
             ]);
 
             if ($response->failed() || empty($response->json('token'))) {
-                throw new RuntimeException('Shiprocket authentication failed');
+                throw new RuntimeException('Shiprocket authentication failed: ' . $response->body());
             }
 
             return (string) $response->json('token');

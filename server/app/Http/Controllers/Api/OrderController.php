@@ -232,6 +232,112 @@ class OrderController extends Controller
         }
     }
 
+    public function shiprocketStatus(): JsonResponse
+    {
+        return response()->json($this->shiprocket->getStatus());
+    }
+
+    public function shiprocketServiceability(Request $request): JsonResponse
+    {
+        $pickup = trim((string) $request->query('pickup', '452001'));
+        $delivery = trim((string) $request->query('delivery', ''));
+        $weight = (float) $request->query('weight', 0.5);
+
+        if ($delivery === '') {
+            return response()->json(['message' => 'Delivery pincode is required'], 400);
+        }
+
+        try {
+            return response()->json($this->shiprocket->checkServiceability($pickup, $delivery, $weight));
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function assignShiprocketAwb(string $id): JsonResponse
+    {
+        $order = Order::query()->find($id);
+        if (! $order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        try {
+            $order->shiprocket_info = $this->shiprocket->assignAwb($order);
+            $order->save();
+
+            return response()->json($order);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function requestShiprocketPickup(string $id): JsonResponse
+    {
+        $order = Order::query()->find($id);
+        if (! $order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        try {
+            $order->shiprocket_info = $this->shiprocket->requestPickup($order);
+            $order->save();
+
+            return response()->json($order);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function shiprocketLabel(string $id): JsonResponse
+    {
+        $order = Order::query()->find($id);
+        if (! $order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        try {
+            $url = $this->shiprocket->generateLabel($order);
+
+            return response()->json(['url' => $url]);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function shiprocketInvoice(string $id): JsonResponse
+    {
+        $order = Order::query()->find($id);
+        if (! $order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        try {
+            $url = $this->shiprocket->generateInvoice($order);
+
+            return response()->json(['url' => $url]);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function cancelShiprocket(string $id): JsonResponse
+    {
+        $order = Order::query()->find($id);
+        if (! $order) {
+            return response()->json(['message' => 'Order not found'], 404);
+        }
+
+        try {
+            $order->shiprocket_info = $this->shiprocket->cancelShipment($order);
+            $order->order_status = 'cancelled';
+            $order->save();
+
+            return response()->json($order);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
     public function destroy(string $id): JsonResponse
     {
         $order = Order::query()->find($id);

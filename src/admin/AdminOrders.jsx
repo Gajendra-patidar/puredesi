@@ -1,5 +1,21 @@
-import { useState, useMemo } from 'react';
-import { Search, Truck, ChevronDown, ChevronUp, Trash2, MapPin, Clock, History, PackageCheck } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import {
+  Search,
+  Truck,
+  ChevronDown,
+  ChevronUp,
+  Trash2,
+  MapPin,
+  Clock,
+  History,
+  PackageCheck,
+  FileText,
+  Tag,
+  CalendarCheck,
+  XCircle,
+  CheckCircle2,
+  RefreshCw,
+} from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
 
@@ -13,6 +29,47 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState('');
+
+  // Shiprocket panel state
+  const [srStatus, setSrStatus] = useState(null);
+  const [srLoading, setSrLoading] = useState(false);
+  const [pickupPin, setPickupPin] = useState('452001');
+  const [deliveryPin, setDeliveryPin] = useState('');
+  const [serviceability, setServiceability] = useState(null);
+  const [checkingService, setCheckingService] = useState(false);
+
+  const loadShiprocketStatus = useCallback(async () => {
+    setSrLoading(true);
+    try {
+      const data = await api.getShiprocketStatus();
+      setSrStatus(data);
+      if (data?.pickupLocations?.[0]?.pinCode) {
+        setPickupPin(String(data.pickupLocations[0].pinCode));
+      }
+    } catch {
+      setSrStatus(null);
+    } finally {
+      setSrLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadShiprocketStatus();
+  }, [loadShiprocketStatus]);
+
+  const handleCheckServiceability = async (e) => {
+    e.preventDefault();
+    if (!deliveryPin.trim()) return;
+    setCheckingService(true);
+    try {
+      const res = await api.checkShiprocketServiceability(pickupPin.trim(), deliveryPin.trim(), 0.5);
+      setServiceability(res);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setCheckingService(false);
+    }
+  };
 
   const counts = useMemo(() => {
     let incoming = 0;
@@ -72,6 +129,65 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
     }
   };
 
+  const handleAssignAwb = async (orderId) => {
+    setBusyId(orderId);
+    try {
+      await api.assignShiprocketAwb(orderId);
+      notify('AWB assigned in Shiprocket');
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleRequestPickup = async (orderId) => {
+    setBusyId(orderId);
+    try {
+      await api.requestShiprocketPickup(orderId);
+      notify('Shiprocket courier pickup scheduled');
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleOpenDocument = async (orderId, type) => {
+    setBusyId(orderId);
+    try {
+      const res =
+        type === 'label'
+          ? await api.getShiprocketLabel(orderId)
+          : await api.getShiprocketInvoice(orderId);
+      if (res?.url) {
+        window.open(res.url, '_blank', 'noopener,noreferrer');
+      } else {
+        notify('Document URL not returned by Shiprocket', true);
+      }
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleCancelShiprocket = async (order) => {
+    if (!window.confirm(`Cancel Shiprocket shipment for #${order.orderNumber}?`)) return;
+    setBusyId(order._id);
+    try {
+      await api.cancelShiprocketOrder(order._id);
+      notify(`Cancelled Shiprocket shipment for #${order.orderNumber}`);
+      await onRefresh();
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
+
   const handleDeleteOrder = async (order) => {
     if (!window.confirm(`Delete order #${order.orderNumber}? This cannot be undone.`)) return;
     setBusyId(order._id);
@@ -88,6 +204,108 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
 
   return (
     <div style={{ display: 'grid', gap: '1.1rem' }}>
+      {/* Shiprocket Connection & Serviceability Card */}
+      <div style={{ ...cardBox, display: 'grid', gap: '0.85rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <Truck size={19} color="#143d29" />
+            <strong style={{ color: 'var(--forest-800)', fontSize: '1.02rem' }}>
+              Shiprocket Shipping Console
+            </strong>
+            {srStatus && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  padding: '0.2rem 0.65rem',
+                  borderRadius: '999px',
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  background: srStatus.connected ? '#e7f4ec' : '#fff3cd',
+                  color: srStatus.connected ? '#143d29' : '#856404',
+                }}
+              >
+                <CheckCircle2 size={12} />
+                {srStatus.connected
+                  ? `Live Connected (${srStatus.email})`
+                  : srStatus.mode === 'sandbox'
+                  ? 'Sandbox Mode (Add API Keys in .env)'
+                  : `Auth Issue: ${srStatus.message}`}
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={loadShiprocketStatus}
+            disabled={srLoading}
+            className="btn-outline"
+            style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem' }}
+          >
+            <RefreshCw size={13} /> {srLoading ? 'Checking...' : 'Test Shiprocket'}
+          </button>
+        </div>
+
+        {srStatus?.pickupLocations?.length > 0 && (
+          <div style={{ fontSize: '0.8rem', color: 'var(--ink-700)' }}>
+            <strong>Pickup Locations:</strong>{' '}
+            {srStatus.pickupLocations
+              .map((loc) => `${loc.pickupLocation} (${loc.city} - ${loc.pinCode})`)
+              .join(' • ')}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleCheckServiceability}
+          style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}
+        >
+          <input
+            type="text"
+            value={pickupPin}
+            onChange={(e) => setPickupPin(e.target.value)}
+            placeholder="Pickup Pincode"
+            style={{ ...inputStyle, width: '135px', padding: '0.45rem 0.75rem', fontSize: '0.82rem' }}
+          />
+          <input
+            type="text"
+            value={deliveryPin}
+            onChange={(e) => setDeliveryPin(e.target.value)}
+            placeholder="Check Delivery Pincode (e.g. 110001)"
+            style={{ ...inputStyle, flex: '1 1 200px', padding: '0.45rem 0.75rem', fontSize: '0.82rem' }}
+          />
+          <button
+            type="submit"
+            disabled={checkingService}
+            className="btn-primary"
+            style={{ padding: '0.48rem 0.95rem', fontSize: '0.8rem' }}
+          >
+            {checkingService ? 'Checking...' : 'Check Courier Rates'}
+          </button>
+        </form>
+
+        {serviceability && (
+          <div style={{ fontSize: '0.8rem', color: 'var(--forest-800)', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {serviceability.couriers?.length > 0 ? (
+              serviceability.couriers.map((c, idx) => (
+                <span
+                  key={`${c.name}-${idx}`}
+                  style={{
+                    padding: '0.28rem 0.65rem',
+                    borderRadius: '10px',
+                    background: 'var(--bg-parchment)',
+                    border: '1px solid var(--border-warm)',
+                  }}
+                >
+                  <strong>{c.name}</strong>: ₹{c.rate} ({c.etd})
+                </span>
+              ))
+            ) : (
+              <span style={{ color: '#9c2b2b' }}>No couriers available for this pincode.</span>
+            )}
+          </div>
+        )}
+      </div>
       {/* Incoming vs Order History Tabs & Summary */}
       <div
         style={{
@@ -408,7 +626,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     <option value="failed">failed</option>
                   </select>
 
-                  {!order.shiprocketInfo?.synced && (
+                  {!order.shiprocketInfo?.synced ? (
                     <button
                       type="button"
                       disabled={busyId === order._id}
@@ -418,6 +636,70 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     >
                       <Truck size={14} /> Push Shiprocket
                     </button>
+                  ) : (
+                    <>
+                      {!order.shiprocketInfo?.awbCode && (
+                        <button
+                          type="button"
+                          disabled={busyId === order._id}
+                          onClick={() => handleAssignAwb(order._id)}
+                          className="btn-gold"
+                          style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
+                        >
+                          <Tag size={13} /> Assign AWB
+                        </button>
+                      )}
+                      {!order.shiprocketInfo?.pickupScheduled && (
+                        <button
+                          type="button"
+                          disabled={busyId === order._id}
+                          onClick={() => handleRequestPickup(order._id)}
+                          className="btn-outline"
+                          style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
+                        >
+                          <CalendarCheck size={13} /> Schedule Pickup
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busyId === order._id}
+                        onClick={() => handleOpenDocument(order._id, 'label')}
+                        className="btn-outline"
+                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
+                      >
+                        <Tag size={13} /> Label
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === order._id}
+                        onClick={() => handleOpenDocument(order._id, 'invoice')}
+                        className="btn-outline"
+                        style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
+                      >
+                        <FileText size={13} /> Invoice
+                      </button>
+                      {order.orderStatus !== 'cancelled' && (
+                        <button
+                          type="button"
+                          disabled={busyId === order._id}
+                          onClick={() => handleCancelShiprocket(order)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.3rem',
+                            padding: '0.42rem 0.75rem',
+                            borderRadius: '999px',
+                            border: '1px solid #f0c2c2',
+                            background: '#fff5f5',
+                            color: '#9c2b2b',
+                            fontSize: '0.76rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <XCircle size={13} /> Cancel SR
+                        </button>
+                      )}
+                    </>
                   )}
 
                   <button

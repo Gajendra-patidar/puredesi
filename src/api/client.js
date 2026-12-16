@@ -135,6 +135,19 @@ export const api = {
     apiRequest(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify(payload) }),
   pushOrderToShiprocket: (id) =>
     apiRequest(`/orders/${id}/shiprocket`, { method: 'POST' }),
+  getShiprocketStatus: () => apiRequest('/orders/shiprocket/status'),
+  checkShiprocketServiceability: (pickup, delivery, weight = 0.5) =>
+    apiRequest(
+      `/orders/shiprocket/serviceability?pickup=${encodeURIComponent(pickup)}&delivery=${encodeURIComponent(delivery)}&weight=${encodeURIComponent(weight)}`
+    ),
+  assignShiprocketAwb: (id) =>
+    apiRequest(`/orders/${id}/shiprocket/awb`, { method: 'POST' }),
+  requestShiprocketPickup: (id) =>
+    apiRequest(`/orders/${id}/shiprocket/pickup`, { method: 'POST' }),
+  getShiprocketLabel: (id) => apiRequest(`/orders/${id}/shiprocket/label`),
+  getShiprocketInvoice: (id) => apiRequest(`/orders/${id}/shiprocket/invoice`),
+  cancelShiprocketOrder: (id) =>
+    apiRequest(`/orders/${id}/shiprocket/cancel`, { method: 'POST' }),
   deleteOrder: (id) => apiRequest(`/orders/${id}`, { method: 'DELETE' }),
   getAllInquiries: () => apiRequest('/inquiries'),
   updateInquiryStatus: (id, status) =>
