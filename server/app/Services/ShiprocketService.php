@@ -171,6 +171,12 @@ class ShiprocketService
         $createResponse = Http::withToken($token)
             ->post(self::BASE_URL . '/orders/create/adhoc', $payload);
 
+        if ($createResponse->status() === 401) {
+            $token = $this->getToken(forceRefresh: true);
+            $createResponse = Http::withToken($token)
+                ->post(self::BASE_URL . '/orders/create/adhoc', $payload);
+        }
+
         if ($createResponse->failed()) {
             $errJson = $createResponse->json();
             $errMsg = is_array($errJson) && ! empty($errJson['message'])
@@ -183,6 +189,9 @@ class ShiprocketService
         }
 
         $created = $createResponse->json() ?? [];
+        if (empty($created['order_id']) && empty($created['shipment_id'])) {
+            throw new RuntimeException('Shiprocket error: ' . ($created['message'] ?? $createResponse->body()));
+        }
         $awbCode = (string) ($created['awb_code'] ?? '');
         $courierName = (string) ($created['courier_name'] ?? 'Shiprocket Assigned Courier');
 
