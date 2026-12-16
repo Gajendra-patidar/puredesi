@@ -25,27 +25,46 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         if (! $this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
-            $marker = storage_path('framework/migrations_2026_12_16.done');
-            if (! is_file($marker)) {
-                try {
-                    if (
-                        ! Schema::hasTable('reviews')
-                        || ! Schema::hasTable('fcm_tokens')
-                        || ! Schema::hasTable('notification_logs')
-                    ) {
-                        Artisan::call('migrate', ['--force' => true]);
-                    }
+            $migrationFiles = glob(database_path('migrations/*.php')) ?: [];
+            $migrationNames = array_map('basename', $migrationFiles);
+            sort($migrationNames);
+            $schemaHash = md5(implode('|', $migrationNames));
+            $marker = storage_path("framework/migrations_{$schemaHash}.done");
 
-                    if (
-                        Schema::hasTable('reviews')
-                        && Schema::hasTable('fcm_tokens')
-                        && Schema::hasTable('notification_logs')
-                    ) {
-                        @file_put_contents($marker, date('c'));
-                    }
-                } catch (\Throwable $e) {
-                    Log::warning('Auto-migration check failed: ' . $e->getMessage());
-                }
+            if (! is_file($marker)) {
+                $this->runPendingMigrationsOnce($marker);
+            }
+        }
+    }
+
+    private function runPendingMigrationsOnce(string $marker): void
+    {
+        $dir = dirname($marker);
+        if (! is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $lockHandle = @fopen(storage_path('framework/migrations.lock'), 'c');
+
+        try {
+            if ($lockHandle !== false) {
+                @flock($lockHandle, LOCK_EX);
+            }
+
+            if (is_file($marker)) {
+                return;
+            }
+
+            $exitCode = Artisan::call('migrate', ['--force' => true]);
+            if ($exitCode === 0) {
+                @file_put_contents($marker, date('c'));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Auto-migration check failed: ' . $e->getMessage());
+        } finally {
+            if ($lockHandle !== false) {
+                @flock($lockHandle, LOCK_UN);
+                @fclose($lockHandle);
             }
         }
     }

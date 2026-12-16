@@ -9,6 +9,7 @@ use App\Services\FcmService;
 use App\Services\ShadowfaxService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class ShadowfaxController extends Controller
 {
@@ -53,6 +54,20 @@ class ShadowfaxController extends Controller
 
     public function dashboard(): JsonResponse
     {
+        if (! Schema::hasTable('shipments')) {
+            return response()->json([
+                'totalShipments' => 0,
+                'pendingPickup' => 0,
+                'pickedUp' => 0,
+                'inTransit' => 0,
+                'outForDelivery' => 0,
+                'delivered' => 0,
+                'failedDelivery' => 0,
+                'rto' => 0,
+                'cancelled' => 0,
+            ]);
+        }
+
         $shipments = Shipment::query()
             ->where('courier', 'shadowfax')
             ->select(['id', 'shipment_status'])

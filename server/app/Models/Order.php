@@ -6,6 +6,7 @@ use App\Models\Concerns\SerializesApiAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Schema;
 
 class Order extends Model
 {
@@ -85,9 +86,16 @@ class Order extends Model
             'mode' => 'live',
         ];
 
-        $sfxShipment = $this->relationLoaded('shadowfaxShipment')
-            ? $this->shadowfaxShipment
-            : $this->shadowfaxShipment()->with('trackingHistories')->first();
+        $sfxShipment = null;
+        if ($this->relationLoaded('shadowfaxShipment')) {
+            $sfxShipment = $this->shadowfaxShipment;
+        } elseif (Schema::hasTable('shipments')) {
+            $query = $this->shadowfaxShipment();
+            if (Schema::hasTable('shipment_tracking_histories')) {
+                $query->with('trackingHistories');
+            }
+            $sfxShipment = $query->first();
+        }
 
         return array_merge($this->apiBaseAttributes(), [
             'orderNumber' => $this->order_number,

@@ -36,19 +36,27 @@ class OrderController extends Controller
         $orders = collect();
 
         if (count($orderNumbers) > 0) {
-            $orders = Order::query()
+            $query = Order::query()
                 ->whereIn('order_number', array_slice($orderNumbers, 0, 25))
                 ->orderByDesc('created_at')
-                ->orderByDesc('id')
-                ->get();
+                ->orderByDesc('id');
+            if (Schema::hasTable('shipments')) {
+                $query->with(Schema::hasTable('shipment_tracking_histories') ? 'shadowfaxShipment.trackingHistories' : 'shadowfaxShipment');
+            }
+            $orders = $query->get();
         } elseif ($contact !== '') {
             $needle = strtolower($contact);
             $digitsNeedle = preg_replace('/\D+/', '', $contact) ?: '';
 
-            $orders = Order::query()
+            $query = Order::query()
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
-                ->limit(200)
+                ->limit(200);
+            if (Schema::hasTable('shipments')) {
+                $query->with(Schema::hasTable('shipment_tracking_histories') ? 'shadowfaxShipment.trackingHistories' : 'shadowfaxShipment');
+            }
+
+            $orders = $query
                 ->get()
                 ->filter(function (Order $order) use ($needle, $digitsNeedle): bool {
                     $addr = $order->shipping_address ?? [];
@@ -190,9 +198,12 @@ class OrderController extends Controller
 
     public function index(): JsonResponse
     {
-        $orders = Order::query()->orderByDesc('created_at')->orderByDesc('id')->get();
+        $query = Order::query()->orderByDesc('created_at')->orderByDesc('id');
+        if (Schema::hasTable('shipments')) {
+            $query->with(Schema::hasTable('shipment_tracking_histories') ? 'shadowfaxShipment.trackingHistories' : 'shadowfaxShipment');
+        }
 
-        return response()->json($orders);
+        return response()->json($query->get());
     }
 
     public function updateStatus(Request $request, string $id): JsonResponse

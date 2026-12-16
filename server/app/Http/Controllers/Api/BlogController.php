@@ -7,12 +7,17 @@ use App\Models\Blog;
 use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class BlogController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
+        if (! Schema::hasTable('blogs')) {
+            return response()->json([])->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+
         if ($request->query('all') === 'true') {
             $blogs = Blog::query()
                 ->orderByDesc('published_at')
@@ -36,6 +41,10 @@ class BlogController extends Controller
 
     public function show(string $slug): JsonResponse
     {
+        if (! Schema::hasTable('blogs')) {
+            return response()->json(['message' => 'Blog post not found'], 404);
+        }
+
         $cleanSlug = trim($slug);
         $blog = StoreCache::rememberBlogKey("puredesi_blog_slug_{$cleanSlug}_v1", 1800, function () use ($cleanSlug): ?array {
             $row = Blog::query()
