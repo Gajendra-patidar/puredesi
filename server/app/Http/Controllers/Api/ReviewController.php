@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminAlertMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\FcmService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 class ReviewController extends Controller
 {
+    public function __construct(private readonly FcmService $fcm) {}
+
     public function index(Request $request): JsonResponse
     {
         if (! Schema::hasTable('reviews')) {
@@ -184,6 +190,29 @@ class ReviewController extends Controller
 
         if ($product) {
             $this->syncProductRating($product);
+        }
+
+        $this->fcm->notifyAdminsNewReview($review);
+
+        $recipient = (string) (config('mail.from.address') ?: 'info@pure-desi.com');
+        try {
+            $adminUrl = rtrim((string) config('app.url', 'https://pure-desi.com'), '/') . '/admin/reviews';
+            Mail::to($recipient)->send(new AdminAlertMail(
+                mailSubject: "[Pure Desi Review] {$review->rating}★ from {$review->customer_name}",
+                headline: "New {$review->rating}★ Customer Review",
+                details: array_filter([
+                    'Customer' => $review->customer_name,
+                    'City' => $review->city ?: null,
+                    'Product' => $review->product_name ?: 'General Store',
+                    'Order #' => $review->order_number ?: null,
+                    'Rating' => "{$review->rating} / 5",
+                    'Headline' => $review->title ?: null,
+                ]),
+                bodyText: (string) $review->comment,
+                actionUrl: $adminUrl,
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Failed to send admin review alert email: ' . $e->getMessage());
         }
 
         return response()->json([

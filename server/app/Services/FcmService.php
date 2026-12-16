@@ -6,6 +6,7 @@ use App\Models\FcmToken;
 use App\Models\Inquiry;
 use App\Models\NotificationLog;
 use App\Models\Order;
+use App\Models\Review;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -232,6 +233,26 @@ class FcmService
                 'inquiryId' => (string) $inquiry->id,
                 'topic' => (string) $inquiry->topic,
             ],
+        );
+    }
+
+    public function notifyAdminsNewReview(Review $review): ?NotificationLog
+    {
+        $tokens = $this->safeAdminTokens();
+        $productLabel = $review->product_name ? " ({$review->product_name})" : '';
+
+        return $this->sendToTokens(
+            event: 'review.created',
+            audience: 'admin',
+            tokens: $tokens,
+            title: "New {$review->rating}★ Review: {$review->customer_name}",
+            body: mb_strimwidth((string) $review->comment, 0, 110, '...') . $productLabel,
+            link: '/admin/reviews',
+            data: [
+                'reviewId' => (string) $review->id,
+                'rating' => (string) $review->rating,
+            ],
+            orderNumber: $review->order_number,
         );
     }
 

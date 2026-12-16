@@ -1,46 +1,62 @@
 import {
   IndianRupee,
   ShoppingBag,
-  Package,
   Truck,
   MessageSquare,
   Mail,
   AlertTriangle,
   ArrowRight,
+  Star,
+  BellRing,
 } from 'lucide-react';
 import { cardBox, STATUS_COLORS } from './adminStyles';
 
-export default function AdminOverview({ stats, orders, products, onNavigate }) {
+export default function AdminOverview({
+  stats,
+  orders,
+  products,
+  reviews = [],
+  newOrdersCount = 0,
+  newReviewsCount = 0,
+  newInquiriesCount = 0,
+  onNavigate,
+}) {
   const kpis = [
     {
       label: 'Total Revenue',
       val: `₹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`,
-      sub: `${stats?.paidOrders || 0} Paid • ${stats?.codOrders || 0} COD`,
+      sub: `${stats?.paidOrders || 0} Paid Orders`,
       icon: IndianRupee,
       tab: 'orders',
+      badge: 0,
     },
     {
-      label: 'Total Orders',
+      label: 'Incoming / Total Orders',
       val: stats?.totalOrders ?? orders.length,
-      sub: `${stats?.pendingShipments ?? 0} Pending Shiprocket`,
+      sub: `${newOrdersCount} New / To Ship • ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
       icon: ShoppingBag,
       tab: 'orders',
+      badge: newOrdersCount,
     },
     {
-      label: 'Active Products',
-      val: `${stats?.activeProductCount ?? products.filter((p) => p.isActive !== false).length} / ${stats?.productCount ?? products.length}`,
-      sub: `${stats?.recipeCount ?? 0} Active Recipes`,
-      icon: Package,
-      tab: 'products',
+      label: 'Customer Reviews',
+      val: reviews.length,
+      sub: `${newReviewsCount} New since last check`,
+      icon: Star,
+      tab: 'reviews',
+      badge: newReviewsCount,
     },
     {
       label: 'Customer Inbox',
-      val: stats?.newInquiryCount ?? 0,
+      val: newInquiriesCount,
       sub: `${stats?.inquiryCount ?? 0} Total • ${stats?.subscriberCount ?? 0} Subscribers`,
       icon: MessageSquare,
       tab: 'inbox',
+      badge: newInquiriesCount,
     },
   ];
+
+  const hasNewActivity = newOrdersCount > 0 || newReviewsCount > 0 || newInquiriesCount > 0;
 
   const lowStockItems = [];
   for (const p of products) {
@@ -53,6 +69,89 @@ export default function AdminOverview({ stats, orders, products, onNavigate }) {
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
+      {/* New Activity Badges */}
+      {hasNewActivity && (
+        <div
+          style={{
+            ...cardBox,
+            background: 'linear-gradient(135deg, #143d29 0%, #0e2c1d 100%)',
+            color: '#fbf7ee',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.85rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontWeight: 700, fontSize: '0.95rem' }}>
+            <BellRing size={18} color="#e5a93b" />
+            <span>New Activity on Your Store</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+            {newOrdersCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate('orders')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.42rem 0.85rem',
+                  borderRadius: '999px',
+                  border: 'none',
+                  background: '#e5a93b',
+                  color: '#0e2c1d',
+                  fontWeight: 800,
+                  fontSize: '0.8rem',
+                }}
+              >
+                {newOrdersCount} New {newOrdersCount === 1 ? 'Order' : 'Orders'}
+              </button>
+            )}
+            {newReviewsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate('reviews')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.42rem 0.85rem',
+                  borderRadius: '999px',
+                  border: '1px solid #f6dfad',
+                  background: 'rgba(246, 223, 173, 0.16)',
+                  color: '#f6dfad',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                }}
+              >
+                {newReviewsCount} New {newReviewsCount === 1 ? 'Review' : 'Reviews'}
+              </button>
+            )}
+            {newInquiriesCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onNavigate('inbox')}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.42rem 0.85rem',
+                  borderRadius: '999px',
+                  border: '1px solid #ffd5d5',
+                  background: 'rgba(255, 213, 213, 0.16)',
+                  color: '#ffd5d5',
+                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                }}
+              >
+                {newInquiriesCount} New {newInquiriesCount === 1 ? 'Contact' : 'Contacts'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* KPI Grid */}
       <div
         style={{
@@ -81,7 +180,23 @@ export default function AdminOverview({ stats, orders, products, onNavigate }) {
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--ink-500)' }}>
                   {k.label}
                 </span>
-                <Icon size={18} color="#b07314" />
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                  {k.badge > 0 && (
+                    <span
+                      style={{
+                        padding: '0.12rem 0.5rem',
+                        borderRadius: '999px',
+                        background: '#e5a93b',
+                        color: '#0e2c1d',
+                        fontSize: '0.68rem',
+                        fontWeight: 800,
+                      }}
+                    >
+                      {k.badge} NEW
+                    </span>
+                  )}
+                  <Icon size={18} color="#b07314" />
+                </div>
               </div>
               <div
                 className="font-serif"

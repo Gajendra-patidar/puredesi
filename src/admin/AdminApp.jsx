@@ -73,6 +73,8 @@ export default function AdminApp() {
   const [toast, setToast] = useState(null);
   const [pushActive, setPushActive] = useState(false);
   const knownOrderIdsRef = useRef(null);
+  const knownReviewIdsRef = useRef(null);
+  const knownInquiryIdsRef = useRef(null);
 
   const activeTab = tabFromPath(location.pathname);
 
@@ -156,19 +158,57 @@ export default function AdminApp() {
 
     const pollTimer = setInterval(async () => {
       try {
-        const latestOrders = await api.getAllOrders();
-        if (!active || !Array.isArray(latestOrders)) return;
-        const latestIds = new Set(latestOrders.map((o) => o._id));
-        if (knownOrderIdsRef.current) {
-          const newOrders = latestOrders.filter((o) => !knownOrderIdsRef.current.has(o._id));
-          if (newOrders.length > 0) {
-            playOrderAlertChime();
-            const newest = newOrders[0];
-            notify(`New Incoming Order #${newest.orderNumber} (₹${newest.totalAmount})!`);
-            loadAll();
+        const [latestOrders, latestReviews, latestInquiries] = await Promise.all([
+          api.getAllOrders(),
+          api.getAdminReviews(),
+          api.getAllInquiries(),
+        ]);
+        if (!active) return;
+
+        let hasUpdates = false;
+        if (Array.isArray(latestOrders)) {
+          const latestIds = new Set(latestOrders.map((o) => o._id));
+          if (knownOrderIdsRef.current) {
+            const newOrders = latestOrders.filter((o) => !knownOrderIdsRef.current.has(o._id));
+            if (newOrders.length > 0) {
+              playOrderAlertChime();
+              const newest = newOrders[0];
+              notify(`New Incoming Order #${newest.orderNumber} (₹${newest.totalAmount})!`);
+              hasUpdates = true;
+            }
           }
+          knownOrderIdsRef.current = latestIds;
         }
-        knownOrderIdsRef.current = latestIds;
+
+        if (Array.isArray(latestReviews)) {
+          const latestRevIds = new Set(latestReviews.map((r) => r.id));
+          if (knownReviewIdsRef.current) {
+            const newRevs = latestReviews.filter((r) => !knownReviewIdsRef.current.has(r.id));
+            if (newRevs.length > 0) {
+              playOrderAlertChime();
+              notify(`New ${newRevs[0].rating}★ Review from ${newRevs[0].customerName}!`);
+              hasUpdates = true;
+            }
+          }
+          knownReviewIdsRef.current = latestRevIds;
+        }
+
+        if (Array.isArray(latestInquiries)) {
+          const latestInqIds = new Set(latestInquiries.map((i) => i._id));
+          if (knownInquiryIdsRef.current) {
+            const newInqs = latestInquiries.filter((i) => !knownInquiryIdsRef.current.has(i._id));
+            if (newInqs.length > 0) {
+              playOrderAlertChime();
+              notify(`New Contact Inquiry from ${newInqs[0].name}!`);
+              hasUpdates = true;
+            }
+          }
+          knownInquiryIdsRef.current = latestInqIds;
+        }
+
+        if (hasUpdates) {
+          loadAll();
+        }
       } catch (err) {
         if (err?.status === 401 || err?.message?.toLowerCase().includes('token')) {
           setAdminToken('');
@@ -195,7 +235,13 @@ export default function AdminApp() {
     if (orders.length > 0 && !knownOrderIdsRef.current) {
       knownOrderIdsRef.current = new Set(orders.map((o) => o._id));
     }
-  }, [orders]);
+    if (reviews.length > 0 && !knownReviewIdsRef.current) {
+      knownReviewIdsRef.current = new Set(reviews.map((r) => r.id));
+    }
+    if (inquiries.length > 0 && !knownInquiryIdsRef.current) {
+      knownInquiryIdsRef.current = new Set(inquiries.map((i) => i._id));
+    }
+  }, [orders, reviews, inquiries]);
 
   const handleEnableAdminPush = async () => {
     try {
@@ -214,7 +260,16 @@ export default function AdminApp() {
     }
   };
 
+  const [reviewsSeenAt, setReviewsSeenAt] = useState(
+    () => localStorage.getItem('puredesi_admin_reviews_seen_at') || ''
+  );
+
   const handleNavigate = (tabId) => {
+    if (tabId === 'reviews') {
+      const nowIso = new Date().toISOString();
+      localStorage.setItem('puredesi_admin_reviews_seen_at', nowIso);
+      setReviewsSeenAt(nowIso);
+    }
     const target = NAV_ITEMS.find((n) => n.id === tabId);
     navigate(target ? target.path : '/admin');
     setMobileNavOpen(false);
@@ -236,6 +291,23 @@ export default function AdminApp() {
       />
     );
   }
+
+  const newOrdersCount = orders.filter(
+    (o) => o.orderStatus === 'placed' || o.orderStatus === 'packed'
+  ).length;
+  const newReviewsCount = reviews.filter((r) => {
+    if (!reviewsSeenAt) return true;
+    const createdMs = new Date(r.createdAt || 0).getTime();
+    const seenMs = new Date(reviewsSeenAt).getTime();
+    return Number.isFinite(createdMs) && createdMs > seenMs;
+  }).length;
+  const newInquiriesCount = inquiries.filter((i) => i.status === 'new').length;
+
+  const badgeCounts = {
+    orders: newOrdersCount,
+    reviews: newReviewsCount,
+    inbox: newInquiriesCount,
+  };
 
   const currentItem = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
@@ -289,7 +361,26 @@ export default function AdminApp() {
               }}
             >
               <Icon size={17} color={active ? '#e5a93b' : '#b6ac98'} />
-              <span>{item.label}</span>
+              <span style={{ flex: 1 }}>{item.label}</span>
+              {badgeCounts[item.id] > 0 && (
+                <span
+                  style={{
+                    minWidth: '20px',
+                    height: '20px',
+                    padding: '0 6px',
+                    borderRadius: '999px',
+                    background: '#e5a93b',
+                    color: '#0e2c1d',
+                    fontSize: '0.72rem',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {badgeCounts[item.id]}
+                </span>
+              )}
             </button>
           );
         })}
@@ -470,6 +561,10 @@ export default function AdminApp() {
               stats={stats}
               orders={orders}
               products={products}
+              reviews={reviews}
+              newOrdersCount={newOrdersCount}
+              newReviewsCount={newReviewsCount}
+              newInquiriesCount={newInquiriesCount}
               onNavigate={handleNavigate}
             />
           )}

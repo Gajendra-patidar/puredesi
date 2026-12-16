@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminAlertMail;
 use App\Models\Order;
 use App\Services\FcmService;
 use App\Services\PricingService;
@@ -10,6 +11,8 @@ use App\Services\RazorpayService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class PaymentController extends Controller
 {
@@ -117,6 +120,32 @@ class PaymentController extends Controller
             "Payment Verified: #{$order->order_number}",
             'Your payment is confirmed and your Pure देसी Bilona Ghee is ready for Shiprocket dispatch!'
         );
+
+        $recipient = (string) (config('mail.from.address') ?: 'info@pure-desi.com');
+        try {
+            $addr = $order->shipping_address ?? [];
+            $itemsSummary = collect($order->items ?? [])
+                ->map(fn ($i) => ($i['name'] ?? 'Item') . ' (' . ($i['size'] ?? '') . ') × ' . ($i['qty'] ?? 1))
+                ->implode("\n");
+            $adminUrl = rtrim((string) config('app.url', 'https://pure-desi.com'), '/') . '/admin/orders';
+
+            Mail::to($recipient)->send(new AdminAlertMail(
+                mailSubject: "[Pure Desi Order] #{$order->order_number} — ₹{$order->total_amount}",
+                headline: "New Paid Order #{$order->order_number}",
+                details: [
+                    'Customer' => (string) ($addr['fullName'] ?? 'Customer'),
+                    'Phone' => (string) ($addr['phone'] ?? ''),
+                    'Email' => (string) ($addr['email'] ?? ''),
+                    'City' => trim((string) ($addr['city'] ?? '') . ', ' . (string) ($addr['state'] ?? '') . ' - ' . (string) ($addr['pincode'] ?? '')),
+                    'Total Paid' => "₹{$order->total_amount}",
+                    'Payment ID' => (string) ($rzpPaymentId ?: 'Verified'),
+                ],
+                bodyText: $itemsSummary,
+                actionUrl: $adminUrl,
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Failed to send admin order alert email: ' . $e->getMessage());
+        }
 
         return response()->json([
             'verified' => true,
