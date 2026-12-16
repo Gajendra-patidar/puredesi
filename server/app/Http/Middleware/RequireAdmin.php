@@ -13,8 +13,16 @@ class RequireAdmin
 
     public function handle(Request $request, Closure $next): Response
     {
-        $authHeader = (string) $request->header('Authorization', '');
-        $token = str_starts_with($authHeader, 'Bearer ') ? substr($authHeader, 7) : null;
+        $token = $request->bearerToken();
+        if (! $token) {
+            $authHeader = (string) (
+                $request->header('Authorization')
+                ?: $request->server('HTTP_AUTHORIZATION')
+                ?: $request->server('REDIRECT_HTTP_AUTHORIZATION')
+                ?: ''
+            );
+            $token = str_starts_with($authHeader, 'Bearer ') ? substr($authHeader, 7) : null;
+        }
 
         if (! $token) {
             return response()->json(['message' => 'Authentication token required'], 401);
