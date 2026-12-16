@@ -118,16 +118,20 @@ Route::get('/{any?}', function (?string $any = null) {
     $noCacheHeaders = [
         'Content-Type' => 'text/html; charset=utf-8',
         'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma' => 'no-cache',
+        'Expires' => '0',
+        'Surrogate-Control' => 'no-store',
+        'X-LiteSpeed-Cache-Control' => 'no-cache',
     ];
-
-    $publicIndex = public_path('index.html');
-    if (is_file($publicIndex)) {
-        return response()->file($publicIndex, $noCacheHeaders);
-    }
 
     $distIndex = base_path('../dist/index.html');
     if (is_file($distIndex)) {
         return response()->file($distIndex, $noCacheHeaders);
+    }
+
+    $publicIndex = public_path('index.html');
+    if (is_file($publicIndex)) {
+        return response()->file($publicIndex, $noCacheHeaders);
     }
 
     return response()->json([
