@@ -42,6 +42,7 @@ Route::prefix('payments')->group(function (): void {
 });
 
 // Orders & Shiprocket
+Route::get('/orders/history', [OrderController::class, 'history']);
 Route::get('/orders/track/{query}', [OrderController::class, 'track']);
 Route::middleware('admin')->group(function (): void {
     Route::get('/orders/admin/stats', [OrderController::class, 'adminStats']);

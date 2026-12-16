@@ -86,6 +86,24 @@ export default function CheckoutPage() {
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
 
   const finalizeOrderSuccess = (order) => {
+    try {
+      const key = 'puredesi_my_orders';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      const list = Array.isArray(existing) ? existing : [];
+      const filtered = list.filter((o) => o.orderNumber !== order.orderNumber);
+      filtered.unshift({
+        orderNumber: order.orderNumber,
+        totalAmount: order.totalAmount,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        createdAt: order.createdAt || new Date().toISOString(),
+        items: order.items || [],
+        shippingAddress: order.shippingAddress || {},
+      });
+      localStorage.setItem(key, JSON.stringify(filtered.slice(0, 20)));
+    } catch {
+      // Ignore storage errors
+    }
     setConfirmedOrder(order);
     clearCart();
   };

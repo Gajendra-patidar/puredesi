@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History } from 'lucide-react';
 import { api } from '../api/client';
 import { requestFcmToken } from '../firebase/firebaseApp';
+import SeoHead from '../components/SeoHead';
 
 const STEPS = [
   { key: 'placed', label: 'Order Placed', icon: Clock },
@@ -12,11 +13,22 @@ const STEPS = [
   { key: 'delivered', label: 'Delivered', icon: CheckCircle2 },
 ];
 
+function loadSavedOrders() {
+  try {
+    const raw = localStorage.getItem('puredesi_my_orders');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function TrackOrderPage() {
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [query, setQuery] = useState(initialQuery);
   const [result, setResult] = useState(null);
+  const [historyOrders, setHistoryOrders] = useState(loadSavedOrders);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [alertSubscribed, setAlertSubscribed] = useState(false);
@@ -39,27 +51,63 @@ export default function TrackOrderPage() {
     }
   };
 
-  const runSearch = async (qVal) => {
+  const syncSavedOrders = useCallback(async () => {
+    const saved = loadSavedOrders();
+    const numbers = saved.map((o) => o.orderNumber).filter(Boolean);
+    if (numbers.length === 0) return;
+    try {
+      const data = await api.getOrderHistory({ numbers });
+      if (Array.isArray(data.orders) && data.orders.length > 0) {
+        setHistoryOrders(data.orders);
+        localStorage.setItem('puredesi_my_orders', JSON.stringify(data.orders.slice(0, 20)));
+      }
+    } catch {
+      // Keep local snapshot if offline
+    }
+  }, []);
+
+  const runSearch = useCallback(async (qVal) => {
     const trimmed = String(qVal || '').trim();
     if (!trimmed) return;
     setLoading(true);
     setError('');
+    setAlertSubscribed(false);
+
+    const digitsOnly = trimmed.replace(/\D+/g, '');
+    const isContactSearch =
+      trimmed.includes('@') || (digitsOnly.length >= 8 && !trimmed.toUpperCase().startsWith('PD'));
+
     try {
-      const data = await api.trackOrder(trimmed);
-      setResult(data);
+      if (isContactSearch) {
+        const data = await api.getOrderHistory({ contact: trimmed });
+        const found = Array.isArray(data.orders) ? data.orders : [];
+        if (found.length === 0) {
+          setError('No orders found for this email or phone number.');
+          setResult(null);
+        } else {
+          setHistoryOrders(found);
+          localStorage.setItem('puredesi_my_orders', JSON.stringify(found.slice(0, 20)));
+          const first = await api.trackOrder(found[0].orderNumber).catch(() => ({ order: found[0] }));
+          setResult(first);
+        }
+      } else {
+        const data = await api.trackOrder(trimmed);
+        setResult(data);
+      }
     } catch (err) {
       setResult(null);
       setError(err.message || 'Order not found');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    syncSavedOrders();
     if (initialQuery) {
       runSearch(initialQuery);
     }
-  }, [initialQuery]);
+  }, [initialQuery, runSearch, syncSavedOrders]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -79,12 +127,18 @@ export default function TrackOrderPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
-      <div className="container" style={{ maxWidth: '820px' }}>
+      <SeoHead
+        title="My Orders & Live Tracking"
+        description="View your Pure Desi order history and track your A2 Gir Cow Bilona Ghee shipment live with Shiprocket."
+        path="/track-order"
+      />
+      <div className="container" style={{ maxWidth: '860px' }}>
         <div style={{ textAlign: 'center', marginBottom: '2.2rem' }}>
-          <span className="eyebrow">Shiprocket Live Tracking</span>
-          <h1 className="section-title">Track Your Pure देसी Parcel</h1>
+          <span className="eyebrow">Order History &amp; Shiprocket Tracking</span>
+          <h1 className="section-title">My Orders &amp; Live Tracking</h1>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Enter your Order Number (e.g. <code>PD-123456</code>) or Shiprocket AWB Tracking Code.
+            Search by Order Number (<code>PD-123456</code>), AWB Code, or your Email / Phone Number
+            to view your complete order history.
           </p>
         </div>
 
@@ -92,16 +146,17 @@ export default function TrackOrderPage() {
           onSubmit={handleSubmit}
           style={{
             display: 'flex',
-            gap: '0.7rem',
+            flexWrap: 'wrap',
+            gap: '0.65rem',
             padding: '0.6rem',
-            borderRadius: '999px',
+            borderRadius: '24px',
             background: 'var(--bg-card)',
             border: '1px solid var(--border-warm)',
             boxShadow: 'var(--shadow-soft)',
             marginBottom: '2rem',
           }}
         >
-          <div style={{ position: 'relative', flex: 1 }}>
+          <div style={{ position: 'relative', flex: '1 1 220px' }}>
             <Search
               size={18}
               color="#6e6659"
@@ -111,7 +166,7 @@ export default function TrackOrderPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Order Number or AWB Code..."
+              placeholder="Order #, AWB, Email, or Phone..."
               style={{
                 width: '100%',
                 border: 'none',
@@ -123,7 +178,7 @@ export default function TrackOrderPage() {
             />
           </div>
           <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? 'Searching...' : 'Track Order'}
+            {loading ? 'Searching...' : 'Find / Track'}
           </button>
         </form>
 
@@ -136,6 +191,7 @@ export default function TrackOrderPage() {
               color: '#9c2b2b',
               textAlign: 'center',
               fontWeight: 600,
+              marginBottom: '1.5rem',
             }}
           >
             {error}
@@ -145,11 +201,12 @@ export default function TrackOrderPage() {
         {result?.order && (
           <div
             style={{
-              padding: '2rem',
+              padding: '1.75rem',
               borderRadius: '24px',
               background: 'var(--bg-card)',
               border: '1px solid var(--border-warm)',
               boxShadow: 'var(--shadow-soft)',
+              marginBottom: '2.2rem',
             }}
           >
             <div
@@ -176,9 +233,9 @@ export default function TrackOrderPage() {
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Courier</div>
-                <div style={{ fontSize: '1rem', fontWeight: 600 }}>
-                  {result.order.shiprocketInfo?.courierName || 'Pure Desi Dispatch'}
+                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Paid</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
+                  ₹{result.order.totalAmount}
                 </div>
               </div>
             </div>
@@ -187,8 +244,8 @@ export default function TrackOrderPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                gap: '1rem',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+                gap: '0.85rem',
                 marginBottom: '1.5rem',
               }}
             >
@@ -217,11 +274,37 @@ export default function TrackOrderPage() {
               })}
             </div>
 
+            {/* Ordered Items */}
+            {Array.isArray(result.order.items) && result.order.items.length > 0 && (
+              <div
+                style={{
+                  marginBottom: '1.25rem',
+                  padding: '0.9rem 1.1rem',
+                  borderRadius: '14px',
+                  background: 'var(--bg-ivory)',
+                  border: '1px solid var(--border-warm)',
+                  display: 'grid',
+                  gap: '0.4rem',
+                  fontSize: '0.88rem',
+                }}
+              >
+                <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>Items in this Order</div>
+                {result.order.items.map((item, idx) => (
+                  <div key={`${item.productId || idx}-${item.size || idx}`} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>
+                      {item.name} ({item.size}) × {item.qty}
+                    </span>
+                    <strong>₹{(item.price || 0) * (item.qty || 1)}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div style={{ fontSize: '0.88rem', color: 'var(--ink-700)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.8rem' }}>
               <div>
-                <strong>Delivery Destination:</strong> {result.order.shippingAddress.fullName},{' '}
-                {result.order.shippingAddress.city}, {result.order.shippingAddress.state} -{' '}
-                {result.order.shippingAddress.pincode}
+                <strong>Delivery Destination:</strong> {result.order.shippingAddress?.fullName},{' '}
+                {result.order.shippingAddress?.city}, {result.order.shippingAddress?.state} -{' '}
+                {result.order.shippingAddress?.pincode}
               </div>
               <button
                 type="button"
@@ -270,6 +353,107 @@ export default function TrackOrderPage() {
             )}
           </div>
         )}
+
+        {/* Customer Order History List */}
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '1rem' }}>
+            <History size={20} color="#143d29" />
+            <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--forest-800)' }}>
+              Your Order History ({historyOrders.length})
+            </h2>
+          </div>
+
+          {historyOrders.length === 0 ? (
+            <div
+              style={{
+                padding: '2rem',
+                borderRadius: '20px',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-warm)',
+                textAlign: 'center',
+                color: 'var(--ink-700)',
+                fontSize: '0.92rem',
+              }}
+            >
+              No orders saved on this browser yet. Enter your <strong>Email</strong>,{' '}
+              <strong>Phone Number</strong>, or <strong>Order Number</strong> above to view past orders.
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gap: '1rem' }}>
+              {historyOrders.map((ord) => (
+                <div
+                  key={ord.orderNumber}
+                  style={{
+                    padding: '1.25rem 1.4rem',
+                    borderRadius: '20px',
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border-warm)',
+                    boxShadow: 'var(--shadow-soft)',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '1rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                      <strong style={{ fontSize: '1.08rem', color: 'var(--forest-800)' }}>
+                        #{ord.orderNumber}
+                      </strong>
+                      <span
+                        style={{
+                          padding: '0.18rem 0.6rem',
+                          borderRadius: '999px',
+                          fontSize: '0.74rem',
+                          fontWeight: 700,
+                          background: ord.orderStatus === 'delivered' ? '#e7f4ec' : 'var(--bg-parchment)',
+                          color: 'var(--forest-800)',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {ord.orderStatus || 'placed'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--ink-500)', marginTop: '0.25rem' }}>
+                      {ord.createdAt
+                        ? new Date(ord.createdAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : ''}{' '}
+                      • {ord.items?.length || 0} item(s) • <strong>₹{ord.totalAmount}</strong>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery(ord.orderNumber);
+                        runSearch(ord.orderNumber);
+                      }}
+                      className="btn-outline"
+                      style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}
+                    >
+                      Track Order
+                    </button>
+                    {ord.orderStatus !== 'cancelled' && (
+                      <Link
+                        to={`/reviews?order=${ord.orderNumber}`}
+                        className="btn-gold"
+                        style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}
+                      >
+                        <Star size={14} /> Review
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </motion.div>
   );

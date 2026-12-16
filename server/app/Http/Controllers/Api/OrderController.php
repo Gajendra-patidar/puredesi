@@ -22,6 +22,62 @@ class OrderController extends Controller
         private readonly FcmService $fcm,
     ) {}
 
+    public function history(Request $request): JsonResponse
+    {
+        $contact = trim((string) $request->query('contact', ''));
+        $numbersParam = trim((string) $request->query('numbers', ''));
+
+        $orderNumbers = array_values(array_filter(array_map('trim', explode(',', $numbersParam))));
+        $orders = collect();
+
+        if (count($orderNumbers) > 0) {
+            $orders = Order::query()
+                ->whereIn('order_number', array_slice($orderNumbers, 0, 25))
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->get();
+        } elseif ($contact !== '') {
+            $needle = strtolower($contact);
+            $digitsNeedle = preg_replace('/\D+/', '', $contact) ?: '';
+
+            $orders = Order::query()
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(200)
+                ->get()
+                ->filter(function (Order $order) use ($needle, $digitsNeedle): bool {
+                    $addr = $order->shipping_address ?? [];
+                    $email = strtolower(trim((string) ($addr['email'] ?? '')));
+                    $phone = preg_replace('/\D+/', '', (string) ($addr['phone'] ?? '')) ?: '';
+
+                    if ($email !== '' && $email === $needle) {
+                        return true;
+                    }
+                    if ($digitsNeedle !== '' && strlen($digitsNeedle) >= 8 && str_ends_with($phone, substr($digitsNeedle, -10))) {
+                        return true;
+                    }
+
+                    return false;
+                })
+                ->values();
+        }
+
+        $sanitized = $orders->map(function (Order $order): array {
+            $arr = $order->toArray();
+            $addr = $arr['shippingAddress'] ?? [];
+            $arr['shippingAddress'] = [
+                'fullName' => $addr['fullName'] ?? '',
+                'city' => $addr['city'] ?? '',
+                'state' => $addr['state'] ?? '',
+                'pincode' => $addr['pincode'] ?? '',
+            ];
+
+            return $arr;
+        })->values();
+
+        return response()->json(['orders' => $sanitized]);
+    }
+
     public function track(string $query): JsonResponse
     {
         $q = trim($query);

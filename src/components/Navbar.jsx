@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { to: '/our-story', label: 'Bilona Story' },
   { to: '/recipes', label: 'Recipes' },
   { to: '/reviews', label: 'Reviews' },
-  { to: '/track-order', label: 'Track Order' },
+  { to: '/track-order', label: 'My Orders' },
   { to: '/contact', label: 'Contact' },
 ];
 

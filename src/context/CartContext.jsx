@@ -1,21 +1,29 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext(null);
+const CART_STORAGE_KEY = 'puredesi_cart';
+
+function loadInitialCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([
-    {
-      productId: 'a2-gir-cow-ghee',
-      slug: 'a2-gir-cow-bilona-ghee',
-      name: 'A2 Gir Cow Cultured Bilona Ghee',
-      size: '500 ml',
-      price: 1190,
-      mrp: 1350,
-      image: '/images/a2-gir-ghee.jpg',
-      qty: 1,
-    },
-  ]);
+  const [items, setItems] = useState(loadInitialCart);
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [items]);
 
   const addToCart = (product, variantIndex = 0, qty = 1) => {
     const variant = product.variants[variantIndex] || product.variants[0];

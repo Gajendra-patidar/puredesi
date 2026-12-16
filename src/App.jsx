@@ -9,16 +9,31 @@ import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 
-const ShopPage = lazy(() => import('./pages/ShopPage'));
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
-const StoryPage = lazy(() => import('./pages/StoryPage'));
-const RecipesPage = lazy(() => import('./pages/RecipesPage'));
-const LabReportsPage = lazy(() => import('./pages/LabReportsPage'));
-const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
-const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
-const AdminApp = lazy(() => import('./admin/AdminApp'));
+function lazyWithRetry(importer) {
+  return lazy(() =>
+    importer().catch((err) => {
+      const reloadedKey = 'puredesi_chunk_reloaded';
+      if (!sessionStorage.getItem(reloadedKey)) {
+        sessionStorage.setItem(reloadedKey, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(reloadedKey);
+      throw err;
+    })
+  );
+}
+
+const ShopPage = lazyWithRetry(() => import('./pages/ShopPage'));
+const ProductDetailPage = lazyWithRetry(() => import('./pages/ProductDetailPage'));
+const StoryPage = lazyWithRetry(() => import('./pages/StoryPage'));
+const RecipesPage = lazyWithRetry(() => import('./pages/RecipesPage'));
+const LabReportsPage = lazyWithRetry(() => import('./pages/LabReportsPage'));
+const ReviewsPage = lazyWithRetry(() => import('./pages/ReviewsPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
+const CheckoutPage = lazyWithRetry(() => import('./pages/CheckoutPage'));
+const TrackOrderPage = lazyWithRetry(() => import('./pages/TrackOrderPage'));
+const AdminApp = lazyWithRetry(() => import('./admin/AdminApp'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();

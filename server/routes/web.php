@@ -94,7 +94,12 @@ Route::get('/{any?}', function (?string $any = null) {
             default => File::mimeType($candidate) ?: 'application/octet-stream',
         };
 
-        return response()->file($candidate, ['Content-Type' => $mime]);
+        $headers = ['Content-Type' => $mime];
+        if (str_starts_with((string) $relativePath, 'assets/')) {
+            $headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+        }
+
+        return response()->file($candidate, $headers);
     };
 
     if ($fileResponse = $serveStaticFrom(base_path('../dist'), $any)) {
@@ -105,14 +110,24 @@ Route::get('/{any?}', function (?string $any = null) {
         return $fileResponse;
     }
 
+    // Never return index.html for missing JS/CSS/asset requests (avoids strict MIME errors)
+    if ($any !== null && (str_starts_with($any, 'assets/') || preg_match('/\.(?:js|mjs|css|map|woff2?|png|jpg|jpeg|webp|svg|ico)$/i', $any))) {
+        return response('Asset not found', 404);
+    }
+
+    $noCacheHeaders = [
+        'Content-Type' => 'text/html; charset=utf-8',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+    ];
+
     $publicIndex = public_path('index.html');
     if (is_file($publicIndex)) {
-        return response()->file($publicIndex, ['Content-Type' => 'text/html; charset=utf-8']);
+        return response()->file($publicIndex, $noCacheHeaders);
     }
 
     $distIndex = base_path('../dist/index.html');
     if (is_file($distIndex)) {
-        return response()->file($distIndex, ['Content-Type' => 'text/html; charset=utf-8']);
+        return response()->file($distIndex, $noCacheHeaders);
     }
 
     return response()->json([

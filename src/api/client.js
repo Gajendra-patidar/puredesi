@@ -85,6 +85,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   trackOrder: (query) => apiRequest(`/orders/track/${encodeURIComponent(query)}`),
+  getOrderHistory: ({ contact = '', numbers = [] } = {}) => {
+    const qs = new URLSearchParams();
+    if (contact) qs.set('contact', contact);
+    if (Array.isArray(numbers) && numbers.length > 0) qs.set('numbers', numbers.join(','));
+    return apiRequest(`/orders/history?${qs.toString()}`);
+  },
 
   // Inquiries & Subscribers
   submitInquiry: (payload) =>
