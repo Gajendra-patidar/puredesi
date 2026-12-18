@@ -1,0 +1,66 @@
+name: Build & Publish Hostinger Deploy Branch
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-deploy-branch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build React Frontend (dist/)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, openssl, curl, fileinfo, gd, zip
+
+      - name: Install Laravel Production Dependencies (server/vendor/)
+        working-directory: server
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Publish Ready-to-Run Artifact to deploy Branch
+        run: |
+          rm -rf .git node_modules server/node_modules server/.env server/database/*.sqlite server/storage/logs/*.log
+          mkdir -p server/public/uploads/products
+          touch server/public/uploads/products/.gitkeep
+
+          cat << 'EOF' > .gitignore
+          /node_modules
+          /server/node_modules
+          /server/.env
+          /server/database/*.sqlite
+          /server/storage/logs/*.log
+          /server/public/uploads/products/*
+          !/server/public/uploads/products/.gitkeep
+          EOF
+
+          rm -f server/.gitignore
+
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b deploy
+          git add -A
+          git commit -m "Deploy build for pure-desi.com (${{ github.sha }})"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin deploy

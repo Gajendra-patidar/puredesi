@@ -1,0 +1,28 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Forward Authorization header to PHP / Laravel
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Allow Laravel front controller without looping
+    RewriteRule ^server/public/index\.php$ - [L]
+
+    # Block direct web access to source code, configs, env files, and internal folders
+    RewriteRule ^(\.git|\.env|src|node_modules|server/(app|bootstrap|config|database|resources|routes|storage|tests|vendor)|server/\.env|server/artisan|server/composer\.(json|lock)|package(-lock)?\.json|vite\.config\.js) - [F,L,NC]
+
+    # Route root "/" through Laravel (avoids serving raw Vite dev index.html)
+    RewriteRule ^$ server/public/index.php [L]
+
+    # Fast-path static Vite build assets, service worker & uploaded files without relying on DOCUMENT_ROOT
+    RewriteRule ^firebase-messaging-sw\.js$ dist/firebase-messaging-sw.js [L]
+    RewriteRule ^assets/(.+)$ dist/assets/$1 [L]
+    RewriteRule ^uploads/(.+)$ server/public/uploads/$1 [L]
+
+    # Send all remaining requests (/api/*, /images/*, /logo.png, React routes) to Laravel
+    RewriteRule ^ server/public/index.php [L]
+</IfModule>

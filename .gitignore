@@ -1,0 +1,7 @@
+/node_modules
+/server/node_modules
+/server/.env
+/server/database/*.sqlite
+/server/storage/logs/*.log
+/server/public/uploads/products/*
+!/server/public/uploads/products/.gitkeep
