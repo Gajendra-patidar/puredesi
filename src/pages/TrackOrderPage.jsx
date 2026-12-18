@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History, MapPin } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History, MapPin, Gift } from 'lucide-react';
 import { api } from '../api/client';
 import { requestFcmToken } from '../firebase/firebaseApp';
 import SeoHead from '../components/SeoHead';
@@ -141,6 +141,15 @@ export default function TrackOrderPage() {
             Search by Order Number (<code>PD-123456</code>), AWB Code, or your Email / Phone Number
             to view your complete order history.
           </p>
+          <div style={{ marginTop: '1rem' }}>
+            <Link
+              to="/my-rewards"
+              className="btn-outline"
+              style={{ padding: '0.55rem 1.15rem', fontSize: '0.84rem' }}
+            >
+              <Gift size={15} /> View My ₹100 Loyalty Rewards
+            </Link>
+          </div>
         </div>
 
         <form
@@ -250,6 +259,11 @@ export default function TrackOrderPage() {
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                   ₹{result.order.totalAmount}
                 </div>
+                {Number(result.order.discountAmount || 0) > 0 && (
+                  <div style={{ fontSize: '0.74rem', color: '#1e5439', fontWeight: 700 }}>
+                    Reward {result.order.couponCode}: -₹{result.order.discountAmount}
+                  </div>
+                )}
               </div>
             </div>
 

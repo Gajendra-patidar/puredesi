@@ -16,6 +16,7 @@ import {
   X,
   Star,
   Newspaper,
+  Gift,
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -36,10 +37,12 @@ import AdminInbox from './AdminInbox';
 import AdminReviews from './AdminReviews';
 import AdminNotifications from './AdminNotifications';
 import AdminAccount from './AdminAccount';
+import AdminLoyaltyRewards from './AdminLoyaltyRewards';
 
 const NAV_ITEMS = [
   { id: 'overview', path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'orders', path: '/admin/orders', label: 'Orders & Shiprocket', icon: ShoppingBag },
+  { id: 'loyalty', path: '/admin/loyalty', label: 'Marketing / Loyalty Rewards', icon: Gift },
   { id: 'products', path: '/admin/products', label: 'Products & Stock', icon: Package },
   { id: 'recipes', path: '/admin/recipes', label: 'Recipes', icon: BookOpen },
   { id: 'blogs', path: '/admin/blogs', label: 'Blog & Articles', icon: Newspaper },
@@ -551,6 +554,13 @@ export default function AdminApp() {
           )}
           {activeTab === 'orders' && (
             <AdminOrders orders={orders} onRefresh={loadAll} notify={notify} />
+          )}
+          {activeTab === 'loyalty' && (
+            <AdminLoyaltyRewards
+              products={products}
+              categories={settings.categories || []}
+              notify={notify}
+            />
           )}
           {activeTab === 'products' && (
             <AdminProducts

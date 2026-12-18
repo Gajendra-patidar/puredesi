@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Events\OrderDelivered;
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
 use App\Models\Order;
@@ -12,11 +13,15 @@ use App\Models\Shipment;
 use App\Models\Subscriber;
 use App\Services\FcmService;
 use App\Services\PricingService;
+use App\Services\RewardRedemptionService;
+use App\Services\RewardValidationService;
 use App\Services\ShadowfaxService;
 use App\Services\ShiprocketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 class OrderController extends Controller
 {
@@ -25,7 +30,100 @@ class OrderController extends Controller
         private readonly ShiprocketService $shiprocket,
         private readonly ShadowfaxService $shadowfax,
         private readonly FcmService $fcm,
+        private readonly RewardValidationService $rewardValidator,
+        private readonly RewardRedemptionService $rewardRedemption,
     ) {}
+
+    public function createCodOrder(Request $request): JsonResponse
+    {
+        $items = $request->input('items');
+        $shippingAddress = $request->input('shippingAddress');
+        $couponCode = strtoupper(trim((string) $request->input('couponCode', '')));
+
+        if (! is_array($items) || count($items) === 0 || empty($shippingAddress['fullName'])) {
+            return response()->json(['message' => 'Items and shipping address are required'], 400);
+        }
+
+        $addressArr = is_array($shippingAddress) ? $shippingAddress : [];
+
+        try {
+            $discountAmount = 0.0;
+            if ($couponCode !== '') {
+                $validation = $this->rewardValidator->validateForCheckout(
+                    rawCode: $couponCode,
+                    items: $items,
+                    shippingAddress: $addressArr,
+                    requireIdentityMatch: true
+                );
+
+                if (! ($validation['valid'] ?? false)) {
+                    return response()->json([
+                        'message' => $validation['message'] ?? 'Invalid reward coupon.',
+                        'code' => $validation['code'] ?? 'INVALID_COUPON',
+                    ], 422);
+                }
+
+                $discountAmount = (float) ($validation['discountAmount'] ?? 0);
+            }
+
+            $totals = $this->pricing->computeOrderTotals($items, $addressArr, $discountAmount);
+            $orderNumber = Order::generateOrderNumber();
+
+            $order = DB::transaction(function () use (
+                $items,
+                $addressArr,
+                $totals,
+                $orderNumber,
+                $couponCode,
+                $request
+            ): Order {
+                $order = Order::create([
+                    'order_number' => $orderNumber,
+                    'items' => $items,
+                    'shipping_address' => $addressArr,
+                    'subtotal' => $totals['subtotal'],
+                    'discount_amount' => $totals['discountAmount'],
+                    'coupon_code' => $couponCode !== '' ? $couponCode : null,
+                    'shipping_fee' => $totals['shippingFee'],
+                    'total_amount' => $totals['totalAmount'],
+                    'payment_method' => 'cod',
+                    'payment_status' => 'pending',
+                    'payment_info' => ['mode' => 'cod'],
+                    'order_status' => 'placed',
+                ]);
+
+                if ($couponCode !== '') {
+                    $reward = $this->rewardRedemption->reserveForOrder(
+                        rawCode: $couponCode,
+                        order: $order,
+                        items: $items,
+                        shippingAddress: $addressArr,
+                        ip: $request->ip(),
+                        userAgent: $request->userAgent()
+                    );
+                    $order->reward_id = $reward->id;
+                    $order->save();
+
+                    // Confirm COD redemption immediately upon order confirmation
+                    $this->rewardRedemption->confirmRedemptionForOrder($order, 'customer', (string) ($addressArr['email'] ?? $addressArr['phone'] ?? ''));
+                }
+
+                return $order;
+            });
+
+            $this->shiprocket->syncOrderSafely($order, 'Shiprocket sync pending');
+            $order->save();
+
+            $this->fcm->registerCustomerOrderToken($order, $request->input('fcmToken'));
+            $this->fcm->notifyAdminsNewOrder($order, 'placed');
+
+            return response()->json([
+                'order' => $order->fresh(),
+            ], 201);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
 
     public function history(Request $request): JsonResponse
     {
@@ -232,9 +330,36 @@ class OrderController extends Controller
                 return response()->json(['message' => 'Invalid payment status'], 400);
             }
             $order->payment_status = $paymentStatus;
+        } elseif ($order->order_status === 'delivered' && strtolower((string) $order->payment_method) === 'cod') {
+            $order->payment_status = 'paid';
+        }
+
+        if ($order->order_status === 'delivered' && $order->delivered_at === null) {
+            $order->delivered_at = now();
         }
 
         $order->save();
+
+        if ($order->order_status === 'cancelled' && $previousOrderStatus !== 'cancelled') {
+            $admin = $request->attributes->get('admin_user');
+            $this->rewardRedemption->releaseForOrder(
+                $order,
+                'order_cancelled',
+                'admin',
+                is_array($admin) ? ($admin['email'] ?? null) : null
+            );
+        }
+
+        if ($order->order_status === 'delivered') {
+            if ($order->reward_id || ! empty($order->coupon_code)) {
+                try {
+                    $this->rewardRedemption->confirmRedemptionForOrder($order, 'order_delivered');
+                } catch (\Throwable) {
+                    // Already redeemed or handled
+                }
+            }
+            event(new OrderDelivered($order));
+        }
 
         if ($order->order_status !== $previousOrderStatus) {
             $messages = [
@@ -393,6 +518,7 @@ class OrderController extends Controller
             $order->shiprocket_info = $this->shiprocket->cancelShipment($order);
             $order->order_status = 'cancelled';
             $order->save();
+            $this->rewardRedemption->releaseForOrder($order, 'shiprocket_cancelled', 'admin');
 
             return response()->json($order);
         } catch (\Throwable $e) {

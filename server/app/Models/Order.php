@@ -14,15 +14,22 @@ class Order extends Model
 
     protected $fillable = [
         'order_number',
+        'user_id',
         'items',
         'shipping_address',
+        'customer_email',
+        'customer_phone',
         'subtotal',
+        'discount_amount',
+        'coupon_code',
+        'reward_id',
         'shipping_fee',
         'total_amount',
         'payment_method',
         'payment_status',
         'payment_info',
         'order_status',
+        'delivered_at',
         'shiprocket_info',
         'shiprocket_awb_code',
     ];
@@ -36,10 +43,12 @@ class Order extends Model
             'items' => 'array',
             'shipping_address' => 'array',
             'subtotal' => 'float',
+            'discount_amount' => 'float',
             'shipping_fee' => 'float',
             'total_amount' => 'float',
             'payment_info' => 'array',
             'shiprocket_info' => 'array',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -55,11 +64,38 @@ class Order extends Model
             ->latestOfMany();
     }
 
+    public function issuedReward(): HasOne
+    {
+        return $this->hasOne(CustomerRewardCode::class, 'original_order_id');
+    }
+
+    public function redeemedReward(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(CustomerRewardCode::class, 'reward_id');
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Order $order): void {
             $awb = $order->shiprocket_info['awbCode'] ?? null;
             $order->shiprocket_awb_code = $awb !== '' ? $awb : null;
+
+            $addr = $order->shipping_address ?? [];
+            if (Schema::hasColumn('orders', 'customer_email')) {
+                $email = CustomerRewardCode::normalizeEmail((string) ($addr['email'] ?? ''));
+                if ($email !== '' && empty($order->customer_email)) {
+                    $order->customer_email = $email;
+                }
+            }
+            if (Schema::hasColumn('orders', 'customer_phone')) {
+                $phone = CustomerRewardCode::normalizePhone((string) ($addr['phone'] ?? ''));
+                if ($phone !== '' && empty($order->customer_phone)) {
+                    $order->customer_phone = $phone;
+                }
+            }
+            if (Schema::hasColumn('orders', 'delivered_at') && $order->order_status === 'delivered' && $order->delivered_at === null) {
+                $order->delivered_at = now();
+            }
         });
     }
 
@@ -102,12 +138,16 @@ class Order extends Model
             'items' => $this->items ?? [],
             'shippingAddress' => $this->shipping_address ?? [],
             'subtotal' => (float) $this->subtotal,
+            'discountAmount' => (float) ($this->discount_amount ?? 0),
+            'couponCode' => $this->coupon_code,
+            'rewardId' => $this->reward_id ? (int) $this->reward_id : null,
             'shippingFee' => (float) $this->shipping_fee,
             'totalAmount' => (float) $this->total_amount,
             'paymentMethod' => $this->payment_method,
             'paymentStatus' => $this->payment_status,
             'paymentInfo' => array_merge(['mode' => 'live'], $this->payment_info ?? []),
             'orderStatus' => $this->order_status,
+            'deliveredAt' => $this->delivered_at?->toISOString(),
             'shiprocketInfo' => array_merge($defaultShiprocket, $this->shiprocket_info ?? []),
             'shadowfaxShipment' => $sfxShipment?->toPublicSummary(),
         ]);

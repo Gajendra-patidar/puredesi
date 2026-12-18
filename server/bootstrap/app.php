@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\RequireAdmin;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,40 +25,48 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $isDbConnectionError = static function (\Throwable $e): ?int {
+            if (! ($e instanceof PDOException)) {
+                return null;
+            }
+
             $msg = $e->getMessage();
             if (str_contains($msg, '1226') || str_contains($msg, 'max_connections_per_hour')) {
                 return 1226;
             }
 
-            $connectionCodes = ['[2002]', '[2003]', '[2005]', '[2006]', '[2013]', '[1040]', '[1042]', '[1043]', '[1044]', '[1045]', '[1049]'];
-            $isConnMessage = false;
-            foreach ($connectionCodes as $needle) {
+            $connectionNeedles = [
+                '[2002]',
+                '[2003]',
+                '[2005]',
+                '[2006]',
+                '[2013]',
+                '[1040]',
+                '[1042]',
+                '[1043]',
+                '[1044]',
+                '[1045]',
+                '[1049]',
+                '[14] unable to open database file',
+                'SQLSTATE[08',
+                'SQLSTATE[28000]',
+                'SQLSTATE[3D000]',
+                'Connection refused',
+                'Connection timed out',
+                'php_network_getaddresses',
+                'No connection could be made',
+                'could not find driver',
+                'MySQL server has gone away',
+                'Lost connection to MySQL server',
+                'Access denied for user',
+                'Unknown database',
+            ];
+
+            foreach ($connectionNeedles as $needle) {
                 if (str_contains($msg, $needle)) {
-                    $isConnMessage = true;
-                    break;
+                    $rawCode = (string) $e->getCode();
+
+                    return ctype_digit($rawCode) && (int) $rawCode > 0 ? (int) $rawCode : 2002;
                 }
-            }
-
-            if (
-                ! $isConnMessage
-                && (
-                    str_contains($msg, 'SQLSTATE[08')
-                    || str_contains($msg, 'Connection refused')
-                    || str_contains($msg, 'Connection timed out')
-                    || str_contains($msg, 'php_network_getaddresses')
-                    || str_contains($msg, 'No connection could be made')
-                    || str_contains($msg, 'could not find driver')
-                )
-            ) {
-                $isConnMessage = true;
-            }
-
-            // Note: Illuminate\Database\QueryException extends PDOException, so raw PDOException
-            // (e.g. PDO::__construct connection failure) must exclude QueryException unless $isConnMessage.
-            if (($e instanceof PDOException && ! ($e instanceof QueryException)) || ($e instanceof QueryException && $isConnMessage)) {
-                $rawCode = (string) $e->getCode();
-
-                return ctype_digit($rawCode) && (int) $rawCode > 0 ? (int) $rawCode : 2002;
             }
 
             return null;

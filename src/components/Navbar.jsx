@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { to: '/blog', label: 'Blog' },
   { to: '/reviews', label: 'Reviews' },
   { to: '/track-order', label: 'My Orders' },
+  { to: '/my-rewards', label: 'My Rewards' },
   { to: '/contact', label: 'Contact' },
 ];
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\OrderDelivered;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Models\ShipmentTrackingHistory;
@@ -879,6 +880,17 @@ class ShadowfaxService
             }
 
             $shipment->save();
+
+            if ($latestStatus === 'delivered' && $shipment->order && $shipment->order->order_status !== 'delivered' && $shipment->order->order_status !== 'cancelled') {
+                $ord = $shipment->order;
+                $ord->order_status = 'delivered';
+                $ord->delivered_at = $ord->delivered_at ?? now();
+                if (strtolower((string) $ord->payment_method) === 'cod') {
+                    $ord->payment_status = 'paid';
+                }
+                $ord->save();
+                event(new OrderDelivered($ord));
+            }
 
             foreach ($trackingDetails as $ev) {
                 $code = strtolower((string) ($ev['status_id'] ?? 'update'));

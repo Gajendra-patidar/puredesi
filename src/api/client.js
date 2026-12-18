@@ -14,6 +14,22 @@ export function setAdminToken(token) {
   }
 }
 
+export function getCustomerToken() {
+  return localStorage.getItem('puredesi_customer_token') || '';
+}
+
+export function setCustomerToken(token) {
+  if (token) {
+    localStorage.setItem('puredesi_customer_token', token);
+  } else {
+    localStorage.removeItem('puredesi_customer_token');
+  }
+}
+
+export function getApiBaseUrl() {
+  return API_BASE;
+}
+
 export async function apiRequest(path, options = {}) {
   const token = getAdminToken();
   const headers = {
@@ -98,6 +114,11 @@ export const api = {
     }),
   verifyRazorpayPayment: (payload) =>
     apiRequest('/payments/razorpay/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  cancelRazorpayAttempt: (payload) =>
+    apiRequest('/payments/razorpay/cancel', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -215,4 +236,106 @@ export const api = {
     }),
   broadcastNotification: (payload) =>
     apiRequest('/notifications/broadcast', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Customer Loyalty Rewards & Checkout Coupons
+  getLoyaltyPublicConfig: () => apiRequest('/rewards/config'),
+  getRewardLanding: (code) => apiRequest(`/rewards/landing/${encodeURIComponent(code)}`),
+  getRewardQrUrl: (code, format = 'svg') =>
+    `${API_BASE}/rewards/${encodeURIComponent(code)}/qr${format === 'png' ? '?format=png' : ''}`,
+  verifyCustomerOrder: (payload) =>
+    apiRequest('/rewards/auth/verify-order', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  requestCustomerOtp: (email) =>
+    apiRequest('/rewards/auth/request-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  verifyCustomerOtp: (payload) =>
+    apiRequest('/rewards/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getMyRewards: () => {
+    const cToken = getCustomerToken();
+    return apiRequest('/rewards/my', {
+      headers: cToken ? { 'X-Customer-Token': cToken } : {},
+    });
+  },
+  getMyRewardDetail: (code) => {
+    const cToken = getCustomerToken();
+    return apiRequest(`/rewards/my/${encodeURIComponent(code)}`, {
+      headers: cToken ? { 'X-Customer-Token': cToken } : {},
+    });
+  },
+  validateCoupon: (payload) =>
+    apiRequest('/rewards/validate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  applyCoupon: (payload) =>
+    apiRequest('/rewards/apply', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  removeCoupon: (payload) =>
+    apiRequest('/rewards/remove', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  // Admin Loyalty Rewards Module
+  getAdminLoyaltyDashboard: () => apiRequest('/admin/loyalty/dashboard'),
+  getAdminLoyaltyRewards: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '' && v !== 'all') {
+        qs.set(k, String(v));
+      }
+    });
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiRequest(`/admin/loyalty/rewards${suffix}`);
+  },
+  getAdminLoyaltyRewardDetail: (id) => apiRequest(`/admin/loyalty/rewards/${id}`),
+  generateLoyaltyRewardForOrder: (orderId, force = false) =>
+    apiRequest(`/admin/loyalty/rewards/generate-for-order/${orderId}`, {
+      method: 'POST',
+      body: JSON.stringify({ force }),
+    }),
+  disableLoyaltyReward: (id) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/disable`, { method: 'PATCH' }),
+  enableLoyaltyReward: (id) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/enable`, { method: 'PATCH' }),
+  cancelLoyaltyReward: (id) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/cancel`, { method: 'PATCH' }),
+  extendLoyaltyReward: (id, payload) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/extend`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  resendLoyaltyReminder: (id) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/resend-reminder`, { method: 'POST' }),
+  getAdminLoyaltySettings: () => apiRequest('/admin/loyalty/settings'),
+  updateAdminLoyaltySettings: (payload) =>
+    apiRequest('/admin/loyalty/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  downloadAdminBlob: async (path, options = {}) => {
+    const token = getAdminToken();
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: options.method || 'GET',
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.message || `Download failed (${res.status})`);
+    }
+    return res.blob();
+  },
 };

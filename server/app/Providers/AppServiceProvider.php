@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use App\Events\LoyaltyRewardIssued;
+use App\Events\OrderDelivered;
+use App\Listeners\GenerateLoyaltyRewardOnDelivery;
+use App\Listeners\QueueRewardActivationNotification;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        Event::listen(OrderDelivered::class, GenerateLoyaltyRewardOnDelivery::class);
+        Event::listen(LoyaltyRewardIssued::class, QueueRewardActivationNotification::class);
 
         if (! $this->app->runningInConsole() && ! $this->app->runningUnitTests()) {
             $migrationFiles = glob(database_path('migrations/*.php')) ?: [];

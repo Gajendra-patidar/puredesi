@@ -375,6 +375,14 @@ export default function AdminOverview({
             </button>
             <button
               type="button"
+              onClick={() => onNavigate('loyalty')}
+              className="btn-gold"
+              style={{ padding: '0.6rem 0.9rem', fontSize: '0.82rem' }}
+            >
+              Loyalty Rewards &amp; Cards
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('inbox')}
               className="btn-outline"
               style={{ padding: '0.6rem 0.9rem', fontSize: '0.82rem' }}
