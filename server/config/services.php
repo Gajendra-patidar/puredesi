@@ -52,4 +52,21 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => filter_var(env('WHATSAPP_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'environment' => env('WHATSAPP_ENV', 'production'),
+        'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
+        'business_account_id' => env('WHATSAPP_WABA_ID', ''),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', ''),
+        'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
+        'webhook_verify_token' => env('WHATSAPP_WEBHOOK_VERIFY_TOKEN', ''),
+        'app_secret' => env('WHATSAPP_APP_SECRET', ''),
+        'default_language' => env('WHATSAPP_DEFAULT_LANGUAGE', 'en'),
+        'default_country_code' => env('WHATSAPP_DEFAULT_COUNTRY_CODE', '91'),
+        'timeout' => (int) env('WHATSAPP_TIMEOUT', 15),
+        'queue_connection' => env('WHATSAPP_QUEUE_CONNECTION', env('QUEUE_CONNECTION', 'database')),
+        'queue_name' => env('WHATSAPP_QUEUE_NAME', 'default'),
+        'rate_limit_per_minute' => (int) env('WHATSAPP_RATE_LIMIT_PER_MINUTE', 60),
+    ],
+
 ];

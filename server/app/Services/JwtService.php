@@ -32,33 +32,6 @@ class JwtService
         return "{$header}.{$payload}.{$signature}";
     }
 
-    public function signCustomer(string $email = '', string $phone = '', string $name = ''): string
-    {
-        $now = time();
-        $ttl = (int) config('puredesi.jwt_ttl_seconds', 60 * 60 * 24 * 7);
-
-        $header = $this->base64UrlEncode(json_encode([
-            'alg' => 'HS256',
-            'typ' => 'JWT',
-        ], JSON_THROW_ON_ERROR));
-
-        $payload = $this->base64UrlEncode(json_encode([
-            'scope' => 'customer_rewards',
-            'role' => 'customer',
-            'email' => strtolower(trim($email)),
-            'phone' => preg_replace('/\D+/', '', $phone) ?: '',
-            'name' => trim($name),
-            'iat' => $now,
-            'exp' => $now + $ttl,
-        ], JSON_THROW_ON_ERROR));
-
-        $signature = $this->base64UrlEncode(
-            hash_hmac('sha256', "{$header}.{$payload}", $this->secret(), true)
-        );
-
-        return "{$header}.{$payload}.{$signature}";
-    }
-
     /**
      * @return array<string, mixed>|null
      */

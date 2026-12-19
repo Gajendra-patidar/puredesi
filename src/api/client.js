@@ -26,30 +26,34 @@ export function setCustomerToken(token) {
   }
 }
 
-export function getApiBaseUrl() {
-  return API_BASE;
-}
-
 export async function apiRequest(path, options = {}) {
-  const token = getAdminToken();
+  const useCustomerAuth = Boolean(options.useCustomerAuth);
+  const token = useCustomerAuth ? getCustomerToken() : getAdminToken();
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
+  const fetchOpts = { ...options };
+  delete fetchOpts.useCustomerAuth;
+
   const res = await fetch(`${API_BASE}${path}`, {
     cache: 'no-store',
-    ...options,
+    ...fetchOpts,
     headers,
   });
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && token) {
-      setAdminToken('');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('puredesi:admin-unauthorized'));
+      if (useCustomerAuth) {
+        setCustomerToken('');
+      } else {
+        setAdminToken('');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('puredesi:admin-unauthorized'));
+        }
       }
     }
     const err = new Error(data.message || `API error (${res.status})`);
@@ -114,11 +118,6 @@ export const api = {
     }),
   verifyRazorpayPayment: (payload) =>
     apiRequest('/payments/razorpay/verify', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  cancelRazorpayAttempt: (payload) =>
-    apiRequest('/payments/razorpay/cancel', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -237,105 +236,91 @@ export const api = {
   broadcastNotification: (payload) =>
     apiRequest('/notifications/broadcast', { method: 'POST', body: JSON.stringify(payload) }),
 
-  // Customer Loyalty Rewards & Checkout Coupons
-  getLoyaltyPublicConfig: () => apiRequest('/rewards/config'),
-  getRewardLanding: (code) => apiRequest(`/rewards/landing/${encodeURIComponent(code)}`),
-  getRewardQrUrl: (code, format = 'svg') =>
-    `${API_BASE}/rewards/${encodeURIComponent(code)}/qr${format === 'png' ? '?format=png' : ''}`,
-  verifyCustomerOrder: (payload) =>
-    apiRequest('/rewards/auth/verify-order', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  requestCustomerOtp: (email) =>
+  // 5-Step Loyalty Rewards & Customer Preferences
+  getRewardsConfig: () => apiRequest('/rewards/config'),
+  validateRewardCoupon: (payload) =>
+    apiRequest('/rewards/validate', { method: 'POST', body: JSON.stringify(payload) }),
+  verifyRewardOrder: (payload) =>
+    apiRequest('/rewards/auth/verify-order', { method: 'POST', body: JSON.stringify(payload) }),
+  requestRewardOtp: (identifier) =>
     apiRequest('/rewards/auth/request-otp', {
       method: 'POST',
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ identifier }),
     }),
-  verifyCustomerOtp: (payload) =>
+  verifyRewardOtp: (identifier, otp) =>
     apiRequest('/rewards/auth/verify-otp', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ identifier, otp }),
     }),
-  getMyRewards: () => {
-    const cToken = getCustomerToken();
-    return apiRequest('/rewards/my', {
-      headers: cToken ? { 'X-Customer-Token': cToken } : {},
-    });
-  },
-  getMyRewardDetail: (code) => {
-    const cToken = getCustomerToken();
-    return apiRequest(`/rewards/my/${encodeURIComponent(code)}`, {
-      headers: cToken ? { 'X-Customer-Token': cToken } : {},
-    });
-  },
-  validateCoupon: (payload) =>
-    apiRequest('/rewards/validate', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  applyCoupon: (payload) =>
-    apiRequest('/rewards/apply', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  removeCoupon: (payload) =>
-    apiRequest('/rewards/remove', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-
-  // Admin Loyalty Rewards Module
-  getAdminLoyaltyDashboard: () => apiRequest('/admin/loyalty/dashboard'),
-  getAdminLoyaltyRewards: (params = {}) => {
-    const qs = new URLSearchParams();
-    Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && String(v).trim() !== '' && v !== 'all') {
-        qs.set(k, String(v));
-      }
-    });
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
-    return apiRequest(`/admin/loyalty/rewards${suffix}`);
-  },
-  getAdminLoyaltyRewardDetail: (id) => apiRequest(`/admin/loyalty/rewards/${id}`),
-  generateLoyaltyRewardForOrder: (orderId, force = false) =>
-    apiRequest(`/admin/loyalty/rewards/generate-for-order/${orderId}`, {
-      method: 'POST',
-      body: JSON.stringify({ force }),
-    }),
-  disableLoyaltyReward: (id) =>
-    apiRequest(`/admin/loyalty/rewards/${id}/disable`, { method: 'PATCH' }),
-  enableLoyaltyReward: (id) =>
-    apiRequest(`/admin/loyalty/rewards/${id}/enable`, { method: 'PATCH' }),
-  cancelLoyaltyReward: (id) =>
-    apiRequest(`/admin/loyalty/rewards/${id}/cancel`, { method: 'PATCH' }),
-  extendLoyaltyReward: (id, payload) =>
-    apiRequest(`/admin/loyalty/rewards/${id}/extend`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    }),
-  resendLoyaltyReminder: (id) =>
-    apiRequest(`/admin/loyalty/rewards/${id}/resend-reminder`, { method: 'POST' }),
-  getAdminLoyaltySettings: () => apiRequest('/admin/loyalty/settings'),
-  updateAdminLoyaltySettings: (payload) =>
-    apiRequest('/admin/loyalty/settings', {
+  getMyRewards: () => apiRequest('/rewards/my', { useCustomerAuth: true }),
+  updateRewardPreferences: (payload) =>
+    apiRequest('/rewards/preferences', {
       method: 'PUT',
       body: JSON.stringify(payload),
+      useCustomerAuth: true,
     }),
-  downloadAdminBlob: async (path, options = {}) => {
+
+  // Admin Loyalty Rewards
+  getAdminLoyaltyDashboard: () => apiRequest('/admin/loyalty/dashboard'),
+  updateAdminLoyaltySettings: (payload) =>
+    apiRequest('/admin/loyalty/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  getAdminLoyaltyCycles: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status && params.status !== 'all') qs.set('status', params.status);
+    if (params.search) qs.set('search', params.search);
+    return apiRequest(`/admin/loyalty/cycles?${qs.toString()}`);
+  },
+  getAdminLoyaltyRewards: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status && params.status !== 'all') qs.set('status', params.status);
+    if (params.search) qs.set('search', params.search);
+    return apiRequest(`/admin/loyalty/rewards?${qs.toString()}`);
+  },
+  updateAdminRewardStatus: (id, status) =>
+    apiRequest(`/admin/loyalty/rewards/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
+  runAdminLoyaltyReminders: () =>
+    apiRequest('/admin/loyalty/run-reminders', { method: 'POST' }),
+  downloadAdminBlob: async (path, filename) => {
     const token = getAdminToken();
     const res = await fetch(`${API_BASE}${path}`, {
-      method: options.method || 'GET',
-      headers: {
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      ...(options.body ? { body: JSON.stringify(options.body) } : {}),
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || `Download failed (${res.status})`);
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || `Download failed (${res.status})`);
     }
-    return res.blob();
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   },
+
+  // Admin WhatsApp Cloud API Integration
+  getAdminWhatsAppSettings: () => apiRequest('/admin/whatsapp/settings'),
+  updateAdminWhatsAppSettings: (payload) =>
+    apiRequest('/admin/whatsapp/settings', { method: 'PUT', body: JSON.stringify(payload) }),
+  testWhatsAppConnection: () =>
+    apiRequest('/admin/whatsapp/test-connection', { method: 'POST' }),
+  sendWhatsAppTestMessage: (payload) =>
+    apiRequest('/admin/whatsapp/test-message', { method: 'POST', body: JSON.stringify(payload) }),
+  getAdminWhatsAppDashboard: () => apiRequest('/admin/whatsapp/dashboard'),
+  getAdminWhatsAppLogs: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '' && v !== 'all') qs.set(k, String(v));
+    });
+    return apiRequest(`/admin/whatsapp/logs?${qs.toString()}`);
+  },
+  retryAdminWhatsAppLog: (id) =>
+    apiRequest(`/admin/whatsapp/logs/${id}/retry`, { method: 'POST' }),
+  cancelAdminWhatsAppLog: (id) =>
+    apiRequest(`/admin/whatsapp/logs/${id}/cancel`, { method: 'POST' }),
 };

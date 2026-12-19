@@ -36,7 +36,6 @@ const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const CheckoutPage = lazyWithRetry(() => import('./pages/CheckoutPage'));
 const TrackOrderPage = lazyWithRetry(() => import('./pages/TrackOrderPage'));
 const MyRewardsPage = lazyWithRetry(() => import('./pages/MyRewardsPage'));
-const RewardLandingPage = lazyWithRetry(() => import('./pages/RewardLandingPage'));
 const AdminApp = lazyWithRetry(() => import('./admin/AdminApp'));
 
 function ScrollToTop() {
@@ -82,8 +81,6 @@ function StorefrontRoutes() {
           <Route path="/track-order" element={<TrackOrderPage />} />
           <Route path="/track-order/:orderId" element={<TrackOrderPage />} />
           <Route path="/my-rewards" element={<MyRewardsPage />} />
-          <Route path="/reward" element={<RewardLandingPage />} />
-          <Route path="/reward/:code" element={<RewardLandingPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </AnimatePresence>

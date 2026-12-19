@@ -2,13 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Events\OrderDelivered;
 use App\Models\Order;
 use App\Models\ShadowfaxWebhookEvent;
 use App\Models\Shipment;
 use App\Models\ShipmentTrackingHistory;
 use App\Services\FcmService;
-use App\Services\RewardRedemptionService;
 use App\Services\ShadowfaxService;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -153,12 +151,6 @@ class ProcessShadowfaxWebhook implements ShouldQueue
             });
 
             if ($notifiableOrder && $notificationTitle && $notificationBody) {
-                if ($notifiableOrder->order_status === 'delivered') {
-                    event(new OrderDelivered($notifiableOrder));
-                } elseif ($notifiableOrder->order_status === 'cancelled') {
-                    app(RewardRedemptionService::class)->releaseForOrder($notifiableOrder, 'shadowfax_cancelled', 'webhook');
-                }
-
                 $fcm->notifyCustomerOrderUpdate(
                     $notifiableOrder,
                     'order.shadowfax_webhook',

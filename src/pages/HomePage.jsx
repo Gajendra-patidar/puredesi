@@ -6,7 +6,6 @@ import BrandGheeJarMotion from '../components/motions/BrandGheeJarMotion';
 import HeroVideoBackground from '../components/motions/HeroVideoBackground';
 import ProductGifShowcase from '../components/ProductGifShowcase';
 import BilonaProcessShowcase from '../components/BilonaProcessShowcase';
-import LoyaltyRewardSection from '../components/LoyaltyRewardSection';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -482,9 +481,6 @@ export default function HomePage() {
           )}
         </div>
       </section>
-
-      {/* LOYALTY REWARD SECTION */}
-      <LoyaltyRewardSection />
 
       {/* HERITAGE FARM BANNER */}
       <section style={{ paddingBottom: '2rem' }}>

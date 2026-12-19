@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\Api\AdminLoyaltyRewardController;
+use App\Http\Controllers\Api\AdminLoyaltyController;
+use App\Http\Controllers\Api\AdminWhatsAppController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BlogController;
 use App\Http\Controllers\Api\HealthController;
@@ -45,11 +46,9 @@ Route::prefix('payments')->group(function (): void {
     Route::get('/config', [PaymentController::class, 'config']);
     Route::post('/razorpay/create-order', [PaymentController::class, 'createRazorpayOrder']);
     Route::post('/razorpay/verify', [PaymentController::class, 'verifyRazorpay']);
-    Route::post('/razorpay/cancel', [PaymentController::class, 'cancelRazorpayAttempt']);
 });
 
 // Orders & Shiprocket
-Route::post('/orders/cod', [OrderController::class, 'createCodOrder'])->middleware('throttle:20,1');
 Route::get('/orders/history', [OrderController::class, 'history']);
 Route::get('/orders/track/{query}', [OrderController::class, 'track'])->middleware('throttle:60,1');
 Route::get('/shipping/shadowfax/serviceability', [ShadowfaxController::class, 'publicServiceability'])
@@ -154,51 +153,47 @@ Route::prefix('notifications')->group(function (): void {
     });
 });
 
-// Customer Loyalty Rewards & Checkout Coupons
+// 5-Step Loyalty Rewards & Customer Verification
 Route::prefix('rewards')->group(function (): void {
     Route::get('/config', [RewardController::class, 'publicConfig']);
-    Route::get('/landing/{code}', [RewardController::class, 'landing'])->middleware('throttle:60,1');
-    Route::get('/{code}/qr', [RewardController::class, 'qrCode'])->middleware('throttle:120,1');
-
-    // Guest customer identity verification & My Rewards account endpoints
+    Route::post('/validate', [RewardController::class, 'validateCoupon'])->middleware('throttle:30,1');
     Route::post('/auth/verify-order', [RewardController::class, 'verifyByOrder'])->middleware('throttle:20,1');
     Route::post('/auth/request-otp', [RewardController::class, 'requestOtp'])->middleware('throttle:6,1');
     Route::post('/auth/verify-otp', [RewardController::class, 'verifyOtp'])->middleware('throttle:15,1');
-    Route::get('/my', [RewardController::class, 'myRewards'])->middleware('throttle:60,1');
-    Route::get('/my/{code}', [RewardController::class, 'showMyReward'])->middleware('throttle:60,1');
 
-    // Checkout coupon endpoints
-    Route::post('/validate', [RewardController::class, 'validateCoupon'])->middleware('throttle:30,1');
-    Route::post('/apply', [RewardController::class, 'applyCoupon'])->middleware('throttle:30,1');
-    Route::post('/remove', [RewardController::class, 'removeCoupon'])->middleware('throttle:30,1');
+    Route::middleware('customer')->group(function (): void {
+        Route::get('/my', [RewardController::class, 'myRewards']);
+        Route::get('/my/qr', [RewardController::class, 'myQrCode']);
+        Route::put('/preferences', [RewardController::class, 'updatePreferences']);
+    });
 });
 
-// Coupon API aliases
-Route::prefix('coupons')->group(function (): void {
-    Route::post('/validate', [RewardController::class, 'validateCoupon'])->middleware('throttle:30,1');
-    Route::post('/apply', [RewardController::class, 'applyCoupon'])->middleware('throttle:30,1');
-    Route::post('/remove', [RewardController::class, 'removeCoupon'])->middleware('throttle:30,1');
-});
-
-// WhatsApp Business Cloud API Webhook
+// Official Meta WhatsApp Business Cloud API Webhook
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify']);
-Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->middleware('throttle:120,1');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'handle'])->middleware('throttle:240,1');
 
-// Admin Loyalty Rewards Management & Reports
-Route::prefix('admin/loyalty')->middleware('admin')->group(function (): void {
-    Route::get('/dashboard', [AdminLoyaltyRewardController::class, 'dashboard']);
-    Route::get('/rewards', [AdminLoyaltyRewardController::class, 'index']);
-    Route::post('/rewards/generate-for-order/{orderId}', [AdminLoyaltyRewardController::class, 'generateForOrder']);
-    Route::post('/rewards/bulk-cards-pdf', [AdminLoyaltyRewardController::class, 'bulkCardsPdf']);
-    Route::get('/rewards/{id}', [AdminLoyaltyRewardController::class, 'show']);
-    Route::patch('/rewards/{id}/disable', [AdminLoyaltyRewardController::class, 'disable']);
-    Route::patch('/rewards/{id}/enable', [AdminLoyaltyRewardController::class, 'enable']);
-    Route::patch('/rewards/{id}/cancel', [AdminLoyaltyRewardController::class, 'cancel']);
-    Route::patch('/rewards/{id}/extend', [AdminLoyaltyRewardController::class, 'extendExpiry']);
-    Route::post('/rewards/{id}/resend-reminder', [AdminLoyaltyRewardController::class, 'resendReminder']);
-    Route::get('/rewards/{id}/card-pdf', [AdminLoyaltyRewardController::class, 'downloadCardPdf']);
-    Route::get('/export/csv', [AdminLoyaltyRewardController::class, 'exportCsv']);
-    Route::get('/export/pdf', [AdminLoyaltyRewardController::class, 'exportPdf']);
-    Route::get('/settings', [AdminLoyaltyRewardController::class, 'getSettings']);
-    Route::put('/settings', [AdminLoyaltyRewardController::class, 'updateSettings']);
+// Admin WhatsApp Integration & Loyalty Rewards Management
+Route::middleware('admin')->group(function (): void {
+    Route::prefix('admin/whatsapp')->group(function (): void {
+        Route::get('/settings', [AdminWhatsAppController::class, 'settings']);
+        Route::put('/settings', [AdminWhatsAppController::class, 'updateSettings']);
+        Route::post('/test-connection', [AdminWhatsAppController::class, 'testConnection']);
+        Route::post('/test-message', [AdminWhatsAppController::class, 'sendTestMessage']);
+        Route::get('/dashboard', [AdminWhatsAppController::class, 'dashboard']);
+        Route::get('/logs', [AdminWhatsAppController::class, 'logs']);
+        Route::get('/logs/export', [AdminWhatsAppController::class, 'exportCsv']);
+        Route::post('/logs/{id}/retry', [AdminWhatsAppController::class, 'retryLog']);
+        Route::post('/logs/{id}/cancel', [AdminWhatsAppController::class, 'cancelLog']);
+    });
+
+    Route::prefix('admin/loyalty')->group(function (): void {
+        Route::get('/dashboard', [AdminLoyaltyController::class, 'dashboard']);
+        Route::put('/settings', [AdminLoyaltyController::class, 'updateSettings']);
+        Route::get('/cycles', [AdminLoyaltyController::class, 'cycles']);
+        Route::get('/rewards', [AdminLoyaltyController::class, 'rewards']);
+        Route::patch('/rewards/{id}/status', [AdminLoyaltyController::class, 'updateRewardStatus']);
+        Route::get('/cycles/{id}/qr', [AdminLoyaltyController::class, 'cycleQr']);
+        Route::get('/cycles/{id}/thank-you-card-pdf', [AdminLoyaltyController::class, 'downloadThankYouCardPdf']);
+        Route::post('/run-reminders', [AdminLoyaltyController::class, 'runReminders']);
+    });
 });

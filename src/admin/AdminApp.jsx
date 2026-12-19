@@ -17,6 +17,7 @@ import {
   Star,
   Newspaper,
   Gift,
+  MessageCircle,
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api/client';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -36,13 +37,15 @@ import AdminSiteCMS from './AdminSiteCMS';
 import AdminInbox from './AdminInbox';
 import AdminReviews from './AdminReviews';
 import AdminNotifications from './AdminNotifications';
-import AdminAccount from './AdminAccount';
 import AdminLoyaltyRewards from './AdminLoyaltyRewards';
+import AdminWhatsApp from './AdminWhatsApp';
+import AdminAccount from './AdminAccount';
 
 const NAV_ITEMS = [
   { id: 'overview', path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'orders', path: '/admin/orders', label: 'Orders & Shiprocket', icon: ShoppingBag },
-  { id: 'loyalty', path: '/admin/loyalty', label: 'Marketing / Loyalty Rewards', icon: Gift },
+  { id: 'loyalty', path: '/admin/loyalty', label: 'Loyalty Rewards', icon: Gift },
+  { id: 'whatsapp', path: '/admin/whatsapp', label: 'Settings > WhatsApp', icon: MessageCircle },
   { id: 'products', path: '/admin/products', label: 'Products & Stock', icon: Package },
   { id: 'recipes', path: '/admin/recipes', label: 'Recipes', icon: BookOpen },
   { id: 'blogs', path: '/admin/blogs', label: 'Blog & Articles', icon: Newspaper },
@@ -556,11 +559,10 @@ export default function AdminApp() {
             <AdminOrders orders={orders} onRefresh={loadAll} notify={notify} />
           )}
           {activeTab === 'loyalty' && (
-            <AdminLoyaltyRewards
-              products={products}
-              categories={settings.categories || []}
-              notify={notify}
-            />
+            <AdminLoyaltyRewards notify={notify} />
+          )}
+          {activeTab === 'whatsapp' && (
+            <AdminWhatsApp notify={notify} />
           )}
           {activeTab === 'products' && (
             <AdminProducts

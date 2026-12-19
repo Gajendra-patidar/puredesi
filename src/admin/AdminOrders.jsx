@@ -13,14 +13,13 @@ import {
   XCircle,
   CheckCircle2,
   RefreshCw,
-  Gift,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
 import { ShadowfaxConsole, OrderShadowfaxSection } from './ShadowfaxPanel';
 
 const INCOMING_STATUSES = new Set(['placed', 'packed', 'shipped', 'in_transit']);
-const HISTORY_STATUSES = new Set(['delivered', 'cancelled']);
+const HISTORY_STATUSES = new Set(['delivered', 'cancelled', 'returned']);
 
 export default function AdminOrders({ orders, onRefresh, notify }) {
   const [orderView, setOrderView] = useState('incoming');
@@ -164,18 +163,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
       await api.deleteOrder(order._id);
       notify(`Deleted order #${order.orderNumber}`);
       await onRefresh();
-    } catch (err) {
-      notify(err.message, true);
-    } finally {
-      setBusyId('');
-    }
-  };
-
-  const handleIssueReward = async (order) => {
-    setBusyId(order._id);
-    try {
-      const res = await api.generateLoyaltyRewardForOrder(order._id, false);
-      notify(res.message || `Loyalty card ready for #${order.orderNumber}`);
     } catch (err) {
       notify(err.message, true);
     } finally {
@@ -382,6 +369,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
           <option value="in_transit">In Transit</option>
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
+          <option value="returned">Returned</option>
         </select>
 
         <select
@@ -531,11 +519,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                       }}
                     >
                       <span>
-                        Subtotal: ₹{order.subtotal}
-                        {Number(order.discountAmount || 0) > 0
-                          ? ` • Coupon (${order.couponCode}): -₹${order.discountAmount}`
-                          : ''}
-                        {' • '}Shipping: ₹{order.shippingFee}
+                        Subtotal: ₹{order.subtotal} • Shipping: ₹{order.shippingFee}
                       </span>
                       <strong>Total: ₹{order.totalAmount}</strong>
                     </div>
@@ -598,6 +582,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     <option value="in_transit">in_transit</option>
                     <option value="delivered">delivered</option>
                     <option value="cancelled">cancelled</option>
+                    <option value="returned">returned</option>
                   </select>
 
                   <select
@@ -657,19 +642,6 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                         </button>
                       )}
                     </>
-                  )}
-
-                  {order.orderStatus === 'delivered' && (
-                    <button
-                      type="button"
-                      disabled={busyId === order._id}
-                      onClick={() => handleIssueReward(order)}
-                      className="btn-outline"
-                      style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
-                      title="Generate or verify ₹100 loyalty reward card for this delivered order"
-                    >
-                      <Gift size={13} /> Reward Card
-                    </button>
                   )}
 
                   <button

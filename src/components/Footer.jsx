@@ -74,7 +74,7 @@ export default function Footer() {
               <li><Link to="/blog" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Pure देसी Blog</Link></li>
               <li><Link to="/lab-reports" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Batch Lab Reports</Link></li>
               <li><Link to="/reviews" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Customer Reviews</Link></li>
-              <li><Link to="/my-rewards" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>My Loyalty Rewards</Link></li>
+              <li><Link to="/my-rewards" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>5-Step Loyalty Rewards</Link></li>
               <li><Link to="/contact" style={{ color: '#e5dcc8', fontSize: '0.9rem' }}>Bulk &amp; Wholesale Gifting</Link></li>
             </ul>
           </div>

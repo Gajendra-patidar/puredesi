@@ -27,17 +27,4 @@ return [
         'service_account_json' => env('FIREBASE_SERVICE_ACCOUNT_JSON', ''),
         'vapid_key' => env('FIREBASE_VAPID_KEY', ''),
     ],
-
-    'whatsapp' => [
-        'enabled' => env('WHATSAPP_LOYALTY_ENABLED', false),
-        'provider' => env('WHATSAPP_PROVIDER', 'meta_cloud'),
-        'api_url' => env('WHATSAPP_API_URL', 'https://graph.facebook.com/v21.0'),
-        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID', ''),
-        'sender_number' => env('WHATSAPP_SENDER_NUMBER', ''),
-        'access_token' => env('WHATSAPP_ACCESS_TOKEN', ''),
-        'app_secret' => env('WHATSAPP_APP_SECRET', ''),
-        'verify_token' => env('WHATSAPP_VERIFY_TOKEN', ''),
-        'template_name' => env('WHATSAPP_TEMPLATE_NAME', 'pure_desi_loyalty_reward'),
-        'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'en'),
-    ],
 ];

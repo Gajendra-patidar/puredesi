@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
@@ -10,9 +10,10 @@ import {
   PackageCheck,
   Bell,
   Star,
+  Gift,
+  MessageCircle,
   Tag,
   X,
-  Gift,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -33,7 +34,6 @@ function loadRazorpayScript() {
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
   const { settings } = useSiteSettings();
-  const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -41,21 +41,11 @@ export default function CheckoutPage() {
   const [fcmToken, setFcmToken] = useState('');
   const [vapidKey, setVapidKey] = useState('');
   const [pushOptedIn, setPushOptedIn] = useState(false);
-
-  // Loyalty Reward Coupon state
-  const [couponInput, setCouponInput] = useState(() => {
-    const fromQuery = searchParams.get('coupon') || '';
-    if (fromQuery.trim()) return fromQuery.trim().toUpperCase();
-    try {
-      return (sessionStorage.getItem('puredesi_active_coupon') || '').toUpperCase();
-    } catch {
-      return '';
-    }
-  });
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [couponLoading, setCouponLoading] = useState(false);
-  const [couponMessage, setCouponMessage] = useState('');
   const [couponError, setCouponError] = useState('');
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
 
   useEffect(() => {
     api
@@ -101,128 +91,48 @@ export default function CheckoutPage() {
   const cityLower = address.city.trim().toLowerCase();
   const addrLower = address.addressLine.trim().toLowerCase();
   const isIndore = cityLower.includes('indore') || (!cityLower && addrLower.includes('indore'));
-  const shippingFee = appliedCoupon
-    ? Number(appliedCoupon.shippingFee ?? (subtotal === 0 || isIndore ? 0 : stdFee))
-    : subtotal === 0 || isIndore
-    ? 0
-    : stdFee;
-  const discountAmount = appliedCoupon ? Number(appliedCoupon.discountAmount || 0) : 0;
-  const totalAmount = Math.max(0, subtotal - discountAmount + shippingFee);
+  const shippingFee = subtotal === 0 || isIndore ? 0 : stdFee;
+  const discountAmount = Number(appliedCoupon?.discountAmount || 0);
+  const totalAmount = Math.max(0, subtotal + shippingFee - discountAmount);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError('Please enter a reward coupon code.');
+      return;
+    }
+    setCouponError('');
+    setValidatingCoupon(true);
+    try {
+      const res = await api.validateRewardCoupon({
+        couponCode: code,
+        subtotal,
+        email: address.email || undefined,
+        phone: address.phone || undefined,
+      });
+      setAppliedCoupon({
+        code,
+        discountAmount: Number(res.discountAmount || 0),
+        message: res.message,
+      });
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err.message || 'Invalid reward coupon.');
+    } finally {
+      setValidatingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+  };
 
   const [pincodeCheck, setPincodeCheck] = useState(null);
   const [checkingPincode, setCheckingPincode] = useState(false);
 
   const handleField = (key, val) => setAddress((prev) => ({ ...prev, [key]: val }));
-
-  const applyCouponCode = useCallback(
-    async (rawCode) => {
-      const clean = String(rawCode || '').trim().toUpperCase();
-      if (!clean) {
-        setCouponError('Please enter a reward coupon code.');
-        setCouponMessage('');
-        return;
-      }
-      if (items.length === 0) return;
-
-      setCouponLoading(true);
-      setCouponError('');
-      setCouponMessage('');
-
-      try {
-        const res = await api.applyCoupon({
-          couponCode: clean,
-          items,
-          shippingAddress: address,
-          existingCouponCode: appliedCoupon?.couponCode || null,
-        });
-        setAppliedCoupon({
-          couponCode: res.couponCode || clean,
-          discountAmount: Number(res.discountAmount || 0),
-          shippingFee: Number(res.shippingFee ?? shippingFee),
-          subtotal: Number(res.subtotal ?? subtotal),
-          totalAmount: Number(res.totalAmount ?? totalAmount),
-          ownershipPending: Boolean(res.ownershipPending),
-        });
-        setCouponInput(res.couponCode || clean);
-        setCouponMessage(res.message || `Coupon ${clean} applied!`);
-        try {
-          sessionStorage.setItem('puredesi_active_coupon', res.couponCode || clean);
-        } catch {
-          // Ignore storage error
-        }
-      } catch (err) {
-        setAppliedCoupon(null);
-        setCouponError(err.message || 'Invalid or ineligible coupon code.');
-      } finally {
-        setCouponLoading(false);
-      }
-    },
-    [items, address, appliedCoupon?.couponCode, shippingFee, subtotal, totalAmount]
-  );
-
-  const handleRemoveCoupon = async () => {
-    setCouponLoading(true);
-    setCouponError('');
-    setCouponMessage('');
-    try {
-      await api.removeCoupon({ items, shippingAddress: address }).catch(() => {});
-    } finally {
-      setAppliedCoupon(null);
-      setCouponInput('');
-      setCouponLoading(false);
-      try {
-        sessionStorage.removeItem('puredesi_active_coupon');
-      } catch {
-        // Ignore
-      }
-    }
-  };
-
-  // Auto-revalidate applied coupon or prefilled coupon when cart subtotal changes
-  useEffect(() => {
-    if (items.length === 0) return;
-    const codeToCheck = appliedCoupon?.couponCode || couponInput;
-    if (!codeToCheck || (!appliedCoupon && !searchParams.get('coupon') && !sessionStorage.getItem('puredesi_active_coupon'))) {
-      return;
-    }
-
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      if (cancelled) return;
-      api
-        .validateCoupon({
-          couponCode: codeToCheck,
-          items,
-          shippingAddress: address,
-        })
-        .then((res) => {
-          if (cancelled) return;
-          setAppliedCoupon({
-            couponCode: res.couponCode || codeToCheck,
-            discountAmount: Number(res.discountAmount || 0),
-            shippingFee: Number(res.shippingFee ?? shippingFee),
-            subtotal: Number(res.subtotal ?? subtotal),
-            totalAmount: Number(res.totalAmount ?? totalAmount),
-            ownershipPending: Boolean(res.ownershipPending),
-          });
-          setCouponError('');
-          setCouponMessage(res.message || '');
-        })
-        .catch((err) => {
-          if (cancelled) return;
-          if (appliedCoupon) {
-            setAppliedCoupon(null);
-            setCouponMessage('');
-            setCouponError(err.message || 'Coupon no longer meets order requirements.');
-          }
-        });
-    }, 300);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [subtotal, address.city, address.email, address.phone]);
 
   useEffect(() => {
     const pin = String(address.pincode || '').trim();
@@ -270,13 +180,6 @@ export default function CheckoutPage() {
       // Ignore storage errors
     }
     setConfirmedOrder(order);
-    setAppliedCoupon(null);
-    setCouponInput('');
-    try {
-      sessionStorage.removeItem('puredesi_active_coupon');
-    } catch {
-      // Ignore
-    }
     clearCart();
   };
 
@@ -291,7 +194,9 @@ export default function CheckoutPage() {
       const { order, razorpayOrder, config } = await api.createRazorpayOrder({
         items,
         shippingAddress: address,
-        ...(appliedCoupon?.couponCode ? { couponCode: appliedCoupon.couponCode } : {}),
+        whatsappConsent,
+        consentSource: 'checkout',
+        ...(appliedCoupon?.code ? { couponCode: appliedCoupon.code } : {}),
         ...(fcmToken ? { fcmToken } : {}),
       });
 
@@ -333,13 +238,7 @@ export default function CheckoutPage() {
           }
         },
         modal: {
-          ondismiss: () => {
-            api.cancelRazorpayAttempt({
-              orderId: order._id,
-              razorpay_order_id: razorpayOrder.id,
-            }).catch(() => {});
-            setSubmitting(false);
-          },
+          ondismiss: () => setSubmitting(false),
         },
       };
 
@@ -428,7 +327,7 @@ export default function CheckoutPage() {
               <div>
                 <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
                 {Number(confirmedOrder.discountAmount || 0) > 0 && (
-                  <span style={{ marginLeft: '0.5rem', color: '#1e5439', fontWeight: 700, fontSize: '0.84rem' }}>
+                  <span style={{ color: '#1e5439', fontWeight: 700, marginLeft: '0.5rem' }}>
                     (Saved ₹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
                   </span>
                 )}
@@ -464,6 +363,9 @@ export default function CheckoutPage() {
                 className="btn-gold"
               >
                 <Star size={17} /> Rate &amp; Review Order
+              </Link>
+              <Link to="/my-rewards" className="btn-outline">
+                <Gift size={17} /> My Loyalty Rewards
               </Link>
               <Link to="/shop" className="btn-outline">
                 Continue Shopping
@@ -700,135 +602,95 @@ export default function CheckoutPage() {
                 style={{
                   borderTop: '1px solid var(--border-warm)',
                   paddingTop: '0.9rem',
-                  marginBottom: '1rem',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 700, color: 'var(--forest-800)', marginBottom: '0.5rem' }}>
-                  <Gift size={15} color="#c88a1e" /> Have a Pure देसी Loyalty Coupon?
-                </div>
-
-                {appliedCoupon ? (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.6rem',
-                      padding: '0.65rem 0.85rem',
-                      borderRadius: '12px',
-                      background: '#e7f4ec',
-                      border: '1px solid #b5dcc4',
-                      color: '#143d29',
-                      fontSize: '0.84rem',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                        <Tag size={14} /> {appliedCoupon.couponCode} Applied (-₹{discountAmount})
-                      </div>
-                      {couponMessage && (
-                        <div style={{ fontSize: '0.76rem', marginTop: '0.15rem' }}>{couponMessage}</div>
-                      )}
-                      {appliedCoupon.ownershipPending && (
-                        <div style={{ fontSize: '0.74rem', color: '#856404', marginTop: '0.15rem' }}>
-                          Ownership will be verified with your email/mobile on submit.
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleRemoveCoupon}
-                      disabled={couponLoading}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.25rem',
-                        padding: '0.35rem 0.65rem',
-                        borderRadius: '999px',
-                        border: '1px solid #143d29',
-                        background: '#fffdf8',
-                        color: '#143d29',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                      }}
-                    >
-                      <X size={13} /> Remove
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <input
-                      type="text"
-                      value={couponInput}
-                      onChange={(e) => {
-                        setCouponInput(e.target.value.toUpperCase());
-                        if (couponError) setCouponError('');
-                      }}
-                      placeholder="Enter code (e.g. PD-7K9X2)"
-                      style={{
-                        ...inputStyle,
-                        flex: 1,
-                        padding: '0.62rem 0.85rem',
-                        fontSize: '0.86rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.05em',
-                      }}
-                    />
-                    <button
-                      type="button"
-                      disabled={couponLoading || !couponInput.trim()}
-                      onClick={() => applyCouponCode(couponInput)}
-                      className="btn-outline"
-                      style={{ padding: '0.58rem 1rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
-                    >
-                      {couponLoading ? 'Applying...' : 'Apply Coupon'}
-                    </button>
-                  </div>
-                )}
-
-                {couponError && (
-                  <div
-                    style={{
-                      marginTop: '0.5rem',
-                      padding: '0.55rem 0.8rem',
-                      borderRadius: '10px',
-                      background: '#fdecec',
-                      color: '#9c2b2b',
-                      fontSize: '0.8rem',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {couponError}
-                  </div>
-                )}
-              </div>
-
-              <div
-                style={{
-                  borderTop: '1px solid var(--border-warm)',
-                  paddingTop: '0.9rem',
                   display: 'grid',
                   gap: '0.45rem',
                   fontSize: '0.92rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '1rem',
                 }}
               >
+                {/* Loyalty Reward Coupon Input */}
+                <div
+                  style={{
+                    padding: '0.75rem',
+                    borderRadius: '14px',
+                    background: 'var(--bg-ivory)',
+                    border: '1px solid var(--border-warm)',
+                    marginBottom: '0.45rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)', marginBottom: '0.45rem' }}>
+                    <Tag size={14} color="#b07314" /> Have a Loyalty Reward Code?
+                  </div>
+                  {appliedCoupon ? (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.5rem 0.75rem',
+                        borderRadius: '10px',
+                        background: '#e7f4ec',
+                        color: '#143d29',
+                        fontSize: '0.82rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      <span>
+                        {appliedCoupon.code} applied (-₹{appliedCoupon.discountAmount})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        style={{ background: 'transparent', border: 'none', color: '#9c2b2b', display: 'inline-flex', alignItems: 'center' }}
+                        aria-label="Remove coupon"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', gap: '0.45rem' }}>
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="e.g. PD159-XXXXXX"
+                        style={{ ...inputStyle, padding: '0.52rem 0.75rem', fontSize: '0.84rem', flex: 1 }}
+                      />
+                      <button
+                        type="button"
+                        disabled={validatingCoupon}
+                        onClick={handleApplyCoupon}
+                        className="btn-outline"
+                        style={{ padding: '0.5rem 0.9rem', fontSize: '0.8rem' }}
+                      >
+                        {validatingCoupon ? 'Checking...' : 'Apply'}
+                      </button>
+                    </div>
+                  )}
+                  {couponError && (
+                    <div style={{ marginTop: '0.4rem', fontSize: '0.78rem', color: '#9c2b2b', fontWeight: 600 }}>
+                      {couponError}
+                    </div>
+                  )}
+                </div>
+
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Subtotal</span>
                   <span>₹{subtotal}</span>
                 </div>
-                {discountAmount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#143d29', fontWeight: 700 }}>
-                    <span>Reward Discount ({appliedCoupon?.couponCode})</span>
-                    <span>-₹{discountAmount}</span>
-                  </div>
-                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Shiprocket Glass-Safe Shipping</span>
                   <span style={{ color: shippingFee === 0 ? '#1e5439' : 'inherit', fontWeight: 600 }}>
                     {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `₹${shippingFee}`}
                   </span>
                 </div>
+                {discountAmount > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#1e5439', fontWeight: 700 }}>
+                    <span>Loyalty Reward ({appliedCoupon?.code})</span>
+                    <span>-₹{discountAmount}</span>
+                  </div>
+                )}
                 <div
                   style={{
                     display: 'flex',
@@ -844,6 +706,37 @@ export default function CheckoutPage() {
                   <span>₹{totalAmount}</span>
                 </div>
               </div>
+
+              {/* Optional WhatsApp Notification & Loyalty Rewards Consent (unchecked by default) */}
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.65rem',
+                  padding: '0.8rem 0.95rem',
+                  borderRadius: '14px',
+                  background: whatsappConsent ? '#e7f4ec' : 'var(--bg-ivory)',
+                  border: whatsappConsent ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  marginBottom: '0.85rem',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={whatsappConsent}
+                  onChange={(e) => setWhatsappConsent(e.target.checked)}
+                  style={{ marginTop: '0.2rem', width: '16px', height: '16px', accentColor: '#143d29', flexShrink: 0 }}
+                />
+                <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--ink-700)' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--forest-800)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <MessageCircle size={14} color="#143d29" />
+                    Yes, send me order updates and Pure Desi Loyalty Rewards notifications on WhatsApp.
+                  </div>
+                  <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
+                    Optional. Track your 5-step ₹159 reward progress on WhatsApp. Reply STOP anytime or manage preferences in My Rewards.
+                  </div>
+                </div>
+              </label>
 
               {error && (
                 <div
@@ -976,13 +869,7 @@ export default function CheckoutPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      api.cancelRazorpayAttempt({
-                        orderId: sandboxModal.order._id,
-                        razorpay_order_id: sandboxModal.razorpayOrder.id,
-                      }).catch(() => {});
-                      setSandboxModal(null);
-                    }}
+                    onClick={() => setSandboxModal(null)}
                     className="btn-outline"
                   >
                     Cancel
