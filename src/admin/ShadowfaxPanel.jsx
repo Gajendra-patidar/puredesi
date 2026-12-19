@@ -341,10 +341,10 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
           <strong>Shadowfax:</strong>{' '}
           {sfx ? (
             <span style={{ color: '#5c111e', fontWeight: 600 }}>
-              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code> â€¢ {sfx.shipmentStatus} â€¢{' '}
+              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code>  {sfx.shipmentStatus} {' '}
               {String(sfx.paymentMode || '').toUpperCase()}
               {sfx.paymentMode === 'cod' ? ` (COD â‚¹${sfx.codAmount})` : ''}
-              {sfx.shippingCharge != null ? ` â€¢ Charge â‚¹${sfx.shippingCharge}` : ''}
+              {sfx.shippingCharge != null ? `  Charge â‚¹${sfx.shippingCharge}` : ''}
             </span>
           ) : (
             <span style={{ color: 'var(--ink-500)' }}>Not booked with Shadowfax</span>
@@ -447,7 +447,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
           <div style={{ display: 'grid', gap: '0.25rem', marginTop: '0.25rem' }}>
             {details.histories.map((h, i) => (
               <div key={`${h.eventCode}-${i}`}>
-                â€¢ <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} â€”{' '}
+                 <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} â€”{' '}
                 {h.eventTimestamp ? new Date(h.eventTimestamp).toLocaleString('en-IN') : ''}
               </div>
             ))}

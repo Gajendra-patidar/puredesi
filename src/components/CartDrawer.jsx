@@ -72,7 +72,7 @@ export default function CartDrawer() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                 <ShoppingBag size={20} color="#5c111e" />
                 <h3 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--forest-800)' }}>
-                  Your Pure à¤¦à¥‡à¤¸à¥€ Basket
+                  Your Pure देसी Basket
                 </h3>
               </div>
               <button
@@ -114,7 +114,7 @@ export default function CartDrawer() {
                 }}
               >
                 <Truck size={15} color="#b07314" />
-                <span>FREE Delivery in Indore â€¢ â‚¹{shippingFee} Shipping for Other Cities</span>
+                <span>FREE Delivery in Indore  â‚¹{shippingFee} Shipping for Other Cities</span>
               </div>
             </div>
 
@@ -288,7 +288,7 @@ export default function CartDrawer() {
                   className="btn-primary"
                   style={{ width: '100%' }}
                 >
-                  Proceed to Checkout â€¢ â‚¹{subtotal}
+                  Proceed to Checkout  â‚¹{subtotal}
                 </button>
               </div>
             )}

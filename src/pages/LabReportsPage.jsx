@@ -32,7 +32,7 @@ export default function LabReportsPage() {
             NABL Lab-Tested Purity Reports
           </h1>
           <p className="section-subtitle">
-            Every Pure à¤¦à¥‡à¤¸à¥€ batch is independently tested for Reichert-Meissl value, A2A2 genetics,
+            Every Pure देसी batch is independently tested for Reichert-Meissl value, A2A2 genetics,
             and zero adulteration before a single glass jar is sealed.
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function LabReportsPage() {
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>{b.name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Batch Code: <strong>{b.batchNo}</strong> â€¢ Status: Passed All 18 Purity Parameters
+                      Batch Code: <strong>{b.batchNo}</strong>  Status: Passed All 18 Purity Parameters
                     </div>
                   </div>
                 </div>

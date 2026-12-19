@@ -386,7 +386,7 @@ export default function MyRewardsPage() {
                   Namaste, {data?.customer?.name || 'Pure Desi Patron'}
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)' }}>
-                  {data?.customer?.email} {whatsapp?.phoneNumber ? `â€¢ ${whatsapp.phoneNumber}` : ''} â€¢ Total Eligible Orders:{' '}
+                  {data?.customer?.email} {whatsapp?.phoneNumber ? ` ${whatsapp.phoneNumber}` : ''}  Total Eligible Orders:{' '}
                   <strong>{data?.eligibleOrdersCount ?? 0}</strong>
                 </div>
               </div>
@@ -424,7 +424,7 @@ export default function MyRewardsPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.4rem' }}>
                 <div>
                   <div style={{ fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#e5a93b' }}>
-                    Cycle #{cycle?.cycleNumber || 1} â€¢ {cycle?.status === 'unlocked' ? 'Reward Unlocked!' : 'Active Progress'}
+                    Cycle #{cycle?.cycleNumber || 1}  {cycle?.status === 'unlocked' ? 'Reward Unlocked!' : 'Active Progress'}
                   </div>
                   <h2 style={{ margin: '0.25rem 0 0', fontSize: '1.85rem', color: '#fbf7ee' }}>
                     {completedCount} of {cycleSize} Orders Completed
@@ -753,8 +753,8 @@ export default function MyRewardsPage() {
                       <div>
                         <code style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--forest-800)' }}>{r.rewardCode}</code>
                         <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                          â‚¹{r.rewardAmount} OFF â€¢ Issued {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : ''}
-                          {r.expiresAt ? ` â€¢ Expires ${new Date(r.expiresAt).toLocaleDateString('en-IN')}` : ''}
+                          â‚¹{r.rewardAmount} OFF  Issued {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : ''}
+                          {r.expiresAt ? `  Expires ${new Date(r.expiresAt).toLocaleDateString('en-IN')}` : ''}
                         </div>
                       </div>
                       <span

@@ -33,7 +33,7 @@ export default function AdminOverview({
     {
       label: 'Incoming / Total Orders',
       val: stats?.totalOrders ?? orders.length,
-      sub: `${newOrdersCount} New / To Ship â€¢ ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
+      sub: `${newOrdersCount} New / To Ship  ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
       icon: ShoppingBag,
       tab: 'orders',
       badge: newOrdersCount,
@@ -49,7 +49,7 @@ export default function AdminOverview({
     {
       label: 'Customer Inbox',
       val: newInquiriesCount,
-      sub: `${stats?.inquiryCount ?? 0} Total â€¢ ${stats?.subscriberCount ?? 0} Subscribers`,
+      sub: `${stats?.inquiryCount ?? 0} Total  ${stats?.subscriberCount ?? 0} Subscribers`,
       icon: MessageSquare,
       tab: 'inbox',
       badge: newInquiriesCount,
@@ -272,10 +272,10 @@ export default function AdminOverview({
                   >
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--forest-800)' }}>
-                        #{o.orderNumber} â€¢ {o.shippingAddress?.fullName}
+                        #{o.orderNumber}  {o.shippingAddress?.fullName}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                        {o.items?.length || 0} item(s) â€¢ {o.paymentMethod?.toUpperCase()}
+                        {o.items?.length || 0} item(s)  {o.paymentMethod?.toUpperCase()}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>

@@ -226,15 +226,15 @@ export default function AdminLoyaltyRewards({ notify }) {
                       {c.customer?.name || 'Customer'}
                     </strong>
                     <span style={{ padding: '0.16rem 0.55rem', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 700, background: 'var(--bg-parchment)', color: 'var(--forest-800)' }}>
-                      Cycle #{c.cycleNumber} â€¢ {c.status}
+                      Cycle #{c.cycleNumber}  {c.status}
                     </span>
                     <span style={{ fontSize: '0.74rem', fontWeight: 700, color: c.customer?.whatsappMarketingConsent ? '#0f5132' : '#856404' }}>
                       {c.customer?.whatsappMarketingConsent ? 'WA Opted-In' : 'No WA Opt-In'}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {c.customer?.email} {c.customer?.phone ? `â€¢ ${c.customer.phone}` : ''}
-                    {c.reward?.rewardCode ? ` â€¢ Reward: ${c.reward.rewardCode}` : ''}
+                    {c.customer?.email} {c.customer?.phone ? ` ${c.customer.phone}` : ''}
+                    {c.reward?.rewardCode ? `  Reward: ${c.reward.rewardCode}` : ''}
                   </div>
                 </div>
 

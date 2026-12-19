@@ -163,7 +163,7 @@ export default function ProductDetailPage() {
                 ({product.reviews} verified kitchen reviews)
               </span>
               <span style={{ fontSize: '0.82rem', color: '#7a192a', fontWeight: 600 }}>
-                â€¢ Batch #{product.batchNo}
+                 Batch #{product.batchNo}
               </span>
             </div>
 
@@ -346,7 +346,7 @@ export default function ProductDetailPage() {
         >
           <div>
             <span className="eyebrow">Small-Batch Harvest</span>
-            <h2 className="section-title">Pure à¤¦à¥‡à¤¸à¥€ Bilona Craft</h2>
+            <h2 className="section-title">Pure देसी Bilona Craft</h2>
             <p className="section-subtitle">
               From golden A2 Gir Cow Bilona Ghee to Ayurvedic Lakadong Haldi &amp; Black Pepper
               Gheeâ€”every jar is slow-simmered and glass-packed fresh.
@@ -435,7 +435,7 @@ export default function ProductDetailPage() {
                   </p>
                   <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                     {rev.customerName}
-                    {rev.city ? ` â€¢ ${rev.city}` : ''}
+                    {rev.city ? `  ${rev.city}` : ''}
                   </div>
                 </div>
               ))}
@@ -462,7 +462,7 @@ export default function ProductDetailPage() {
         {/* Related Products */}
         <div style={{ marginTop: '4.5rem' }}>
           <h2 className="section-title" style={{ marginBottom: '1.6rem' }}>
-            Pair With More Pure à¤¦à¥‡à¤¸à¥€ Ghee
+            Pair With More Pure देसी Ghee
           </h2>
           <div
             style={{

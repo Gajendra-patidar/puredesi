@@ -78,7 +78,7 @@ export default function BilonaProcessShowcase() {
                   color: 'var(--forest-800)',
                 }}
               >
-                5 AM Brahma Muhurta â€¢ Wooden <em>Madhani</em> Bilona
+                5 AM Brahma Muhurta  Wooden <em>Madhani</em> Bilona
               </div>
             </div>
 
@@ -89,7 +89,7 @@ export default function BilonaProcessShowcase() {
                 className="section-title"
                 style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.65rem)', margin: '0.45rem 0 0.7rem' }}
               >
-                How We Churn Pure à¤¦à¥‡à¤¸à¥€
+                How We Churn Pure देसी
               </h2>
 
               {/* Step Pills */}
@@ -114,7 +114,7 @@ export default function BilonaProcessShowcase() {
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      {s.step} â€¢ {s.title.split(' ')[0]}
+                      {s.step}  {s.title.split(' ')[0]}
                     </button>
                   );
                 })}

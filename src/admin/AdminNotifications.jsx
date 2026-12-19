@@ -130,7 +130,7 @@ export default function AdminNotifications({ notify }) {
                 Firebase Incoming Order Push Alerts
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                Project: <code>{statusData?.projectId || 'puredesi-19946'}</code> â€¢ Permission: <strong>{permState}</strong>
+                Project: <code>{statusData?.projectId || 'puredesi-19946'}</code>  Permission: <strong>{permState}</strong>
               </div>
             </div>
           </div>
@@ -281,8 +281,8 @@ export default function AdminNotifications({ notify }) {
                       {log.body}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--ink-500)', marginTop: '0.25rem' }}>
-                      Event: <code>{log.event}</code> â€¢ Audience: {log.audience} â€¢ Targets: {log.targetCount} â€¢ Sent: {log.sentCount}
-                      {log.errorMessage ? ` â€¢ ${log.errorMessage}` : ''}
+                      Event: <code>{log.event}</code>  Audience: {log.audience}  Targets: {log.targetCount}  Sent: {log.sentCount}
+                      {log.errorMessage ? `  ${log.errorMessage}` : ''}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>

@@ -11,7 +11,7 @@
                 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;border:1px solid #e4d8c1;overflow:hidden;">
                     <tr>
                         <td style="background:#5c111e;padding:20px 28px;color:#f6dfad;">
-                            <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Pure à¤¦à¥‡à¤¸à¥€ â€¢ Contact Form</div>
+                            <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Pure देसी  Contact Form</div>
                             <h1 style="margin:6px 0 0;font-size:22px;color:#ffffff;">New Customer Inquiry</h1>
                         </td>
                     </tr>

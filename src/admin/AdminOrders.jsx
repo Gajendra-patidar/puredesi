@@ -220,7 +220,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             <strong>Pickup Locations:</strong>{' '}
             {srStatus.pickupLocations
               .map((loc) => `${loc.pickupLocation} (${loc.city} - ${loc.pinCode})`)
-              .join(' â€¢ ')}
+              .join('  ')}
           </div>
         )}
 
@@ -431,17 +431,17 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                         color: ps.text,
                       }}
                     >
-                      {order.paymentMethod?.toUpperCase()} â€¢ {order.paymentStatus}
+                      {order.paymentMethod?.toUpperCase()}  {order.paymentStatus}
                     </span>
                   </div>
 
                   <div style={{ fontSize: '0.88rem', color: 'var(--ink-900)', marginTop: '0.35rem' }}>
-                    {order.shippingAddress?.fullName} â€¢ {order.shippingAddress?.phone} â€¢{' '}
+                    {order.shippingAddress?.fullName}  {order.shippingAddress?.phone} {' '}
                     <span style={{ color: 'var(--ink-500)' }}>{order.shippingAddress?.email}</span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
                     {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
-                    {order.shippingAddress?.pincode} â€¢{' '}
+                    {order.shippingAddress?.pincode} {' '}
                     {new Date(order.createdAt).toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -519,7 +519,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                       }}
                     >
                       <span>
-                        Subtotal: â‚¹{order.subtotal} â€¢ Shipping: â‚¹{order.shippingFee}
+                        Subtotal: â‚¹{order.subtotal}  Shipping: â‚¹{order.shippingFee}
                       </span>
                       <strong>Total: â‚¹{order.totalAmount}</strong>
                     </div>
@@ -534,7 +534,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
 
                   {order.paymentInfo?.razorpayPaymentId && (
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code> â€¢ Payment:{' '}
+                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code>  Payment:{' '}
                       <code>{order.paymentInfo.razorpayPaymentId}</code>
                     </div>
                   )}

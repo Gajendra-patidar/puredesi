@@ -52,7 +52,7 @@ export default function AdminLogin({ onSuccess }) {
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <img
             src="/logo.png"
-            alt="Pure à¤¦à¥‡à¤¸à¥€"
+            alt="Pure देसी"
             style={{ height: '54px', width: 'auto', margin: '0 auto 0.9rem' }}
           />
           <div
@@ -74,7 +74,7 @@ export default function AdminLogin({ onSuccess }) {
             <ShieldCheck size={14} /> Restricted Admin Console
           </div>
           <h1 style={{ margin: 0, fontSize: '1.9rem', color: 'var(--forest-800)' }}>
-            Pure à¤¦à¥‡à¤¸à¥€ Admin Sign In
+            Pure देसी Admin Sign In
           </h1>
           <p style={{ fontSize: '0.84rem', color: 'var(--ink-500)', margin: '0.35rem 0 0' }}>
             Full Dynamic Control for Storefront, Orders, CMS & Shiprocket

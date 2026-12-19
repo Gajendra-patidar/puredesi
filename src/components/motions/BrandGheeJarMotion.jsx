@@ -67,7 +67,7 @@ export default function BrandGheeJarMotion() {
               borderRadius: '999px',
             }}
           >
-            Pure à¤¦à¥‡à¤¸à¥€ â€¢ Bilona Jar
+            Pure देसी  Bilona Jar
           </span>
           <span
             style={{
@@ -129,7 +129,7 @@ export default function BrandGheeJarMotion() {
           >
             <img
               src="/logo.png"
-              alt="Pure à¤¦à¥‡à¤¸à¥€"
+              alt="Pure देसी"
               style={{ height: '34px', width: 'auto', objectFit: 'contain' }}
             />
             <span
@@ -164,7 +164,7 @@ export default function BrandGheeJarMotion() {
               Pure A2 Gir Cow Bilona Ghee
             </div>
             <div style={{ fontSize: '0.76rem', color: '#6e6659' }}>
-              Danedar Glass Jar â€¢ Small-Batch Dawn Harvest
+              Danedar Glass Jar  Small-Batch Dawn Harvest
             </div>
           </div>
           <Link

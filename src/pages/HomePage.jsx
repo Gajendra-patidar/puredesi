@@ -203,7 +203,7 @@ export default function HomePage() {
           >
             <div>
               <span className="eyebrow">Small-Batch Farm Harvest</span>
-              <h2 className="section-title">Pure à¤¦à¥‡à¤¸à¥€ Ghee Collection</h2>
+              <h2 className="section-title">Pure देसी Ghee Collection</h2>
               <p className="section-subtitle">
                 Every jar is slow-simmered in small batches, lab-verified for A2 purity, and sealed
                 in glass to preserve its nutty danedar aroma.
@@ -291,7 +291,7 @@ export default function HomePage() {
             <span className="eyebrow">Texture You Can Feel</span>
             <h2 className="section-title">From Glass Jar to Brass Spoon</h2>
             <p className="section-subtitle" style={{ marginBottom: '1.75rem' }}>
-              True Bilona ghee isnâ€™t flat or waxy. When your spoon dips into a jar of Pure à¤¦à¥‡à¤¸à¥€,
+              True Bilona ghee isnâ€™t flat or waxy. When your spoon dips into a jar of Pure देसी,
               youâ€™ll see golden <em>danedar</em> (granular) crystals that melt instantly on your
               palate and release a warm, toasted-nut aroma.
             </p>
@@ -443,7 +443,7 @@ export default function HomePage() {
                   >
                     <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                       {rev.customerName}
-                      {rev.city ? ` â€¢ ${rev.city}` : ''}
+                      {rev.city ? `  ${rev.city}` : ''}
                     </span>
                     {rev.productName && (
                       <span style={{ color: 'var(--gold-600)', fontWeight: 600 }}>{rev.productName}</span>
@@ -468,7 +468,7 @@ export default function HomePage() {
             >
               <div>
                 <div style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--forest-800)' }}>
-                  Ordered Pure à¤¦à¥‡à¤¸à¥€ recently?
+                  Ordered Pure देसी recently?
                 </div>
                 <div style={{ fontSize: '0.9rem', color: 'var(--ink-700)', marginTop: '0.25rem' }}>
                   Share your experience with our A2 Gir Cow Bilona Ghee and help fellow families.

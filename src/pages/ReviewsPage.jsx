@@ -188,7 +188,7 @@ export default function ReviewsPage() {
             Customer Reviews &amp; Bilona Stories
           </h1>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Real experiences from Indian families cooking with Pure à¤¦à¥‡à¤¸à¥€ A2 Gir Cow Ghee.
+            Real experiences from Indian families cooking with Pure देसी A2 Gir Cow Ghee.
             Completed an order? Share your feedback below.
           </p>
         </div>
@@ -594,10 +594,10 @@ export default function ReviewsPage() {
               Be the First to Review!
             </h3>
             <p style={{ color: 'var(--ink-500)', margin: '0 0 1.2rem' }}>
-              No reviews yet for this selection. Share your Pure à¤¦à¥‡à¤¸à¥€ kitchen experience above.
+              No reviews yet for this selection. Share your Pure देसी kitchen experience above.
             </p>
             <Link to="/shop" className="btn-outline">
-              Explore Pure à¤¦à¥‡à¤¸à¥€ Ghee
+              Explore Pure देसी Ghee
             </Link>
           </div>
         ) : (
@@ -678,7 +678,7 @@ export default function ReviewsPage() {
                     {rev.city ? (
                       <span style={{ fontWeight: 400, color: 'var(--ink-500)' }}>
                         {' '}
-                        â€¢ <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
+                         <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
                       </span>
                     ) : null}
                   </span>

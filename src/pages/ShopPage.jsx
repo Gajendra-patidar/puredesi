@@ -46,7 +46,7 @@ export default function ShopPage() {
         <div style={{ marginBottom: '2.2rem' }}>
           <span className="eyebrow">100% Cultured & Lab-Verified</span>
           <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.5vw, 3.6rem)' }}>
-            Shop Pure à¤¦à¥‡à¤¸à¥€ Ghee
+            Shop Pure देसी Ghee
           </h1>
           <p className="section-subtitle">
             Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive

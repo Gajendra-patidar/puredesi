@@ -61,7 +61,7 @@ function StorefrontRoutes() {
             fontWeight: 600,
           }}
         >
-          Loading Pure à¤¦à¥‡à¤¸à¥€...
+          Loading Pure देसी...
         </div>
       }
     >
@@ -107,7 +107,7 @@ function AppShell() {
               fontWeight: 600,
             }}
           >
-            Loading Pure à¤¦à¥‡à¤¸à¥€ Admin Panel...
+            Loading Pure देसी Admin Panel...
           </div>
         }
       >

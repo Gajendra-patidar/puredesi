@@ -160,7 +160,7 @@ export default function AdminApp() {
           setPushActive(true);
         }
         unsubForeground = await subscribeForegroundMessages((payload) => {
-          const title = payload?.notification?.title || payload?.data?.title || 'Pure à¤¦à¥‡à¤¸à¥€ Alert';
+          const title = payload?.notification?.title || payload?.data?.title || 'Pure देसी Alert';
           const body = payload?.notification?.body || payload?.data?.body || '';
           playOrderAlertChime();
           notify(`${title}${body ? ` â€” ${body}` : ''}`);
@@ -315,7 +315,7 @@ export default function AdminApp() {
             marginBottom: '0.6rem',
           }}
         >
-          <img src="/logo.png" alt="Pure à¤¦à¥‡à¤¸à¥€" style={{ height: '38px', width: 'auto' }} />
+          <img src="/logo.png" alt="Pure देसी" style={{ height: '38px', width: 'auto' }} />
         </div>
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#e5a93b', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           Admin Control Center
@@ -493,7 +493,7 @@ export default function AdminApp() {
                 {currentItem.label}
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                {adminUser?.email || 'admin@puredesi.in'} â€¢ Live Laravel Sync
+                {adminUser?.email || 'admin@puredesi.in'}  Live Laravel Sync
               </div>
             </div>
           </div>

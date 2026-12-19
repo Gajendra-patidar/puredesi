@@ -215,7 +215,7 @@ export default function CheckoutPage() {
         key: config.keyId,
         amount: razorpayOrder.amount,
         currency: 'INR',
-        name: 'Pure à¤¦à¥‡à¤¸à¥€ (Pure Desi)',
+        name: 'Pure देसी (Pure Desi)',
         description: `Order #${order.orderNumber}`,
         order_id: razorpayOrder.id,
         prefill: {
@@ -298,7 +298,7 @@ export default function CheckoutPage() {
               Thank You, {confirmedOrder.shippingAddress.fullName}!
             </h1>
             <p style={{ color: 'var(--ink-700)', marginBottom: '1.8rem' }}>
-              Your fresh Pure à¤¦à¥‡à¤¸à¥€ Bilona batch has been confirmed and queued with Shiprocket for
+              Your fresh Pure देसी Bilona batch has been confirmed and queued with Shiprocket for
               glass-safe delivery.
             </p>
 
@@ -320,7 +320,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <strong>Payment:</strong>{' '}
-                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) â€¢ ${
+                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()})  ${
                   confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
                 }`}
               </div>
@@ -417,7 +417,7 @@ export default function CheckoutPage() {
           >
             <p style={{ fontSize: '1.05rem', color: 'var(--ink-700)' }}>Your basket is empty.</p>
             <Link to="/shop" className="btn-primary">
-              Browse Pure à¤¦à¥‡à¤¸à¥€ Ghee
+              Browse Pure देसी Ghee
             </Link>
           </div>
         ) : (
@@ -803,7 +803,7 @@ export default function CheckoutPage() {
                 }}
               >
                 <ShieldCheck size={15} color="#5c111e" />
-                <span>256-bit Encrypted â€¢ Shiprocket Tracked Delivery</span>
+                <span>256-bit Encrypted  Shiprocket Tracked Delivery</span>
               </div>
             </div>
           </form>
@@ -846,7 +846,7 @@ export default function CheckoutPage() {
                   Razorpay Test Checkout (Sandbox Mode)
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 700, marginTop: '0.2rem' }}>
-                  Pure à¤¦à¥‡à¤¸à¥€ â€¢ â‚¹{sandboxModal.order.totalAmount}
+                  Pure देसी  â‚¹{sandboxModal.order.totalAmount}
                 </div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
                   Order #{sandboxModal.order.orderNumber}

@@ -94,7 +94,7 @@ export default function Navbar() {
           >
             <img
               src="/logo.png"
-              alt="Pure à¤¦à¥‡à¤¸à¥€ Logo"
+              alt="Pure देसी Logo"
               style={{
                 height: '66px',
                 width: 'auto',

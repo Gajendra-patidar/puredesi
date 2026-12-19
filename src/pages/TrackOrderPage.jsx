@@ -240,7 +240,7 @@ export default function TrackOrderPage() {
                 </div>
                 {result.order.shadowfaxShipment?.awbNumber && (
                   <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: '0.15rem' }}>
-                    Courier: <strong>Shadowfax</strong> â€¢ Status:{' '}
+                    Courier: <strong>Shadowfax</strong>  Status:{' '}
                     <strong>{result.shadowfaxTracking?.statusDisplay || result.order.shadowfaxShipment.shipmentStatus}</strong>
                   </div>
                 )}
@@ -425,8 +425,8 @@ export default function TrackOrderPage() {
                 <div>
                   <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1rem' }}>
                     {result.order.orderStatus === 'delivered'
-                      ? 'Order Delivered! How was your Pure à¤¦à¥‡à¤¸à¥€ experience?'
-                      : 'Enjoying Pure à¤¦à¥‡à¤¸à¥€? Share your feedback'}
+                      ? 'Order Delivered! How was your Pure देसी experience?'
+                      : 'Enjoying Pure देसी? Share your feedback'}
                   </div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--ink-700)', marginTop: '0.2rem' }}>
                     Leave a verified purchase review for Order #{result.order.orderNumber}.
@@ -520,7 +520,7 @@ export default function TrackOrderPage() {
                             year: 'numeric',
                           })
                         : ''}{' '}
-                      â€¢ {ord.items?.length || 0} item(s) â€¢ <strong>â‚¹{ord.totalAmount}</strong>
+                       {ord.items?.length || 0} item(s)  <strong>â‚¹{ord.totalAmount}</strong>
                     </div>
                   </div>
 

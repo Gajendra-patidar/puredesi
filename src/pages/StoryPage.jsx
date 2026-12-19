@@ -29,7 +29,7 @@ export default function StoryPage() {
             Why We Churn Curd, Never Cream
           </h1>
           <p className="section-subtitle" style={{ maxWidth: '680px' }}>
-            At <strong>Pure à¤¦à¥‡à¤¸à¥€</strong>, we revived the ancient Ayurvedic <em>Bilona</em> method
+            At <strong>Pure देसी</strong>, we revived the ancient Ayurvedic <em>Bilona</em> method
             to honor both our indigenous Gir cows and your familyâ€™s gut health.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function StoryPage() {
         {/* Comparison Table */}
         <div style={{ marginBottom: '3rem' }}>
           <h2 className="section-title" style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-            Pure à¤¦à¥‡à¤¸à¥€ Bilona vs. Commercial Ghee
+            Pure देसी Bilona vs. Commercial Ghee
           </h2>
           <div
             style={{
@@ -128,7 +128,7 @@ export default function StoryPage() {
               <thead>
                 <tr style={{ background: 'var(--forest-800)', color: '#f6dfad', textAlign: 'left' }}>
                   <th style={{ padding: '1rem 1.2rem' }}>Parameter</th>
-                  <th style={{ padding: '1rem 1.2rem' }}>Pure à¤¦à¥‡à¤¸à¥€ Bilona Ghee</th>
+                  <th style={{ padding: '1rem 1.2rem' }}>Pure देसी Bilona Ghee</th>
                   <th style={{ padding: '1rem 1.2rem' }}>Industrial Cream Ghee</th>
                 </tr>
               </thead>

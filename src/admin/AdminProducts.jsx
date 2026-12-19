@@ -741,7 +741,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {p.category} â€¢ Batch {p.batchNo} â€¢{' '}
+                    {p.category}  Batch {p.batchNo} {' '}
                     {(p.variants || []).map((v) => `${v.size}: â‚¹${v.price}`).join(' | ')}
                   </div>
                 </div>

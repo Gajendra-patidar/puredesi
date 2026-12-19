@@ -520,7 +520,7 @@ export default function AdminWhatsApp({ notify }) {
                         <td style={{ padding: '0.6rem 0.55rem' }}>
                           <div style={{ fontWeight: 700 }}>{log.messageType}</div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>
-                            {log.templateName || 'text'} ({log.templateLanguage}) â€¢ {log.templateCategory}
+                            {log.templateName || 'text'} ({log.templateLanguage})  {log.templateCategory}
                           </div>
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem' }}>
