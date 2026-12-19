@@ -16,6 +16,8 @@ import {
   Shield,
   IndianRupee,
   Server,
+  ExternalLink,
+  Copy,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, labelStyle } from './adminStyles';
@@ -192,6 +194,17 @@ export default function AdminWhatsApp({ notify }) {
     }
   };
 
+  const handleMarkSent = async (log) => {
+    try {
+      await api.markAdminWhatsAppLogSent(log._id);
+      notify('Marked WhatsApp message as sent!');
+      loadLogs();
+      loadOverviewAndSettings();
+    } catch (err) {
+      notify(err.message, true);
+    }
+  };
+
   const handleExportCsv = async () => {
     try {
       const qs = new URLSearchParams();
@@ -264,30 +277,82 @@ export default function AdminWhatsApp({ notify }) {
               borderRadius: '999px',
               fontSize: '0.74rem',
               fontWeight: 700,
-              background: settings?.enabled && settings?.credentialsConfigured ? '#d4edda' : '#fff3cd',
-              color: settings?.enabled && settings?.credentialsConfigured ? '#0f5132' : '#856404',
+              background: !settings?.enabled
+                ? '#fff3cd'
+                : settings?.sendingMode === 'manual'
+                ? '#f6e8ea'
+                : settings?.credentialsConfigured
+                ? '#d4edda'
+                : '#fff3cd',
+              color: !settings?.enabled
+                ? '#856404'
+                : settings?.sendingMode === 'manual'
+                ? '#5c111e'
+                : settings?.credentialsConfigured
+                ? '#0f5132'
+                : '#856404',
             }}
           >
-            {settings?.enabled
-              ? settings?.credentialsConfigured
-                ? `Enabled (${settings.environment})`
-                : 'Enabled — Missing Credentials'
-              : 'Integration Disabled'}
+            {!settings?.enabled
+              ? 'Integration Disabled'
+              : settings?.sendingMode === 'manual'
+              ? 'Manual Send Mode (No API Plan Needed)'
+              : settings?.credentialsConfigured
+              ? `Auto Meta API (${settings.environment})`
+              : 'Auto API — Missing Credentials'}
           </span>
 
+          {settings?.sendingMode !== 'manual' && (
+            <button
+              type="button"
+              onClick={() => {
+                setTestOutcome(null);
+                setTestModalOpen(true);
+              }}
+              className="btn-gold"
+              style={{ padding: '0.48rem 0.9rem', fontSize: '0.8rem' }}
+            >
+              <Send size={14} /> Send Test Message
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Pending Manual WhatsApp Queue Banner */}
+      {(stats.pendingManualMessages ?? 0) > 0 && (
+        <div
+          style={{
+            ...cardBox,
+            background: 'linear-gradient(135deg, #3d0b14 0%, #5c111e 100%)',
+            color: '#fbf7ee',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.85rem',
+          }}
+        >
+          <div>
+            <div style={{ fontWeight: 700, fontSize: '1rem', color: '#f6dfad' }}>
+              {stats.pendingManualMessages} Manual WhatsApp {stats.pendingManualMessages === 1 ? 'Message' : 'Messages'} Ready to Send
+            </div>
+            <div style={{ fontSize: '0.82rem', color: '#e5dcc8' }}>
+              Open the Message Logs queue to click &ldquo;Open WhatsApp&rdquo; and send each personalized loyalty update from your WhatsApp account.
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => {
-              setTestOutcome(null);
-              setTestModalOpen(true);
+              setLogFilters((f) => ({ ...f, status: 'Pending', page: 1 }));
+              setSubTab('logs');
             }}
             className="btn-gold"
-            style={{ padding: '0.48rem 0.9rem', fontSize: '0.8rem' }}
+            style={{ padding: '0.52rem 1.05rem', fontSize: '0.84rem' }}
           >
-            <Send size={14} /> Send Test Message
+            <ExternalLink size={15} /> Open Manual Send Queue
           </button>
         </div>
-      </div>
+      )}
 
       {/* TAB 1: DASHBOARD & COST TRACKING */}
       {subTab === 'dashboard' && (
@@ -548,6 +613,40 @@ export default function AdminWhatsApp({ notify }) {
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem' }}>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+                            {log.waMeUrl && (log.status === 'Pending' || log.status === 'Queued' || log.status === 'Failed') && (
+                              <a
+                                href={log.waMeUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="btn-primary"
+                                style={{ padding: '0.28rem 0.55rem', fontSize: '0.72rem' }}
+                              >
+                                <ExternalLink size={12} /> Open WhatsApp
+                              </a>
+                            )}
+                            {log.renderedPreview && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(log.renderedPreview);
+                                  notify('WhatsApp message copied!');
+                                }}
+                                className="btn-outline"
+                                style={{ padding: '0.28rem 0.5rem', fontSize: '0.72rem' }}
+                              >
+                                <Copy size={12} /> Copy
+                              </button>
+                            )}
+                            {(log.status === 'Pending' || log.status === 'Queued') && (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkSent(log)}
+                                className="btn-gold"
+                                style={{ padding: '0.28rem 0.55rem', fontSize: '0.72rem' }}
+                              >
+                                <CheckCircle2 size={12} /> Mark Sent
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
@@ -578,7 +677,7 @@ export default function AdminWhatsApp({ notify }) {
                             >
                               <Code2 size={12} /> JSON
                             </button>
-                            {log.status === 'Failed' && (
+                            {log.status === 'Failed' && settings?.sendingMode === 'auto_api' && (
                               <button
                                 type="button"
                                 onClick={() => handleRetryLog(log)}
@@ -714,6 +813,17 @@ export default function AdminWhatsApp({ notify }) {
                 >
                   <option value="0">Disabled</option>
                   <option value="1">Enabled</option>
+                </select>
+              </div>
+              <div>
+                <label style={labelStyle}>Sending Mode</label>
+                <select
+                  value={settings.sendingMode || 'manual'}
+                  onChange={(e) => setSettings({ ...settings, sendingMode: e.target.value })}
+                  style={inputStyle}
+                >
+                  <option value="manual">Manual Send (Free — Open WhatsApp / Copy)</option>
+                  <option value="auto_api">Automatic Meta Cloud API (Requires Paid Plan)</option>
                 </select>
               </div>
               <div>

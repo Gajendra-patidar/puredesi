@@ -11,9 +11,11 @@ import {
   Ban,
   CheckCircle2,
   Play,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, labelStyle } from './adminStyles';
+import ManualWhatsAppModal from './ManualWhatsAppModal';
 
 export default function AdminLoyaltyRewards({ notify }) {
   const [subTab, setSubTab] = useState('cycles'); // 'cycles' | 'rewards' | 'settings'
@@ -27,6 +29,16 @@ export default function AdminLoyaltyRewards({ notify }) {
   const [rewards, setRewards] = useState([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [waDraft, setWaDraft] = useState(null);
+
+  const handleOpenManualWhatsApp = async (cycleId) => {
+    try {
+      const res = await api.createAdminWhatsAppManualDraft({ cycleId });
+      setWaDraft(res);
+    } catch (err) {
+      notify(err.message, true);
+    }
+  };
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -268,14 +280,24 @@ export default function AdminLoyaltyRewards({ notify }) {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDownloadPdf(c._id)}
-                  className="btn-outline"
-                  style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
-                >
-                  <Download size={14} /> Thank-You QR Card PDF
-                </button>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenManualWhatsApp(c._id)}
+                    className="btn-primary"
+                    style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                  >
+                    <MessageCircle size={14} /> Send WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPdf(c._id)}
+                    className="btn-outline"
+                    style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                  >
+                    <Download size={14} /> Thank-You QR Card PDF
+                  </button>
+                </div>
               </div>
             ))
           )}
@@ -550,6 +572,14 @@ export default function AdminLoyaltyRewards({ notify }) {
             </button>
           </div>
         </form>
+      )}
+      {waDraft && (
+        <ManualWhatsAppModal
+          draft={waDraft}
+          onClose={() => setWaDraft(null)}
+          onMarkedSent={loadAll}
+          notify={notify}
+        />
       )}
     </div>
   );

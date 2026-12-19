@@ -13,10 +13,12 @@ import {
   XCircle,
   CheckCircle2,
   RefreshCw,
+  MessageCircle,
 } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, STATUS_COLORS } from './adminStyles';
 import { ShadowfaxConsole, OrderShadowfaxSection } from './ShadowfaxPanel';
+import ManualWhatsAppModal from './ManualWhatsAppModal';
 
 const INCOMING_STATUSES = new Set(['placed', 'packed', 'shipped', 'in_transit']);
 const HISTORY_STATUSES = new Set(['delivered', 'cancelled', 'returned']);
@@ -28,6 +30,19 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
   const [paymentFilter, setPaymentFilter] = useState('all');
   const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState('');
+  const [waDraft, setWaDraft] = useState(null);
+
+  const handleOpenManualWhatsApp = async (orderId) => {
+    setBusyId(orderId);
+    try {
+      const res = await api.createAdminWhatsAppManualDraft({ orderId });
+      setWaDraft(res);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setBusyId('');
+    }
+  };
 
   // Shiprocket panel state
   const [srStatus, setSrStatus] = useState(null);
@@ -647,6 +662,16 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   <button
                     type="button"
                     disabled={busyId === order._id}
+                    onClick={() => handleOpenManualWhatsApp(order._id)}
+                    className="btn-outline"
+                    style={{ padding: '0.42rem 0.78rem', fontSize: '0.76rem' }}
+                  >
+                    <MessageCircle size={13} /> WhatsApp
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busyId === order._id}
                     onClick={() => handleDeleteOrder(order)}
                     title="Delete Order"
                     style={{
@@ -665,6 +690,14 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             </div>
           );
         })
+      )}
+      {waDraft && (
+        <ManualWhatsAppModal
+          draft={waDraft}
+          onClose={() => setWaDraft(null)}
+          onMarkedSent={onRefresh}
+          notify={notify}
+        />
       )}
     </div>
   );

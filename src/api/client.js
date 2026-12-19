@@ -323,4 +323,8 @@ export const api = {
     apiRequest(`/admin/whatsapp/logs/${id}/retry`, { method: 'POST' }),
   cancelAdminWhatsAppLog: (id) =>
     apiRequest(`/admin/whatsapp/logs/${id}/cancel`, { method: 'POST' }),
+  markAdminWhatsAppLogSent: (id) =>
+    apiRequest(`/admin/whatsapp/logs/${id}/mark-sent`, { method: 'POST' }),
+  createAdminWhatsAppManualDraft: (payload) =>
+    apiRequest('/admin/whatsapp/manual-draft', { method: 'POST', body: JSON.stringify(payload) }),
 };

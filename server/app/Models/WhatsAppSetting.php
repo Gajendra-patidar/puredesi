@@ -15,6 +15,7 @@ class WhatsAppSetting extends Model
     protected $fillable = [
         'key',
         'enabled',
+        'sending_mode',
         'api_provider',
         'environment',
         'api_version',
@@ -195,6 +196,7 @@ class WhatsAppSetting extends Model
         return [
             'key' => 'main',
             'enabled' => (bool) config('services.whatsapp.enabled', false),
+            'sending_mode' => 'manual',
             'api_provider' => 'meta_cloud_api',
             'environment' => (string) config('services.whatsapp.environment', 'production'),
             'api_version' => (string) config('services.whatsapp.api_version', 'v21.0'),
@@ -310,6 +312,11 @@ class WhatsAppSetting extends Model
         return (bool) ($this->enabled || config('services.whatsapp.enabled', false));
     }
 
+    public function isManualMode(): bool
+    {
+        return ($this->sending_mode ?: 'manual') !== 'auto_api';
+    }
+
     public function hasCredentials(): bool
     {
         return $this->getEffectivePhoneNumberId() !== '' && $this->getAccessToken() !== '';
@@ -374,6 +381,7 @@ class WhatsAppSetting extends Model
 
         return array_merge($this->apiBaseAttributes(), [
             'enabled' => $this->isEnabled(),
+            'sendingMode' => $this->sending_mode ?: 'manual',
             'apiProvider' => $this->api_provider ?: 'meta_cloud_api',
             'environment' => $this->environment ?: 'production',
             'apiVersion' => $this->getEffectiveApiVersion(),

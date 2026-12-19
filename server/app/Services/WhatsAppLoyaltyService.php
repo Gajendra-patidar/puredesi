@@ -32,7 +32,11 @@ class WhatsAppLoyaltyService
         $waSettings = WhatsAppSetting::getOrCreateDefault();
         $loyaltySettings = LoyaltySetting::getOrCreateDefault();
 
-        if (! $waSettings->isEnabled() || ! $waSettings->hasCredentials() || ! $loyaltySettings->whatsapp_enabled) {
+        if (! $waSettings->isEnabled() || ! $loyaltySettings->whatsapp_enabled) {
+            return null;
+        }
+
+        if (! $waSettings->isManualMode() && ! $waSettings->hasCredentials()) {
             return null;
         }
 
@@ -118,7 +122,11 @@ class WhatsAppLoyaltyService
         $waSettings = WhatsAppSetting::getOrCreateDefault();
         $loyaltySettings = LoyaltySetting::getOrCreateDefault();
 
-        if (! $waSettings->isEnabled() || ! $waSettings->hasCredentials() || ! $loyaltySettings->whatsapp_enabled || ! $loyaltySettings->reminder_msg_enabled) {
+        if (! $waSettings->isEnabled() || ! $loyaltySettings->whatsapp_enabled || ! $loyaltySettings->reminder_msg_enabled) {
+            return null;
+        }
+
+        if (! $waSettings->isManualMode() && ! $waSettings->hasCredentials()) {
             return null;
         }
 
@@ -184,7 +192,11 @@ class WhatsAppLoyaltyService
         $waSettings = WhatsAppSetting::getOrCreateDefault();
         $loyaltySettings = LoyaltySetting::getOrCreateDefault();
 
-        if (! $waSettings->isEnabled() || ! $waSettings->hasCredentials() || ! $loyaltySettings->whatsapp_enabled || ! $loyaltySettings->reminder_msg_enabled) {
+        if (! $waSettings->isEnabled() || ! $loyaltySettings->whatsapp_enabled || ! $loyaltySettings->reminder_msg_enabled) {
+            return null;
+        }
+
+        if (! $waSettings->isManualMode() && ! $waSettings->hasCredentials()) {
             return null;
         }
 
@@ -392,6 +404,109 @@ class WhatsAppLoyaltyService
         return $log->fresh();
     }
 
+    public function markManualLogSent(WhatsAppMessageLog $log): WhatsAppMessageLog
+    {
+        if (! in_array($log->status, [WhatsAppMessageLog::STATUS_DELIVERED, WhatsAppMessageLog::STATUS_READ], true)) {
+            $log->forceFill([
+                'status' => WhatsAppMessageLog::STATUS_SENT,
+                'sent_at' => $log->sent_at ?: now(),
+                'meta_message_id' => $log->meta_message_id ?: ('manual_' . $log->id),
+                'estimated_cost' => 0,
+                'error_code' => null,
+                'error_message' => null,
+            ])->save();
+        }
+
+        return $log->fresh(['customer', 'order']);
+    }
+
+    /**
+     * Build (or retrieve) a manual click-to-chat WhatsApp draft for an Order or LoyaltyCycle.
+     *
+     * @return array{log: WhatsAppMessageLog, consentAllowed: bool, consentReason: string}
+     */
+    public function createManualDraft(
+        ?Order $order = null,
+        ?LoyaltyCycle $cycle = null,
+        ?string $customMessage = null,
+    ): array {
+        $waSettings = WhatsAppSetting::getOrCreateDefault();
+        $user = $order?->user ?? $cycle?->user;
+        $rawPhone = (string) ($order?->shipping_address['phone'] ?? $user?->normalized_phone ?? $user?->phone ?? '');
+        $phone = $this->phoneService->normalize($rawPhone, $waSettings->default_country_code ?: '91');
+
+        $customerName = trim((string) ($order?->shipping_address['fullName'] ?? $user?->name ?? 'Friend')) ?: 'Friend';
+        $rewardsUrl = $this->qrService->buildRewardsUrl($cycle?->qr_token ?? $order?->loyaltyCycle?->qr_token);
+        $shopUrl = rtrim((string) config('puredesi.client_url', config('app.url', 'https://pure-desi.com')), '/') . '/shop';
+
+        $effectiveCycle = $cycle ?? $order?->loyaltyCycle;
+        $step = (int) ($order?->loyalty_step ?? $effectiveCycle?->completed_orders_count ?? 0);
+        $reward = $effectiveCycle?->reward;
+
+        if ($customMessage !== null && trim($customMessage) !== '') {
+            $preview = trim($customMessage);
+            $messageType = 'manual_custom';
+            $templateKey = 'marketing_campaign';
+        } elseif ($order && $order->order_status !== 'delivered') {
+            $trackUrl = rtrim((string) config('puredesi.client_url', config('app.url', 'https://pure-desi.com')), '/') . '/track-order/' . $order->order_number;
+            $preview = "Hi {$customerName}! Thank you for your Pure Desi order #{$order->order_number} (Status: " . strtoupper((string) $order->order_status) . ").\n\nTrack your shipment:\n{$trackUrl}\n\nPure Desi — Asli Swad, Apno Ke Naam ❤️";
+            $messageType = 'manual_order_update';
+            $templateKey = 'order_utility_update';
+        } else {
+            $eventMap = $this->resolveMilestoneEvent(max(1, $step), max(1, (int) ($effectiveCycle?->cycle_size ?? 5)), $reward);
+            $messageType = $eventMap ? $eventMap[1] : 'first_order_delivered';
+            $templateKey = $eventMap ? $eventMap[2] : 'first_order_delivered';
+            $tpl = $waSettings->getTemplateConfig($templateKey);
+            $params = match ($templateKey) {
+                'first_order_delivered', 'fourth_order_delivered' => [$customerName, $rewardsUrl],
+                'second_order_delivered', 'third_order_delivered' => [$customerName, (string) max(1, $step), $rewardsUrl],
+                'fifth_order_reward_unlocked' => [
+                    $customerName,
+                    (string) ($reward?->reward_code ?? 'PD159'),
+                    ($reward && $reward->min_order_amount > 0) ? ('₹' . number_format((float) $reward->min_order_amount, 0)) : 'No minimum order',
+                    $reward?->expires_at?->format('d M Y') ?? 'No expiry',
+                    $shopUrl,
+                ],
+                default => [$customerName, $rewardsUrl],
+            };
+            $preview = $this->renderPreview((string) ($tpl['sampleBody'] ?? $templateKey), $params);
+        }
+
+        $tplCfg = $waSettings->getTemplateConfig($templateKey);
+        $category = strtolower((string) ($tplCfg['category'] ?? 'marketing'));
+        $consentCheck = $this->consentService->canSend($phone, $user, $category, (bool) $waSettings->consent_required);
+
+        $log = WhatsAppMessageLog::create([
+            'customer_id' => $user?->id,
+            'order_id' => $order?->id,
+            'loyalty_cycle_id' => $effectiveCycle?->id,
+            'reward_id' => $reward?->id,
+            'phone_number' => $phone,
+            'message_type' => $messageType,
+            'template_category' => $category,
+            'template_name' => (string) ($tplCfg['name'] ?? $templateKey),
+            'template_language' => (string) ($tplCfg['language'] ?? $waSettings->default_language ?: 'en'),
+            'message_payload' => [
+                'mode' => 'manual_wa_me',
+                'phone' => $phone,
+                'text' => $preview,
+            ],
+            'rendered_preview' => $preview,
+            'idempotency_key' => 'manual:' . Str::uuid(),
+            'status' => WhatsAppMessageLog::STATUS_PENDING,
+            'estimated_cost' => 0,
+            'cost_currency' => (string) ($waSettings->cost_rates['currency'] ?? 'INR'),
+            'is_test' => false,
+            'queued_at' => now(),
+        ]);
+
+        return [
+            'log' => $log->fresh(['customer', 'order']),
+            'consentAllowed' => $consentCheck['allowed'],
+            'consentReason' => $consentCheck['reason'],
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $templateCfg
      * @param  array<int, string>  $bodyParams
@@ -416,8 +531,35 @@ class WhatsAppLoyaltyService
         $templateName = (string) ($templateCfg['name'] ?? '');
         $language = (string) ($templateCfg['language'] ?? $waSettings->default_language ?: 'en');
         $category = strtolower((string) ($templateCfg['category'] ?? 'marketing'));
-        $payload = $this->cloudApi->buildTemplatePayload($phone, $templateName, $language, $bodyParams);
         $preview = $this->renderPreview((string) ($templateCfg['sampleBody'] ?? $templateName), $bodyParams);
+
+        if ($waSettings->isManualMode()) {
+            return WhatsAppMessageLog::create([
+                'customer_id' => $customerId,
+                'order_id' => $orderId,
+                'loyalty_cycle_id' => $cycleId,
+                'reward_id' => $rewardId,
+                'phone_number' => $phone,
+                'message_type' => $messageType,
+                'template_category' => $category,
+                'template_name' => $templateName,
+                'template_language' => $language,
+                'message_payload' => [
+                    'mode' => 'manual_wa_me',
+                    'phone' => $phone,
+                    'text' => $preview,
+                ],
+                'rendered_preview' => $preview,
+                'idempotency_key' => $idempotencyKey,
+                'status' => WhatsAppMessageLog::STATUS_PENDING,
+                'estimated_cost' => 0,
+                'cost_currency' => (string) ($waSettings->cost_rates['currency'] ?? 'INR'),
+                'is_test' => false,
+                'queued_at' => now(),
+            ]);
+        }
+
+        $payload = $this->cloudApi->buildTemplatePayload($phone, $templateName, $language, $bodyParams);
 
         $log = WhatsAppMessageLog::create([
             'customer_id' => $customerId,

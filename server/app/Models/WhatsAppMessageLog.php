@@ -121,6 +121,9 @@ class WhatsAppMessageLog extends Model
             'templateLanguage' => $this->template_language,
             'messagePayload' => $this->message_payload,
             'renderedPreview' => $this->rendered_preview,
+            'waMeUrl' => ($this->phone_number && $this->rendered_preview)
+                ? ('https://wa.me/' . preg_replace('/\D+/', '', (string) $this->phone_number) . '?text=' . rawurlencode((string) $this->rendered_preview))
+                : null,
             'metaMessageId' => $this->meta_message_id,
             'status' => $this->status,
             'errorCode' => $this->error_code,

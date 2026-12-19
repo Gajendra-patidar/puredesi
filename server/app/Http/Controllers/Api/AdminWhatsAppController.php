@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\LoyaltyCycle;
 use App\Models\LoyaltyReward;
+use App\Models\Order;
 use App\Models\WhatsAppConsent;
 use App\Models\WhatsAppMessageLog;
 use App\Models\WhatsAppSetting;
@@ -55,6 +56,12 @@ class AdminWhatsAppController extends Controller
 
         if ($request->has('enabled')) {
             $setting->enabled = filter_var($request->input('enabled'), FILTER_VALIDATE_BOOLEAN);
+        }
+        if ($request->filled('sendingMode')) {
+            $mode = (string) $request->input('sendingMode');
+            if (in_array($mode, ['manual', 'auto_api'], true)) {
+                $setting->sending_mode = $mode;
+            }
         }
         if ($request->filled('apiProvider')) {
             $setting->api_provider = trim((string) $request->input('apiProvider'));
@@ -270,6 +277,7 @@ class AdminWhatsAppController extends Controller
         $baseQuery = WhatsAppMessageLog::query()->where('is_test', false);
 
         $totalMessages = (clone $baseQuery)->count();
+        $pendingMessages = (clone $baseQuery)->where('status', WhatsAppMessageLog::STATUS_PENDING)->count();
         $queuedMessages = (clone $baseQuery)->whereIn('status', [WhatsAppMessageLog::STATUS_PENDING, WhatsAppMessageLog::STATUS_QUEUED])->count();
         $sentMessages = (clone $baseQuery)->where('status', WhatsAppMessageLog::STATUS_SENT)->count();
         $deliveredMessages = (clone $baseQuery)->where('status', WhatsAppMessageLog::STATUS_DELIVERED)->count();
@@ -344,6 +352,7 @@ class AdminWhatsAppController extends Controller
         return response()->json([
             'stats' => [
                 'totalMessages' => $totalMessages,
+                'pendingManualMessages' => $pendingMessages,
                 'queuedMessages' => $queuedMessages,
                 'sentMessages' => $sentMessages,
                 'deliveredMessages' => $deliveredMessages,
@@ -469,6 +478,40 @@ class AdminWhatsAppController extends Controller
             'message' => 'Pending message cancelled.',
             'log' => $updated,
         ]);
+    }
+
+    public function markSent(string $id): JsonResponse
+    {
+        $log = WhatsAppMessageLog::query()->find($id);
+        if (! $log) {
+            return response()->json(['message' => 'Message log not found'], 404);
+        }
+
+        $updated = $this->whatsAppLoyalty->markManualLogSent($log);
+
+        return response()->json([
+            'message' => 'WhatsApp message marked as manually sent.',
+            'log' => $updated,
+        ]);
+    }
+
+    public function manualDraft(Request $request): JsonResponse
+    {
+        $order = $request->filled('orderId')
+            ? Order::query()->with(['user', 'loyaltyCycle.reward'])->find($request->input('orderId'))
+            : null;
+        $cycle = $request->filled('cycleId')
+            ? LoyaltyCycle::query()->with(['user', 'reward'])->find($request->input('cycleId'))
+            : null;
+
+        if (! $order && ! $cycle) {
+            return response()->json(['message' => 'An orderId or cycleId is required to prepare a manual WhatsApp draft.'], 422);
+        }
+
+        $customMessage = $request->filled('customMessage') ? (string) $request->input('customMessage') : null;
+        $result = $this->whatsAppLoyalty->createManualDraft($order, $cycle, $customMessage);
+
+        return response()->json($result, 201);
     }
 
     private function filteredLogsQuery(Request $request)

@@ -184,6 +184,8 @@ Route::middleware('admin')->group(function (): void {
         Route::get('/logs/export', [AdminWhatsAppController::class, 'exportCsv']);
         Route::post('/logs/{id}/retry', [AdminWhatsAppController::class, 'retryLog']);
         Route::post('/logs/{id}/cancel', [AdminWhatsAppController::class, 'cancelLog']);
+        Route::post('/logs/{id}/mark-sent', [AdminWhatsAppController::class, 'markSent']);
+        Route::post('/manual-draft', [AdminWhatsAppController::class, 'manualDraft']);
     });
 
     Route::prefix('admin/loyalty')->group(function (): void {

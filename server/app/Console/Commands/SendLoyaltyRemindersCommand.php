@@ -26,7 +26,7 @@ class SendLoyaltyRemindersCommand extends Command
             return self::SUCCESS;
         }
 
-        if (! $waSettings->isEnabled() || ! $waSettings->hasCredentials()) {
+        if (! $waSettings->isEnabled() || (! $waSettings->isManualMode() && ! $waSettings->hasCredentials())) {
             $this->info('WhatsApp integration is disabled or missing credentials.');
 
             return self::SUCCESS;

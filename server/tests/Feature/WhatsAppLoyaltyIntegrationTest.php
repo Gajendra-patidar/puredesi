@@ -45,6 +45,7 @@ class WhatsAppLoyaltyIntegrationTest extends TestCase
     {
         $wa = WhatsAppSetting::getOrCreateDefault();
         $wa->enabled = true;
+        $wa->sending_mode = 'auto_api';
         $wa->phone_number_id = '109876543210987';
         $wa->business_account_id = '555444333222111';
         $wa->setAccessToken('EAATestTokenSecret123456');
@@ -831,5 +832,61 @@ class WhatsAppLoyaltyIntegrationTest extends TestCase
         $this->getJson('/api/admin/loyalty/rewards', $headers)->assertOk();
         $this->get("/api/admin/loyalty/cycles/{$cycle->id}/qr", $headers)->assertOk();
         $this->get("/api/admin/loyalty/cycles/{$cycle->id}/thank-you-card-pdf", $headers)->assertOk();
+    }
+
+    public function test_manual_whatsapp_mode_prepares_wa_me_drafts_without_auto_sending_or_api_plan(): void
+    {
+        $headers = $this->adminHeaders();
+
+        // Default sendingMode is 'manual'
+        $this->getJson('/api/admin/whatsapp/settings', $headers)
+            ->assertOk()
+            ->assertJsonPath('settings.sendingMode', 'manual');
+
+        // Enable WhatsApp in manual mode WITHOUT any Meta API credentials
+        $this->putJson('/api/admin/whatsapp/settings', [
+            'enabled' => true,
+            'sendingMode' => 'manual',
+        ], $headers)->assertOk()->assertJsonPath('settings.sendingMode', 'manual');
+
+        $this->putJson('/api/admin/loyalty/settings', [
+            'whatsappEnabled' => true,
+        ], $headers)->assertOk();
+
+        Queue::fake();
+        Http::fake();
+
+        $order = $this->createPaidOrder('manual@example.com', '9811223344', true);
+        $this->patchJson("/api/orders/{$order->id}/status", ['orderStatus' => 'delivered'], $headers)->assertOk();
+
+        // No Meta API HTTP request or queued auto-send job should fire
+        Queue::assertNothingPushed();
+        Http::assertNothingSent();
+
+        $log = WhatsAppMessageLog::query()->where('order_id', $order->id)->firstOrFail();
+        $this->assertSame('Pending', $log->status);
+        $this->assertEquals(0.0, $log->estimated_cost);
+        $this->assertStringContainsString('Hi Ananya Sharma!', (string) $log->rendered_preview);
+
+        $logsRes = $this->getJson('/api/admin/whatsapp/logs?status=Pending', $headers)
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1);
+
+        $waMeUrl = $logsRes->json('data.0.waMeUrl');
+        $this->assertStringStartsWith('https://wa.me/919811223344?text=', (string) $waMeUrl);
+
+        // Admin manually sends in WhatsApp and marks as Sent
+        $this->postJson("/api/admin/whatsapp/logs/{$log->id}/mark-sent", [], $headers)
+            ->assertOk()
+            ->assertJsonPath('log.status', 'Sent')
+            ->assertJsonPath('log.estimatedCost', 0);
+
+        // Admin can also compose a manual draft for a non-consented order with a clear consent warning
+        $noConsentOrder = $this->createPaidOrder('nocheck@example.com', '9800112233', false);
+        $this->postJson('/api/admin/whatsapp/manual-draft', [
+            'orderId' => $noConsentOrder->id,
+        ], $headers)
+            ->assertStatus(201)
+            ->assertJsonPath('consentAllowed', false);
     }
 }
