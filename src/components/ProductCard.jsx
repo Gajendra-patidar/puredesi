@@ -189,7 +189,7 @@ export default function ProductCard({ product, index = 0 }) {
         >
           <div>
             <span style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--forest-800)' }}>
-              â‚¹{current.price}
+              ₹{current.price}
             </span>
             {current.mrp > current.price && (
               <span
@@ -200,7 +200,7 @@ export default function ProductCard({ product, index = 0 }) {
                   marginLeft: '0.4rem',
                 }}
               >
-                â‚¹{current.mrp}
+                ₹{current.mrp}
               </span>
             )}
           </div>

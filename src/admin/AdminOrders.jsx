@@ -220,7 +220,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             <strong>Pickup Locations:</strong>{' '}
             {srStatus.pickupLocations
               .map((loc) => `${loc.pickupLocation} (${loc.city} - ${loc.pinCode})`)
-              .join('  ')}
+              .join(' • ')}
           </div>
         )}
 
@@ -265,7 +265,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     border: '1px solid var(--border-warm)',
                   }}
                 >
-                  <strong>{c.name}</strong>: â‚¹{c.rate} ({c.etd})
+                  <strong>{c.name}</strong>: ₹{c.rate} ({c.etd})
                 </span>
               ))
             ) : (
@@ -431,24 +431,24 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                         color: ps.text,
                       }}
                     >
-                      {order.paymentMethod?.toUpperCase()}  {order.paymentStatus}
+                      {order.paymentMethod?.toUpperCase()} • {order.paymentStatus}
                     </span>
                   </div>
 
                   <div style={{ fontSize: '0.88rem', color: 'var(--ink-900)', marginTop: '0.35rem' }}>
-                    {order.shippingAddress?.fullName}  {order.shippingAddress?.phone} {' '}
+                    {order.shippingAddress?.fullName} • {order.shippingAddress?.phone} •{' '}
                     <span style={{ color: 'var(--ink-500)' }}>{order.shippingAddress?.email}</span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
                     {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
-                    {order.shippingAddress?.pincode} {' '}
+                    {order.shippingAddress?.pincode} •{' '}
                     {new Date(order.createdAt).toLocaleString('en-IN')}
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontWeight: 700, fontSize: '1.2rem', color: 'var(--forest-800)' }}>
-                    â‚¹{order.totalAmount}
+                    ₹{order.totalAmount}
                   </div>
                   <button
                     type="button"
@@ -501,9 +501,9 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                           }}
                         >
                           <span>
-                            <strong>{item.name}</strong> ({item.size}) Ã— {item.qty}
+                            <strong>{item.name}</strong> ({item.size}) × {item.qty}
                           </span>
-                          <span style={{ fontWeight: 700 }}>â‚¹{item.price * item.qty}</span>
+                          <span style={{ fontWeight: 700 }}>₹{item.price * item.qty}</span>
                         </div>
                       ))}
                     </div>
@@ -519,9 +519,9 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                       }}
                     >
                       <span>
-                        Subtotal: â‚¹{order.subtotal}  Shipping: â‚¹{order.shippingFee}
+                        Subtotal: ₹{order.subtotal} • Shipping: ₹{order.shippingFee}
                       </span>
-                      <strong>Total: â‚¹{order.totalAmount}</strong>
+                      <strong>Total: ₹{order.totalAmount}</strong>
                     </div>
                   </div>
 
@@ -534,7 +534,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
 
                   {order.paymentInfo?.razorpayPaymentId && (
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code>  Payment:{' '}
+                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code> • Payment:{' '}
                       <code>{order.paymentInfo.razorpayPaymentId}</code>
                     </div>
                   )}

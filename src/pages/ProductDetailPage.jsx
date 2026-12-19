@@ -163,7 +163,7 @@ export default function ProductDetailPage() {
                 ({product.reviews} verified kitchen reviews)
               </span>
               <span style={{ fontSize: '0.82rem', color: '#7a192a', fontWeight: 600 }}>
-                 Batch #{product.batchNo}
+                • Batch #{product.batchNo}
               </span>
             </div>
 
@@ -194,7 +194,7 @@ export default function ProductDetailPage() {
                         fontSize: '0.88rem',
                       }}
                     >
-                      {v.size} â€” â‚¹{v.price}
+                      {v.size} — ₹{v.price}
                     </button>
                   );
                 })}
@@ -217,13 +217,13 @@ export default function ProductDetailPage() {
             >
               <div>
                 <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--forest-800)', lineHeight: 1 }}>
-                  â‚¹{currentVariant.price * qty}
+                  ₹{currentVariant.price * qty}
                 </div>
                 {currentVariant.mrp > currentVariant.price && (
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    MRP <span style={{ textDecoration: 'line-through' }}>â‚¹{currentVariant.mrp * qty}</span>{' '}
+                    MRP <span style={{ textDecoration: 'line-through' }}>₹{currentVariant.mrp * qty}</span>{' '}
                     <span style={{ color: '#9c4a2b', fontWeight: 700 }}>
-                      (Save â‚¹{(currentVariant.mrp - currentVariant.price) * qty})
+                      (Save ₹{(currentVariant.mrp - currentVariant.price) * qty})
                     </span>
                   </div>
                 )}
@@ -349,7 +349,7 @@ export default function ProductDetailPage() {
             <h2 className="section-title">Pure देसी Bilona Craft</h2>
             <p className="section-subtitle">
               From golden A2 Gir Cow Bilona Ghee to Ayurvedic Lakadong Haldi &amp; Black Pepper
-              Gheeâ€”every jar is slow-simmered and glass-packed fresh.
+              Ghee—every jar is slow-simmered and glass-packed fresh.
             </p>
           </div>
           <ProductGifShowcase />
@@ -431,11 +431,11 @@ export default function ProductDetailPage() {
                     </div>
                   )}
                   <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
-                    â€œ{rev.comment}â€
+                    “{rev.comment}”
                   </p>
                   <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                     {rev.customerName}
-                    {rev.city ? `  ${rev.city}` : ''}
+                    {rev.city ? ` • ${rev.city}` : ''}
                   </div>
                 </div>
               ))}

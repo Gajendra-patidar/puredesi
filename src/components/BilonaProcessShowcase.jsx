@@ -78,7 +78,7 @@ export default function BilonaProcessShowcase() {
                   color: 'var(--forest-800)',
                 }}
               >
-                5 AM Brahma Muhurta  Wooden <em>Madhani</em> Bilona
+                5 AM Brahma Muhurta • Wooden <em>Madhani</em> Bilona
               </div>
             </div>
 
@@ -114,7 +114,7 @@ export default function BilonaProcessShowcase() {
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      {s.step}  {s.title.split(' ')[0]}
+                      {s.step} • {s.title.split(' ')[0]}
                     </button>
                   );
                 })}

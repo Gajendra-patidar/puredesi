@@ -114,7 +114,7 @@ export default function CartDrawer() {
                 }}
               >
                 <Truck size={15} color="#b07314" />
-                <span>FREE Delivery in Indore  â‚¹{shippingFee} Shipping for Other Cities</span>
+                <span>FREE Delivery in Indore • ₹{shippingFee} Shipping for Other Cities</span>
               </div>
             </div>
 
@@ -221,7 +221,7 @@ export default function CartDrawer() {
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                             <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
-                              â‚¹{item.price * item.qty}
+                              ₹{item.price * item.qty}
                             </span>
                             <button
                               type="button"
@@ -266,7 +266,7 @@ export default function CartDrawer() {
                     }}
                   >
                     <span>Batch Savings</span>
-                    <span>-â‚¹{totalSavings}</span>
+                    <span>-₹{totalSavings}</span>
                   </div>
                 )}
                 <div
@@ -280,7 +280,7 @@ export default function CartDrawer() {
                   }}
                 >
                   <span>Subtotal</span>
-                  <span>â‚¹{subtotal}</span>
+                  <span>₹{subtotal}</span>
                 </div>
                 <button
                   type="button"
@@ -288,7 +288,7 @@ export default function CartDrawer() {
                   className="btn-primary"
                   style={{ width: '100%' }}
                 >
-                  Proceed to Checkout  â‚¹{subtotal}
+                  Proceed to Checkout • ₹{subtotal}
                 </button>
               </div>
             )}

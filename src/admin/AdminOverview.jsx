@@ -24,7 +24,7 @@ export default function AdminOverview({
   const kpis = [
     {
       label: 'Total Revenue',
-      val: `â‚¹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`,
+      val: `₹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`,
       sub: `${stats?.paidOrders || 0} Paid Orders`,
       icon: IndianRupee,
       tab: 'orders',
@@ -33,7 +33,7 @@ export default function AdminOverview({
     {
       label: 'Incoming / Total Orders',
       val: stats?.totalOrders ?? orders.length,
-      sub: `${newOrdersCount} New / To Ship  ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
+      sub: `${newOrdersCount} New / To Ship • ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
       icon: ShoppingBag,
       tab: 'orders',
       badge: newOrdersCount,
@@ -49,7 +49,7 @@ export default function AdminOverview({
     {
       label: 'Customer Inbox',
       val: newInquiriesCount,
-      sub: `${stats?.inquiryCount ?? 0} Total  ${stats?.subscriberCount ?? 0} Subscribers`,
+      sub: `${stats?.inquiryCount ?? 0} Total • ${stats?.subscriberCount ?? 0} Subscribers`,
       icon: MessageSquare,
       tab: 'inbox',
       badge: newInquiriesCount,
@@ -272,15 +272,15 @@ export default function AdminOverview({
                   >
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--forest-800)' }}>
-                        #{o.orderNumber}  {o.shippingAddress?.fullName}
+                        #{o.orderNumber} • {o.shippingAddress?.fullName}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                        {o.items?.length || 0} item(s)  {o.paymentMethod?.toUpperCase()}
+                        {o.items?.length || 0} item(s) • {o.paymentMethod?.toUpperCase()}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
-                        â‚¹{o.totalAmount}
+                        ₹{o.totalAmount}
                       </div>
                       <span
                         style={{

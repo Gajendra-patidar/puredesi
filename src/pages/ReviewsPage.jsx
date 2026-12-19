@@ -243,7 +243,7 @@ export default function ReviewsPage() {
                       style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '0.84rem' }}
                     >
                       <span style={{ width: '42px', fontWeight: 600, color: 'var(--forest-800)' }}>
-                        {star} â˜…
+                        {star} ★
                       </span>
                       <div
                         style={{
@@ -653,7 +653,7 @@ export default function ReviewsPage() {
                 )}
 
                 <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-700)', lineHeight: 1.6, flex: 1 }}>
-                  â€œ{rev.comment}â€
+                  “{rev.comment}”
                 </p>
 
                 {rev.productName && (
@@ -678,7 +678,7 @@ export default function ReviewsPage() {
                     {rev.city ? (
                       <span style={{ fontWeight: 400, color: 'var(--ink-500)' }}>
                         {' '}
-                         <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
+                        • <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
                       </span>
                     ) : null}
                   </span>

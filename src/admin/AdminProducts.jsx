@@ -11,7 +11,7 @@ function emptyProductForm(defaultCategory = 'A2 Cow Ghee') {
     category: defaultCategory,
     badge: 'Pure Bilona',
     batchNo: 'PD-2614',
-    smokePoint: '252Â°C',
+    smokePoint: '252°C',
     rating: 4.9,
     reviews: 0,
     shortDesc: '',
@@ -37,7 +37,7 @@ function productToForm(p) {
     category: p.category || 'A2 Cow Ghee',
     badge: p.badge || 'Pure Bilona',
     batchNo: p.batchNo || 'PD-2612',
-    smokePoint: p.smokePoint || '250Â°C',
+    smokePoint: p.smokePoint || '250°C',
     rating: p.rating ?? 4.9,
     reviews: p.reviews ?? 0,
     shortDesc: p.shortDesc || '',
@@ -533,7 +533,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                   <input
                     required
                     type="number"
-                    placeholder="Price â‚¹"
+                    placeholder="Price ₹"
                     value={v.price}
                     onChange={(e) => {
                       const next = [...form.variants];
@@ -545,7 +545,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                   <input
                     required
                     type="number"
-                    placeholder="MRP â‚¹"
+                    placeholder="MRP ₹"
                     value={v.mrp}
                     onChange={(e) => {
                       const next = [...form.variants];
@@ -741,8 +741,8 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {p.category}  Batch {p.batchNo} {' '}
-                    {(p.variants || []).map((v) => `${v.size}: â‚¹${v.price}`).join(' | ')}
+                    {p.category} • Batch {p.batchNo} •{' '}
+                    {(p.variants || []).map((v) => `${v.size}: ₹${v.price}`).join(' | ')}
                   </div>
                 </div>
               </div>

@@ -220,7 +220,7 @@ export function ShadowfaxConsole({ notify }) {
               }}
             >
               {rateRes.available
-                ? `Courier Charge: â‚¹${rateRes.totalCourierCharge} (Rate â‚¹${rateRes.shippingRate} + GST â‚¹${rateRes.gst}, Zone ${rateRes.zone})`
+                ? `Courier Charge: ₹${rateRes.totalCourierCharge} (Rate ₹${rateRes.shippingRate} + GST ₹${rateRes.gst}, Zone ${rateRes.zone})`
                 : `Rate Quote: ${rateRes.message}`}
             </span>
           )}
@@ -341,10 +341,10 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
           <strong>Shadowfax:</strong>{' '}
           {sfx ? (
             <span style={{ color: '#5c111e', fontWeight: 600 }}>
-              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code>  {sfx.shipmentStatus} {' '}
+              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code> • {sfx.shipmentStatus} •{' '}
               {String(sfx.paymentMode || '').toUpperCase()}
-              {sfx.paymentMode === 'cod' ? ` (COD â‚¹${sfx.codAmount})` : ''}
-              {sfx.shippingCharge != null ? `  Charge â‚¹${sfx.shippingCharge}` : ''}
+              {sfx.paymentMode === 'cod' ? ` (COD ₹${sfx.codAmount})` : ''}
+              {sfx.shippingCharge != null ? ` • Charge ₹${sfx.shippingCharge}` : ''}
             </span>
           ) : (
             <span style={{ color: 'var(--ink-500)' }}>Not booked with Shadowfax</span>
@@ -447,7 +447,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
           <div style={{ display: 'grid', gap: '0.25rem', marginTop: '0.25rem' }}>
             {details.histories.map((h, i) => (
               <div key={`${h.eventCode}-${i}`}>
-                 <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} â€”{' '}
+                • <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} —{' '}
                 {h.eventTimestamp ? new Date(h.eventTimestamp).toLocaleString('en-IN') : ''}
               </div>
             ))}
@@ -457,7 +457,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
 
       {pod?.available && (
         <div style={{ fontSize: '0.76rem', color: '#5c111e', borderTop: '1px dashed var(--border-warm)', paddingTop: '0.45rem' }}>
-          <strong>Proof of Delivery:</strong> {pod.recipient} {pod.recipientName ? `â€” ${pod.recipientName}` : ''}{' '}
+          <strong>Proof of Delivery:</strong> {pod.recipient} {pod.recipientName ? `— ${pod.recipientName}` : ''}{' '}
           {pod.recipientSignatureUrl && (
             <a href={pod.recipientSignatureUrl} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>
               View Signature

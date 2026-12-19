@@ -163,7 +163,7 @@ export default function AdminApp() {
           const title = payload?.notification?.title || payload?.data?.title || 'Pure देसी Alert';
           const body = payload?.notification?.body || payload?.data?.body || '';
           playOrderAlertChime();
-          notify(`${title}${body ? ` â€” ${body}` : ''}`);
+          notify(`${title}${body ? ` — ${body}` : ''}`);
           if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
             new Notification(title, { body, icon: '/logo.png' });
           }
@@ -493,7 +493,7 @@ export default function AdminApp() {
                 {currentItem.label}
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                {adminUser?.email || 'admin@puredesi.in'}  Live Laravel Sync
+                {adminUser?.email || 'admin@puredesi.in'} • Live Laravel Sync
               </div>
             </div>
           </div>

@@ -50,7 +50,7 @@ export default function ShopPage() {
           </h1>
           <p className="section-subtitle">
             Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive
-            ghee combosâ€”packed in eco-safe glass jars.
+            ghee combos—packed in eco-safe glass jars.
           </p>
         </div>
 

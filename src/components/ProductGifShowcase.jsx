@@ -31,7 +31,7 @@ export default function ProductGifShowcase() {
             borderRadius: '999px',
           }}
         >
-          Pure देसी  Real Bilona Ghee
+          Pure देसी • Real Bilona Ghee
         </span>
         <span
           style={{

@@ -271,7 +271,7 @@ export default function AdminWhatsApp({ notify }) {
             {settings?.enabled
               ? settings?.credentialsConfigured
                 ? `Enabled (${settings.environment})`
-                : 'Enabled â€” Missing Credentials'
+                : 'Enabled — Missing Credentials'
               : 'Integration Disabled'}
           </span>
 
@@ -512,15 +512,15 @@ export default function AdminWhatsApp({ notify }) {
                     return (
                       <tr key={log._id} style={{ borderBottom: '1px solid var(--border-warm)', verticalAlign: 'top' }}>
                         <td style={{ padding: '0.6rem 0.55rem' }}>
-                          <strong>{log.customerName || 'â€”'}</strong>
+                          <strong>{log.customerName || '—'}</strong>
                           <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>{log.customerEmail || ''}</div>
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem' }}>{log.phoneNumber}</td>
-                        <td style={{ padding: '0.6rem 0.55rem' }}>{log.orderNumber || 'â€”'}</td>
+                        <td style={{ padding: '0.6rem 0.55rem' }}>{log.orderNumber || '—'}</td>
                         <td style={{ padding: '0.6rem 0.55rem' }}>
                           <div style={{ fontWeight: 700 }}>{log.messageType}</div>
                           <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>
-                            {log.templateName || 'text'} ({log.templateLanguage})  {log.templateCategory}
+                            {log.templateName || 'text'} ({log.templateLanguage}) • {log.templateCategory}
                           </div>
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem' }}>
@@ -529,10 +529,10 @@ export default function AdminWhatsApp({ notify }) {
                           </span>
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem', maxWidth: '150px', wordBreak: 'break-all' }}>
-                          <code style={{ fontSize: '0.72rem' }}>{log.metaMessageId || 'â€”'}</code>
+                          <code style={{ fontSize: '0.72rem' }}>{log.metaMessageId || '—'}</code>
                         </td>
                         <td style={{ padding: '0.6rem 0.55rem', fontSize: '0.72rem', color: 'var(--ink-700)' }}>
-                          <div>Created: {log.createdAt ? new Date(log.createdAt).toLocaleString('en-IN') : 'â€”'}</div>
+                          <div>Created: {log.createdAt ? new Date(log.createdAt).toLocaleString('en-IN') : '—'}</div>
                           {log.sentAt && <div>Sent: {new Date(log.sentAt).toLocaleString('en-IN')}</div>}
                           {log.deliveredAt && <div>Delivered: {new Date(log.deliveredAt).toLocaleString('en-IN')}</div>}
                           {log.readAt && <div>Read: {new Date(log.readAt).toLocaleString('en-IN')}</div>}
@@ -889,7 +889,7 @@ export default function AdminWhatsApp({ notify }) {
             {/* Configurable Cost Rates */}
             <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-warm)' }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)', marginBottom: '0.6rem' }}>
-                Estimated Meta Cost Rates (Editable Rate Card â€” {settings.costRates?.currency || 'INR'})
+                Estimated Meta Cost Rates (Editable Rate Card — {settings.costRates?.currency || 'INR'})
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.75rem' }}>
                 {['marketing', 'utility', 'authentication', 'service'].map((cat) => (

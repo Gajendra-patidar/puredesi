@@ -134,7 +134,7 @@ export default function LabReportsPage() {
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>{b.name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Batch Code: <strong>{b.batchNo}</strong>  Status: Passed All 18 Purity Parameters
+                      Batch Code: <strong>{b.batchNo}</strong> • Status: Passed All 18 Purity Parameters
                     </div>
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function LabReportsPage() {
                     borderRadius: '999px',
                   }}
                 >
-                  A2A2 & RM Verified âœ“
+                  A2A2 & RM Verified ✓
                 </span>
               </div>
             ))}

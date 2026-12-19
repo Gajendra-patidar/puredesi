@@ -83,11 +83,11 @@
     <table class="table">
       <tr>
         <td style="width: 64%; vertical-align: top; padding-right: 12px;">
-          <div class="eyebrow">Pure Desi  Loyalty Rewards</div>
+          <div class="eyebrow">Pure Desi • Loyalty Rewards</div>
           <h1>Thank You, {{ $customerName }}!</h1>
           <p>
             Every Pure Desi Bilona Ghee jar brings your kitchen closer to our
-            <strong>â‚¹{{ number_format($settings->reward_amount, 0) }} Loyalty Reward</strong>.
+            <strong>₹{{ number_format($settings->reward_amount, 0) }} Loyalty Reward</strong>.
             Complete {{ $cycle->cycle_size }} eligible delivered orders to unlock your reward coupon!
           </p>
           <div class="circles">
@@ -100,7 +100,7 @@
           </p>
           <div class="footer">
             Scan the QR code to verify your account &amp; track your My Rewards progress.<br />
-            Pure Desi â€” Asli Swad, Apno Ke Naam  https://pure-desi.com
+            Pure Desi — Asli Swad, Apno Ke Naam • https://pure-desi.com
           </div>
         </td>
         <td style="width: 36%; vertical-align: middle;">

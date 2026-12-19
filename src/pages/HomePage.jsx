@@ -291,8 +291,8 @@ export default function HomePage() {
             <span className="eyebrow">Texture You Can Feel</span>
             <h2 className="section-title">From Glass Jar to Brass Spoon</h2>
             <p className="section-subtitle" style={{ marginBottom: '1.75rem' }}>
-              True Bilona ghee isnâ€™t flat or waxy. When your spoon dips into a jar of Pure देसी,
-              youâ€™ll see golden <em>danedar</em> (granular) crystals that melt instantly on your
+              True Bilona ghee isn’t flat or waxy. When your spoon dips into a jar of Pure देसी,
+              you’ll see golden <em>danedar</em> (granular) crystals that melt instantly on your
               palate and release a warm, toasted-nut aroma.
             </p>
 
@@ -300,7 +300,7 @@ export default function HomePage() {
               {[
                 {
                   icon: <Flame size={19} color="#c88a1e" />,
-                  title: '252Â°C High Smoke Point',
+                  title: '252°C High Smoke Point',
                   desc: 'Safe for Indian tadka, roasting & deep frying without oxidizing.',
                 },
                 {
@@ -311,7 +311,7 @@ export default function HomePage() {
                 {
                   icon: <Award size={19} color="#9c4a2b" />,
                   title: 'Zero Cream Shortcut',
-                  desc: 'Never made from industrial milk creamâ€”only whole cultured butter.',
+                  desc: 'Never made from industrial milk cream—only whole cultured butter.',
                 },
                 {
                   icon: <Leaf size={19} color="#7a192a" />,
@@ -428,7 +428,7 @@ export default function HomePage() {
                   )}
 
                   <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
-                    â€œ{rev.comment}â€
+                    “{rev.comment}”
                   </p>
 
                   <div
@@ -443,7 +443,7 @@ export default function HomePage() {
                   >
                     <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                       {rev.customerName}
-                      {rev.city ? `  ${rev.city}` : ''}
+                      {rev.city ? ` • ${rev.city}` : ''}
                     </span>
                     {rev.productName && (
                       <span style={{ color: 'var(--gold-600)', fontWeight: 600 }}>{rev.productName}</span>

@@ -320,15 +320,15 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <strong>Payment:</strong>{' '}
-                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()})  ${
+                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) • ${
                   confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
                 }`}
               </div>
               <div>
-                <strong>Total Paid / Due:</strong> â‚¹{confirmedOrder.totalAmount}
+                <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
                 {Number(confirmedOrder.discountAmount || 0) > 0 && (
                   <span style={{ color: '#7a192a', fontWeight: 700, marginLeft: '0.5rem' }}>
-                    (Saved â‚¹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
+                    (Saved ₹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
                   </span>
                 )}
               </div>
@@ -590,10 +590,10 @@ export default function CheckoutPage() {
                     <div>
                       <div style={{ fontWeight: 600, color: 'var(--forest-800)' }}>{item.name}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
-                        {item.size} Ã— {item.qty}
+                        {item.size} × {item.qty}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700 }}>â‚¹{item.price * item.qty}</div>
+                    <div style={{ fontWeight: 700 }}>₹{item.price * item.qty}</div>
                   </div>
                 ))}
               </div>
@@ -637,7 +637,7 @@ export default function CheckoutPage() {
                       }}
                     >
                       <span>
-                        {appliedCoupon.code} applied (-â‚¹{appliedCoupon.discountAmount})
+                        {appliedCoupon.code} applied (-₹{appliedCoupon.discountAmount})
                       </span>
                       <button
                         type="button"
@@ -677,18 +677,18 @@ export default function CheckoutPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Subtotal</span>
-                  <span>â‚¹{subtotal}</span>
+                  <span>₹{subtotal}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Shiprocket Glass-Safe Shipping</span>
                   <span style={{ color: shippingFee === 0 ? '#7a192a' : 'inherit', fontWeight: 600 }}>
-                    {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `â‚¹${shippingFee}`}
+                    {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `₹${shippingFee}`}
                   </span>
                 </div>
                 {discountAmount > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7a192a', fontWeight: 700 }}>
                     <span>Loyalty Reward ({appliedCoupon?.code})</span>
-                    <span>-â‚¹{discountAmount}</span>
+                    <span>-₹{discountAmount}</span>
                   </div>
                 )}
                 <div
@@ -703,7 +703,7 @@ export default function CheckoutPage() {
                   }}
                 >
                   <span>Total</span>
-                  <span>â‚¹{totalAmount}</span>
+                  <span>₹{totalAmount}</span>
                 </div>
               </div>
 
@@ -733,7 +733,7 @@ export default function CheckoutPage() {
                     Yes, send me order updates and Pure Desi Loyalty Rewards notifications on WhatsApp.
                   </div>
                   <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    Optional. Track your 5-step â‚¹159 reward progress on WhatsApp. Reply STOP anytime or manage preferences in My Rewards.
+                    Optional. Track your 5-step ₹159 reward progress on WhatsApp. Reply STOP anytime or manage preferences in My Rewards.
                   </div>
                 </div>
               </label>
@@ -788,7 +788,7 @@ export default function CheckoutPage() {
                 <Lock size={16} />
                 {submitting
                   ? 'Processing Order...'
-                  : `Pay â‚¹${totalAmount} with Razorpay`}
+                  : `Pay ₹${totalAmount} with Razorpay`}
               </button>
 
               <div
@@ -803,7 +803,7 @@ export default function CheckoutPage() {
                 }}
               >
                 <ShieldCheck size={15} color="#5c111e" />
-                <span>256-bit Encrypted  Shiprocket Tracked Delivery</span>
+                <span>256-bit Encrypted • Shiprocket Tracked Delivery</span>
               </div>
             </div>
           </form>
@@ -846,7 +846,7 @@ export default function CheckoutPage() {
                   Razorpay Test Checkout (Sandbox Mode)
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 700, marginTop: '0.2rem' }}>
-                  Pure देसी  â‚¹{sandboxModal.order.totalAmount}
+                  Pure देसी • ₹{sandboxModal.order.totalAmount}
                 </div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
                   Order #{sandboxModal.order.orderNumber}

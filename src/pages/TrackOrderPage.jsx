@@ -240,7 +240,7 @@ export default function TrackOrderPage() {
                 </div>
                 {result.order.shadowfaxShipment?.awbNumber && (
                   <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: '0.15rem' }}>
-                    Courier: <strong>Shadowfax</strong>  Status:{' '}
+                    Courier: <strong>Shadowfax</strong> • Status:{' '}
                     <strong>{result.shadowfaxTracking?.statusDisplay || result.order.shadowfaxShipment.shipmentStatus}</strong>
                   </div>
                 )}
@@ -248,7 +248,7 @@ export default function TrackOrderPage() {
               <div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Payable / Paid</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
-                  â‚¹{result.order.totalAmount}
+                  ₹{result.order.totalAmount}
                 </div>
               </div>
             </div>
@@ -382,9 +382,9 @@ export default function TrackOrderPage() {
                 {result.order.items.map((item, idx) => (
                   <div key={`${item.productId || idx}-${item.size || idx}`} style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>
-                      {item.name} ({item.size}) Ã— {item.qty}
+                      {item.name} ({item.size}) × {item.qty}
                     </span>
-                    <strong>â‚¹{(item.price || 0) * (item.qty || 1)}</strong>
+                    <strong>₹{(item.price || 0) * (item.qty || 1)}</strong>
                   </div>
                 ))}
               </div>
@@ -520,7 +520,7 @@ export default function TrackOrderPage() {
                             year: 'numeric',
                           })
                         : ''}{' '}
-                       {ord.items?.length || 0} item(s)  <strong>â‚¹{ord.totalAmount}</strong>
+                      • {ord.items?.length || 0} item(s) • <strong>₹{ord.totalAmount}</strong>
                     </div>
                   </div>
 

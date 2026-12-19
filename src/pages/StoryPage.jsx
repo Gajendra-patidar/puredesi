@@ -7,7 +7,7 @@ const COMPARISON = [
   { feature: 'Raw Material', pureDesi: 'Whole Cultured A2 Curd (Dahi)', commercial: 'Skimmed Milk Cream / Malai' },
   { feature: 'Churning Method', pureDesi: 'Bi-directional Wooden Bilona', commercial: 'High-speed Industrial Centrifuges' },
   { feature: 'Simmering Fuel', pureDesi: 'Slow Earthen Chulha Flame', commercial: 'High-heat Steam Boilers' },
-  { feature: 'Milk-to-Ghee Ratio', pureDesi: '30 Litres A2 Milk = 1 Litre Ghee', commercial: '16â€“18 Litres = 1 Litre' },
+  { feature: 'Milk-to-Ghee Ratio', pureDesi: '30 Litres A2 Milk = 1 Litre Ghee', commercial: '16–18 Litres = 1 Litre' },
   { feature: 'Packaging', pureDesi: 'UV-Safe Reusable Glass Jars', commercial: 'Plastic Tubs / Tin Cans' },
 ];
 
@@ -30,7 +30,7 @@ export default function StoryPage() {
           </h1>
           <p className="section-subtitle" style={{ maxWidth: '680px' }}>
             At <strong>Pure देसी</strong>, we revived the ancient Ayurvedic <em>Bilona</em> method
-            to honor both our indigenous Gir cows and your familyâ€™s gut health.
+            to honor both our indigenous Gir cows and your family’s gut health.
           </p>
         </div>
 
