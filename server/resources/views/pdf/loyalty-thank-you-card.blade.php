@@ -7,7 +7,7 @@
     body {
       font-family: DejaVu Sans, sans-serif;
       background: #fbf7ee;
-      color: #143d29;
+      color: #5c111e;
       margin: 0;
       padding: 0;
     }
@@ -27,7 +27,7 @@
     h1 {
       font-size: 18px;
       margin: 4px 0 6px;
-      color: #143d29;
+      color: #5c111e;
     }
     p {
       font-size: 10px;
@@ -55,9 +55,9 @@
       margin-right: 6px;
     }
     .filled {
-      background: #143d29;
+      background: #5c111e;
       color: #f6dfad;
-      border: 1px solid #143d29;
+      border: 1px solid #5c111e;
     }
     .empty {
       background: #f3ead8;
@@ -83,11 +83,11 @@
     <table class="table">
       <tr>
         <td style="width: 64%; vertical-align: top; padding-right: 12px;">
-          <div class="eyebrow">Pure Desi • Loyalty Rewards</div>
+          <div class="eyebrow">Pure Desi â€¢ Loyalty Rewards</div>
           <h1>Thank You, {{ $customerName }}!</h1>
           <p>
             Every Pure Desi Bilona Ghee jar brings your kitchen closer to our
-            <strong>₹{{ number_format($settings->reward_amount, 0) }} Loyalty Reward</strong>.
+            <strong>â‚¹{{ number_format($settings->reward_amount, 0) }} Loyalty Reward</strong>.
             Complete {{ $cycle->cycle_size }} eligible delivered orders to unlock your reward coupon!
           </p>
           <div class="circles">
@@ -95,18 +95,18 @@
               <span class="circle {{ $i <= $cycle->completed_orders_count ? 'filled' : 'empty' }}">{{ $i }}</span>
             @endfor
           </div>
-          <p style="font-size: 9px; color: #143d29;">
+          <p style="font-size: 9px; color: #5c111e;">
             <strong>Current Progress:</strong> {{ $cycle->completed_orders_count }}/{{ $cycle->cycle_size }} Orders (Cycle #{{ $cycle->cycle_number }})
           </p>
           <div class="footer">
             Scan the QR code to verify your account &amp; track your My Rewards progress.<br />
-            Pure Desi — Asli Swad, Apno Ke Naam • https://pure-desi.com
+            Pure Desi â€” Asli Swad, Apno Ke Naam â€¢ https://pure-desi.com
           </div>
         </td>
         <td style="width: 36%; vertical-align: middle;">
           <div class="qr-box">
             <img src="{{ $qrDataUri }}" alt="My Rewards QR" style="width: 110px; height: 110px;" />
-            <div style="font-size: 8px; font-weight: bold; color: #143d29; margin-top: 4px;">
+            <div style="font-size: 8px; font-weight: bold; color: #5c111e; margin-top: 4px;">
               Scan for My Rewards
             </div>
           </div>

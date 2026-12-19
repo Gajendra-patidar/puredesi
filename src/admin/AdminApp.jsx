@@ -160,10 +160,10 @@ export default function AdminApp() {
           setPushActive(true);
         }
         unsubForeground = await subscribeForegroundMessages((payload) => {
-          const title = payload?.notification?.title || payload?.data?.title || 'Pure देसी Alert';
+          const title = payload?.notification?.title || payload?.data?.title || 'Pure à¤¦à¥‡à¤¸à¥€ Alert';
           const body = payload?.notification?.body || payload?.data?.body || '';
           playOrderAlertChime();
-          notify(`${title}${body ? ` — ${body}` : ''}`);
+          notify(`${title}${body ? ` â€” ${body}` : ''}`);
           if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
             new Notification(title, { body, icon: '/logo.png' });
           }
@@ -315,7 +315,7 @@ export default function AdminApp() {
             marginBottom: '0.6rem',
           }}
         >
-          <img src="/logo.png" alt="Pure देसी" style={{ height: '38px', width: 'auto' }} />
+          <img src="/logo.png" alt="Pure à¤¦à¥‡à¤¸à¥€" style={{ height: '38px', width: 'auto' }} />
         </div>
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#e5a93b', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           Admin Control Center
@@ -357,7 +357,7 @@ export default function AdminApp() {
                     padding: '0 6px',
                     borderRadius: '999px',
                     background: '#e5a93b',
-                    color: '#0e2c1d',
+                    color: '#3d0b14',
                     fontSize: '0.72rem',
                     fontWeight: 800,
                     display: 'inline-flex',
@@ -493,7 +493,7 @@ export default function AdminApp() {
                 {currentItem.label}
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                {adminUser?.email || 'admin@puredesi.in'} • Live Laravel Sync
+                {adminUser?.email || 'admin@puredesi.in'} â€¢ Live Laravel Sync
               </div>
             </div>
           </div>
@@ -532,7 +532,7 @@ export default function AdminApp() {
                 zIndex: 120,
                 padding: '0.78rem 1.2rem',
                 borderRadius: '12px',
-                background: toast.isError ? '#9c2b2b' : '#143d29',
+                background: toast.isError ? '#9c2b2b' : '#5c111e',
                 color: '#fff',
                 fontWeight: 600,
                 fontSize: '0.86rem',

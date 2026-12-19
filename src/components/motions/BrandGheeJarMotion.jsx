@@ -41,7 +41,7 @@ export default function BrandGheeJarMotion() {
           background: 'linear-gradient(165deg, rgba(255,253,248,0.92), rgba(243,234,216,0.8))',
           backdropFilter: 'blur(10px)',
           border: '1px solid rgba(200,138,30,0.32)',
-          boxShadow: '0 24px 55px -16px rgba(20, 61, 41, 0.2)',
+          boxShadow: '0 24px 55px -16px rgba(92, 17, 30, 0.2)',
           padding: '1.45rem',
           overflow: 'hidden',
         }}
@@ -61,19 +61,19 @@ export default function BrandGheeJarMotion() {
               fontWeight: 700,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
-              color: '#143d29',
-              background: 'rgba(20, 61, 41, 0.09)',
+              color: '#5c111e',
+              background: 'rgba(92, 17, 30, 0.09)',
               padding: '0.3rem 0.75rem',
               borderRadius: '999px',
             }}
           >
-            Pure देसी • Bilona Jar
+            Pure à¤¦à¥‡à¤¸à¥€ â€¢ Bilona Jar
           </span>
           <span
             style={{
               fontSize: '0.75rem',
               fontWeight: 600,
-              color: '#143d29',
+              color: '#5c111e',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.3rem',
@@ -120,7 +120,7 @@ export default function BrandGheeJarMotion() {
               border: '1.5px solid #c88a1e',
               borderRadius: '14px',
               padding: '0.35rem 0.85rem',
-              boxShadow: '0 8px 20px rgba(20, 61, 41, 0.22)',
+              boxShadow: '0 8px 20px rgba(92, 17, 30, 0.22)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -129,7 +129,7 @@ export default function BrandGheeJarMotion() {
           >
             <img
               src="/logo.png"
-              alt="Pure देसी"
+              alt="Pure à¤¦à¥‡à¤¸à¥€"
               style={{ height: '34px', width: 'auto', objectFit: 'contain' }}
             />
             <span
@@ -137,7 +137,7 @@ export default function BrandGheeJarMotion() {
                 fontSize: '0.58rem',
                 fontWeight: 700,
                 letterSpacing: '0.14em',
-                color: '#143d29',
+                color: '#5c111e',
                 textTransform: 'uppercase',
                 marginTop: '1px',
               }}
@@ -160,11 +160,11 @@ export default function BrandGheeJarMotion() {
           }}
         >
           <div>
-            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#143d29' }}>
+            <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#5c111e' }}>
               Pure A2 Gir Cow Bilona Ghee
             </div>
             <div style={{ fontSize: '0.76rem', color: '#6e6659' }}>
-              Danedar Glass Jar • Small-Batch Dawn Harvest
+              Danedar Glass Jar â€¢ Small-Batch Dawn Harvest
             </div>
           </div>
           <Link

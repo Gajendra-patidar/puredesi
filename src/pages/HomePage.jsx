@@ -203,7 +203,7 @@ export default function HomePage() {
           >
             <div>
               <span className="eyebrow">Small-Batch Farm Harvest</span>
-              <h2 className="section-title">Pure देसी Ghee Collection</h2>
+              <h2 className="section-title">Pure à¤¦à¥‡à¤¸à¥€ Ghee Collection</h2>
               <p className="section-subtitle">
                 Every jar is slow-simmered in small batches, lab-verified for A2 purity, and sealed
                 in glass to preserve its nutty danedar aroma.
@@ -291,8 +291,8 @@ export default function HomePage() {
             <span className="eyebrow">Texture You Can Feel</span>
             <h2 className="section-title">From Glass Jar to Brass Spoon</h2>
             <p className="section-subtitle" style={{ marginBottom: '1.75rem' }}>
-              True Bilona ghee isn’t flat or waxy. When your spoon dips into a jar of Pure देसी,
-              you’ll see golden <em>danedar</em> (granular) crystals that melt instantly on your
+              True Bilona ghee isnâ€™t flat or waxy. When your spoon dips into a jar of Pure à¤¦à¥‡à¤¸à¥€,
+              youâ€™ll see golden <em>danedar</em> (granular) crystals that melt instantly on your
               palate and release a warm, toasted-nut aroma.
             </p>
 
@@ -300,21 +300,21 @@ export default function HomePage() {
               {[
                 {
                   icon: <Flame size={19} color="#c88a1e" />,
-                  title: '252°C High Smoke Point',
+                  title: '252Â°C High Smoke Point',
                   desc: 'Safe for Indian tadka, roasting & deep frying without oxidizing.',
                 },
                 {
-                  icon: <ShieldCheck size={19} color="#143d29" />,
+                  icon: <ShieldCheck size={19} color="#5c111e" />,
                   title: 'Butyric Acid & CLA',
                   desc: 'Cultured curd churning naturally boosts gut-healing short-chain fats.',
                 },
                 {
                   icon: <Award size={19} color="#9c4a2b" />,
                   title: 'Zero Cream Shortcut',
-                  desc: 'Never made from industrial milk cream—only whole cultured butter.',
+                  desc: 'Never made from industrial milk creamâ€”only whole cultured butter.',
                 },
                 {
-                  icon: <Leaf size={19} color="#1e5439" />,
+                  icon: <Leaf size={19} color="#7a192a" />,
                   title: 'Glass Jar Packed',
                   desc: 'Preserves aroma & purity with zero microplastic leaching.',
                 },
@@ -413,7 +413,7 @@ export default function HomePage() {
                           padding: '0.2rem 0.55rem',
                           borderRadius: '999px',
                           background: '#e7f4ec',
-                          color: '#143d29',
+                          color: '#5c111e',
                         }}
                       >
                         Verified Purchase
@@ -428,7 +428,7 @@ export default function HomePage() {
                   )}
 
                   <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
-                    “{rev.comment}”
+                    â€œ{rev.comment}â€
                   </p>
 
                   <div
@@ -443,7 +443,7 @@ export default function HomePage() {
                   >
                     <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                       {rev.customerName}
-                      {rev.city ? ` • ${rev.city}` : ''}
+                      {rev.city ? ` â€¢ ${rev.city}` : ''}
                     </span>
                     {rev.productName && (
                       <span style={{ color: 'var(--gold-600)', fontWeight: 600 }}>{rev.productName}</span>
@@ -468,7 +468,7 @@ export default function HomePage() {
             >
               <div>
                 <div style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--forest-800)' }}>
-                  Ordered Pure देसी recently?
+                  Ordered Pure à¤¦à¥‡à¤¸à¥€ recently?
                 </div>
                 <div style={{ fontSize: '0.9rem', color: 'var(--ink-700)', marginTop: '0.25rem' }}>
                   Share your experience with our A2 Gir Cow Bilona Ghee and help fellow families.
@@ -513,7 +513,7 @@ export default function HomePage() {
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(90deg, rgba(14,44,29,0.9) 0%, rgba(14,44,29,0.65) 55%, rgba(14,44,29,0.2) 100%)',
+                  'linear-gradient(90deg, rgba(61, 11, 20,0.9) 0%, rgba(61, 11, 20,0.65) 55%, rgba(61, 11, 20,0.2) 100%)',
               }}
             />
             <div style={{ position: 'relative', zIndex: 2, padding: '3rem', maxWidth: '580px', color: '#fbf7ee' }}>

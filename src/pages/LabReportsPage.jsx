@@ -32,7 +32,7 @@ export default function LabReportsPage() {
             NABL Lab-Tested Purity Reports
           </h1>
           <p className="section-subtitle">
-            Every Pure देसी batch is independently tested for Reichert-Meissl value, A2A2 genetics,
+            Every Pure à¤¦à¥‡à¤¸à¥€ batch is independently tested for Reichert-Meissl value, A2A2 genetics,
             and zero adulteration before a single glass jar is sealed.
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function LabReportsPage() {
                 border: '1px solid var(--border-warm)',
               }}
             >
-              <ShieldCheck size={20} color="#143d29" style={{ marginBottom: '0.5rem' }} />
+              <ShieldCheck size={20} color="#5c111e" style={{ marginBottom: '0.5rem' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', fontWeight: 600 }}>{m.test}</div>
               <div style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--forest-800)', margin: '0.25rem 0' }}>
                 {m.result}
@@ -130,11 +130,11 @@ export default function LabReportsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-                  <FileCheck2 size={22} color="#1e5439" />
+                  <FileCheck2 size={22} color="#7a192a" />
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>{b.name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Batch Code: <strong>{b.batchNo}</strong> • Status: Passed All 18 Purity Parameters
+                      Batch Code: <strong>{b.batchNo}</strong> â€¢ Status: Passed All 18 Purity Parameters
                     </div>
                   </div>
                 </div>
@@ -142,13 +142,13 @@ export default function LabReportsPage() {
                   style={{
                     fontSize: '0.76rem',
                     fontWeight: 700,
-                    color: '#143d29',
-                    background: '#e3efe8',
+                    color: '#5c111e',
+                    background: '#f6e8ea',
                     padding: '0.35rem 0.8rem',
                     borderRadius: '999px',
                   }}
                 >
-                  A2A2 & RM Verified ✓
+                  A2A2 & RM Verified âœ“
                 </span>
               </div>
             ))}

@@ -164,8 +164,8 @@ export default function MyRewardsPage() {
       style={{ paddingTop: '2.8rem' }}
     >
       <SeoHead
-        title="My Rewards — 5-Step Loyalty Program"
-        description="Track your 5-step Pure Desi Loyalty Rewards progress, unlock ₹159 OFF coupons, and manage WhatsApp notifications."
+        title="My Rewards â€” 5-Step Loyalty Program"
+        description="Track your 5-step Pure Desi Loyalty Rewards progress, unlock â‚¹159 OFF coupons, and manage WhatsApp notifications."
         path="/my-rewards"
       />
 
@@ -174,7 +174,7 @@ export default function MyRewardsPage() {
           <span className="eyebrow">Pure Desi Loyalty Rewards</span>
           <h1 className="section-title">My Rewards &amp; 5-Step Journey</h1>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Complete 5 eligible delivered Pure Desi orders to unlock a ₹{program?.rewardAmount || 159} reward coupon for your next order.
+            Complete 5 eligible delivered Pure Desi orders to unlock a â‚¹{program?.rewardAmount || 159} reward coupon for your next order.
           </p>
         </div>
 
@@ -197,7 +197,7 @@ export default function MyRewardsPage() {
                   padding: '0.85rem 1rem',
                   borderRadius: '14px',
                   background: '#e7f4ec',
-                  color: '#143d29',
+                  color: '#5c111e',
                   fontSize: '0.85rem',
                   fontWeight: 600,
                   display: 'flex',
@@ -213,7 +213,7 @@ export default function MyRewardsPage() {
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.5rem' }}>
-              <ShieldCheck size={20} color="#143d29" />
+              <ShieldCheck size={20} color="#5c111e" />
               <h2 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--forest-800)' }}>
                 Verify Your Account
               </h2>
@@ -233,8 +233,8 @@ export default function MyRewardsPage() {
                   flex: 1,
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: authMode === 'order' ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
-                  background: authMode === 'order' ? '#143d29' : 'var(--bg-ivory)',
+                  border: authMode === 'order' ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
+                  background: authMode === 'order' ? '#5c111e' : 'var(--bg-ivory)',
                   color: authMode === 'order' ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -256,8 +256,8 @@ export default function MyRewardsPage() {
                   flex: 1,
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: authMode === 'otp' ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
-                  background: authMode === 'otp' ? '#143d29' : 'var(--bg-ivory)',
+                  border: authMode === 'otp' ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
+                  background: authMode === 'otp' ? '#5c111e' : 'var(--bg-ivory)',
                   color: authMode === 'otp' ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -293,7 +293,7 @@ export default function MyRewardsPage() {
                   padding: '0.75rem 1rem',
                   borderRadius: '12px',
                   background: '#e7f4ec',
-                  color: '#143d29',
+                  color: '#5c111e',
                   fontSize: '0.84rem',
                   marginBottom: '1rem',
                   fontWeight: 600,
@@ -386,7 +386,7 @@ export default function MyRewardsPage() {
                   Namaste, {data?.customer?.name || 'Pure Desi Patron'}
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--ink-500)' }}>
-                  {data?.customer?.email} {whatsapp?.phoneNumber ? `• ${whatsapp.phoneNumber}` : ''} • Total Eligible Orders:{' '}
+                  {data?.customer?.email} {whatsapp?.phoneNumber ? `â€¢ ${whatsapp.phoneNumber}` : ''} â€¢ Total Eligible Orders:{' '}
                   <strong>{data?.eligibleOrdersCount ?? 0}</strong>
                 </div>
               </div>
@@ -406,7 +406,7 @@ export default function MyRewardsPage() {
               </div>
             )}
             {statusMsg && (
-              <div style={{ padding: '0.85rem 1.1rem', borderRadius: '14px', background: '#e7f4ec', color: '#143d29', fontWeight: 600, fontSize: '0.88rem' }}>
+              <div style={{ padding: '0.85rem 1.1rem', borderRadius: '14px', background: '#e7f4ec', color: '#5c111e', fontWeight: 600, fontSize: '0.88rem' }}>
                 {statusMsg}
               </div>
             )}
@@ -416,7 +416,7 @@ export default function MyRewardsPage() {
               style={{
                 padding: '2rem',
                 borderRadius: '26px',
-                background: 'linear-gradient(135deg, #0e2c1d 0%, #143d29 100%)',
+                background: 'linear-gradient(135deg, #3d0b14 0%, #5c111e 100%)',
                 color: '#fbf7ee',
                 boxShadow: 'var(--shadow-soft)',
               }}
@@ -424,7 +424,7 @@ export default function MyRewardsPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1.4rem' }}>
                 <div>
                   <div style={{ fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#e5a93b' }}>
-                    Cycle #{cycle?.cycleNumber || 1} • {cycle?.status === 'unlocked' ? 'Reward Unlocked!' : 'Active Progress'}
+                    Cycle #{cycle?.cycleNumber || 1} â€¢ {cycle?.status === 'unlocked' ? 'Reward Unlocked!' : 'Active Progress'}
                   </div>
                   <h2 style={{ margin: '0.25rem 0 0', fontSize: '1.85rem', color: '#fbf7ee' }}>
                     {completedCount} of {cycleSize} Orders Completed
@@ -443,7 +443,7 @@ export default function MyRewardsPage() {
                     Cycle Reward
                   </div>
                   <div className="font-serif" style={{ fontSize: '1.7rem', fontWeight: 700, color: '#e5a93b', lineHeight: 1.1 }}>
-                    ₹{program?.rewardAmount || 159} OFF
+                    â‚¹{program?.rewardAmount || 159} OFF
                   </div>
                 </div>
               </div>
@@ -484,7 +484,7 @@ export default function MyRewardsPage() {
                             ? 'linear-gradient(135deg, #e5a93b, #c88a1e)'
                             : 'rgba(255,255,255,0.08)',
                           border: filled ? '2px solid #f6dfad' : '2px dashed rgba(246,223,173,0.35)',
-                          color: filled ? '#0e2c1d' : '#f6dfad',
+                          color: filled ? '#3d0b14' : '#f6dfad',
                           fontWeight: 800,
                           fontSize: '1.1rem',
                           boxShadow: filled ? '0 8px 20px rgba(229,169,59,0.3)' : 'none',
@@ -517,7 +517,7 @@ export default function MyRewardsPage() {
                   {remainingOrders > 0 ? (
                     <>
                       Complete <strong>{remainingOrders}</strong> more eligible delivered{' '}
-                      {remainingOrders === 1 ? 'order' : 'orders'} to unlock ₹{program?.rewardAmount || 159} OFF!
+                      {remainingOrders === 1 ? 'order' : 'orders'} to unlock â‚¹{program?.rewardAmount || 159} OFF!
                     </>
                   ) : (
                     <>
@@ -556,7 +556,7 @@ export default function MyRewardsPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--forest-800)', fontWeight: 700, fontSize: '1.15rem' }}>
                     <Gift size={20} color="#c88a1e" />
-                    <span>{activeReward ? 'Your Unlocked ₹' + activeReward.rewardAmount + ' Reward' : 'Reward Status'}</span>
+                    <span>{activeReward ? 'Your Unlocked â‚¹' + activeReward.rewardAmount + ' Reward' : 'Reward Status'}</span>
                   </div>
 
                   {activeReward ? (
@@ -588,11 +588,11 @@ export default function MyRewardsPage() {
                       </div>
                       <div style={{ marginTop: '0.8rem', fontSize: '0.85rem', color: 'var(--ink-700)', display: 'grid', gap: '0.25rem' }}>
                         <div>
-                          <strong>Reward Amount:</strong> ₹{activeReward.rewardAmount} OFF
+                          <strong>Reward Amount:</strong> â‚¹{activeReward.rewardAmount} OFF
                         </div>
                         <div>
                           <strong>Minimum Order:</strong>{' '}
-                          {activeReward.minOrderAmount > 0 ? `₹${activeReward.minOrderAmount}` : 'No minimum order'}
+                          {activeReward.minOrderAmount > 0 ? `â‚¹${activeReward.minOrderAmount}` : 'No minimum order'}
                         </div>
                         <div>
                           <strong>Valid Until:</strong>{' '}
@@ -609,7 +609,7 @@ export default function MyRewardsPage() {
                   ) : (
                     <p style={{ color: 'var(--ink-700)', fontSize: '0.9rem', marginTop: '0.75rem' }}>
                       You currently have <strong>{remainingOrders}</strong> eligible delivered{' '}
-                      {remainingOrders === 1 ? 'order' : 'orders'} remaining in Cycle #{cycle?.cycleNumber || 1} before your ₹{program?.rewardAmount || 159} reward unlocks.
+                      {remainingOrders === 1 ? 'order' : 'orders'} remaining in Cycle #{cycle?.cycleNumber || 1} before your â‚¹{program?.rewardAmount || 159} reward unlocks.
                     </p>
                   )}
                 </div>
@@ -635,7 +635,7 @@ export default function MyRewardsPage() {
                 }}
               >
                 <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <QrCode size={18} color="#143d29" /> Your Loyalty Card QR
+                  <QrCode size={18} color="#5c111e" /> Your Loyalty Card QR
                 </div>
                 {cycle?.qrSvg && (
                   <div
@@ -669,7 +669,7 @@ export default function MyRewardsPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '1.1rem', color: 'var(--forest-800)' }}>
-                    <MessageCircle size={19} color="#143d29" />
+                    <MessageCircle size={19} color="#5c111e" />
                     <span>WhatsApp Loyalty Notifications</span>
                   </div>
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-700)', marginTop: '0.25rem' }}>
@@ -753,8 +753,8 @@ export default function MyRewardsPage() {
                       <div>
                         <code style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--forest-800)' }}>{r.rewardCode}</code>
                         <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                          ₹{r.rewardAmount} OFF • Issued {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : ''}
-                          {r.expiresAt ? ` • Expires ${new Date(r.expiresAt).toLocaleDateString('en-IN')}` : ''}
+                          â‚¹{r.rewardAmount} OFF â€¢ Issued {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : ''}
+                          {r.expiresAt ? ` â€¢ Expires ${new Date(r.expiresAt).toLocaleDateString('en-IN')}` : ''}
                         </div>
                       </div>
                       <span

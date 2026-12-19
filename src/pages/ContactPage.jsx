@@ -57,7 +57,7 @@ export default function ContactPage() {
           <div>
             <span className="eyebrow">Get In Touch</span>
             <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.2vw, 3.4rem)' }}>
-              Connect With Pure देसी
+              Connect With Pure à¤¦à¥‡à¤¸à¥€
             </h1>
             <p className="section-subtitle" style={{ marginBottom: '2rem' }}>
               Have questions about A2 Bilona Ghee batches, bulk wedding/festive gifting, or wholesale
@@ -119,7 +119,7 @@ export default function ContactPage() {
                 animate={{ scale: 1, opacity: 1 }}
                 style={{ textAlign: 'center', padding: '2.5rem 1rem' }}
               >
-                <CheckCircle2 size={50} color="#143d29" style={{ margin: '0 auto 1rem' }} />
+                <CheckCircle2 size={50} color="#5c111e" style={{ margin: '0 auto 1rem' }} />
                 <h3 style={{ fontSize: '1.75rem', margin: '0 0 0.5rem', color: 'var(--forest-800)' }}>
                   Namaste! Message Received
                 </h3>

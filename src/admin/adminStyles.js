@@ -33,14 +33,14 @@ export const cardBox = {
   borderRadius: '18px',
   background: 'var(--bg-card)',
   border: '1px solid var(--border-warm)',
-  boxShadow: '0 6px 20px -14px rgba(20, 61, 41, 0.16)',
+  boxShadow: '0 6px 20px -14px rgba(92, 17, 30, 0.16)',
 };
 
 export const STATUS_COLORS = {
   placed: { bg: '#f3ead8', text: '#8c5a12' },
   packed: { bg: '#e8eef5', text: '#1e4b7a' },
-  shipped: { bg: '#e3efe8', text: '#143d29' },
-  in_transit: { bg: '#e3efe8', text: '#143d29' },
+  shipped: { bg: '#f6e8ea', text: '#5c111e' },
+  in_transit: { bg: '#f6e8ea', text: '#5c111e' },
   delivered: { bg: '#d4edda', text: '#0f5132' },
   cancelled: { bg: '#fdecec', text: '#9c2b2b' },
   returned: { bg: '#fdecec', text: '#9c2b2b' },

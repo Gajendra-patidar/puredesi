@@ -67,7 +67,7 @@ export default function Navbar() {
           background: scrolled ? 'rgba(251, 247, 238, 0.92)' : 'rgba(251, 247, 238, 0.98)',
           backdropFilter: 'blur(14px)',
           borderBottom: scrolled ? '1px solid var(--border-warm)' : '1px solid rgba(228,216,193,0.45)',
-          boxShadow: scrolled ? '0 8px 26px -14px rgba(20, 61, 41, 0.14)' : 'none',
+          boxShadow: scrolled ? '0 8px 26px -14px rgba(92, 17, 30, 0.14)' : 'none',
           transition: 'all 0.25s ease',
         }}
       >
@@ -94,7 +94,7 @@ export default function Navbar() {
           >
             <img
               src="/logo.png"
-              alt="Pure देसी Logo"
+              alt="Pure à¤¦à¥‡à¤¸à¥€ Logo"
               style={{
                 height: '66px',
                 width: 'auto',

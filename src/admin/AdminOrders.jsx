@@ -176,7 +176,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
       <div style={{ ...cardBox, display: 'grid', gap: '0.85rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <Truck size={19} color="#143d29" />
+            <Truck size={19} color="#5c111e" />
             <strong style={{ color: 'var(--forest-800)', fontSize: '1.02rem' }}>
               Shiprocket Shipping Console
             </strong>
@@ -191,7 +191,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   fontSize: '0.74rem',
                   fontWeight: 700,
                   background: srStatus.connected ? '#e7f4ec' : '#fff3cd',
-                  color: srStatus.connected ? '#143d29' : '#856404',
+                  color: srStatus.connected ? '#5c111e' : '#856404',
                 }}
               >
                 <CheckCircle2 size={12} />
@@ -220,7 +220,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
             <strong>Pickup Locations:</strong>{' '}
             {srStatus.pickupLocations
               .map((loc) => `${loc.pickupLocation} (${loc.city} - ${loc.pinCode})`)
-              .join(' • ')}
+              .join(' â€¢ ')}
           </div>
         )}
 
@@ -265,7 +265,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                     border: '1px solid var(--border-warm)',
                   }}
                 >
-                  <strong>{c.name}</strong>: ₹{c.rate} ({c.etd})
+                  <strong>{c.name}</strong>: â‚¹{c.rate} ({c.etd})
                 </span>
               ))
             ) : (
@@ -308,8 +308,8 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   gap: '0.45rem',
                   padding: '0.55rem 1rem',
                   borderRadius: '999px',
-                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
-                  background: active ? '#143d29' : 'var(--bg-ivory)',
+                  border: active ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
+                  background: active ? '#5c111e' : 'var(--bg-ivory)',
                   color: active ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -431,24 +431,24 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                         color: ps.text,
                       }}
                     >
-                      {order.paymentMethod?.toUpperCase()} • {order.paymentStatus}
+                      {order.paymentMethod?.toUpperCase()} â€¢ {order.paymentStatus}
                     </span>
                   </div>
 
                   <div style={{ fontSize: '0.88rem', color: 'var(--ink-900)', marginTop: '0.35rem' }}>
-                    {order.shippingAddress?.fullName} • {order.shippingAddress?.phone} •{' '}
+                    {order.shippingAddress?.fullName} â€¢ {order.shippingAddress?.phone} â€¢{' '}
                     <span style={{ color: 'var(--ink-500)' }}>{order.shippingAddress?.email}</span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
                     {order.shippingAddress?.city}, {order.shippingAddress?.state} -{' '}
-                    {order.shippingAddress?.pincode} •{' '}
+                    {order.shippingAddress?.pincode} â€¢{' '}
                     {new Date(order.createdAt).toLocaleString('en-IN')}
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontWeight: 700, fontSize: '1.2rem', color: 'var(--forest-800)' }}>
-                    ₹{order.totalAmount}
+                    â‚¹{order.totalAmount}
                   </div>
                   <button
                     type="button"
@@ -501,9 +501,9 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                           }}
                         >
                           <span>
-                            <strong>{item.name}</strong> ({item.size}) × {item.qty}
+                            <strong>{item.name}</strong> ({item.size}) Ã— {item.qty}
                           </span>
-                          <span style={{ fontWeight: 700 }}>₹{item.price * item.qty}</span>
+                          <span style={{ fontWeight: 700 }}>â‚¹{item.price * item.qty}</span>
                         </div>
                       ))}
                     </div>
@@ -519,9 +519,9 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                       }}
                     >
                       <span>
-                        Subtotal: ₹{order.subtotal} • Shipping: ₹{order.shippingFee}
+                        Subtotal: â‚¹{order.subtotal} â€¢ Shipping: â‚¹{order.shippingFee}
                       </span>
-                      <strong>Total: ₹{order.totalAmount}</strong>
+                      <strong>Total: â‚¹{order.totalAmount}</strong>
                     </div>
                   </div>
 
@@ -534,7 +534,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
 
                   {order.paymentInfo?.razorpayPaymentId && (
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code> • Payment:{' '}
+                      Razorpay Order: <code>{order.paymentInfo.razorpayOrderId}</code> â€¢ Payment:{' '}
                       <code>{order.paymentInfo.razorpayPaymentId}</code>
                     </div>
                   )}
@@ -557,7 +557,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                 <div style={{ fontSize: '0.83rem' }}>
                   <strong>Shiprocket:</strong>{' '}
                   {order.shiprocketInfo?.synced ? (
-                    <span style={{ color: '#1e5439', fontWeight: 600 }}>
+                    <span style={{ color: '#7a192a', fontWeight: 600 }}>
                       AWB {order.shiprocketInfo.awbCode || order.shiprocketInfo.shipmentId} (
                       {order.shiprocketInfo.courierName})
                     </span>

@@ -240,7 +240,7 @@ export default function TrackOrderPage() {
                 </div>
                 {result.order.shadowfaxShipment?.awbNumber && (
                   <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)', marginTop: '0.15rem' }}>
-                    Courier: <strong>Shadowfax</strong> • Status:{' '}
+                    Courier: <strong>Shadowfax</strong> â€¢ Status:{' '}
                     <strong>{result.shadowfaxTracking?.statusDisplay || result.order.shadowfaxShipment.shipmentStatus}</strong>
                   </div>
                 )}
@@ -248,7 +248,7 @@ export default function TrackOrderPage() {
               <div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Payable / Paid</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
-                  ₹{result.order.totalAmount}
+                  â‚¹{result.order.totalAmount}
                 </div>
               </div>
             </div>
@@ -260,7 +260,7 @@ export default function TrackOrderPage() {
                   padding: '0.65rem 1rem',
                   borderRadius: '12px',
                   background: '#e7f4ec',
-                  color: '#143d29',
+                  color: '#5c111e',
                   fontSize: '0.85rem',
                   fontWeight: 600,
                 }}
@@ -299,7 +299,7 @@ export default function TrackOrderPage() {
                       opacity: active ? 1 : 0.55,
                     }}
                   >
-                    <Icon size={20} color={active ? '#143d29' : '#6e6659'} />
+                    <Icon size={20} color={active ? '#5c111e' : '#6e6659'} />
                     <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '0.45rem', color: 'var(--forest-800)' }}>
                       {st.label}
                     </div>
@@ -382,9 +382,9 @@ export default function TrackOrderPage() {
                 {result.order.items.map((item, idx) => (
                   <div key={`${item.productId || idx}-${item.size || idx}`} style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>
-                      {item.name} ({item.size}) × {item.qty}
+                      {item.name} ({item.size}) Ã— {item.qty}
                     </span>
-                    <strong>₹{(item.price || 0) * (item.qty || 1)}</strong>
+                    <strong>â‚¹{(item.price || 0) * (item.qty || 1)}</strong>
                   </div>
                 ))}
               </div>
@@ -425,8 +425,8 @@ export default function TrackOrderPage() {
                 <div>
                   <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1rem' }}>
                     {result.order.orderStatus === 'delivered'
-                      ? 'Order Delivered! How was your Pure देसी experience?'
-                      : 'Enjoying Pure देसी? Share your feedback'}
+                      ? 'Order Delivered! How was your Pure à¤¦à¥‡à¤¸à¥€ experience?'
+                      : 'Enjoying Pure à¤¦à¥‡à¤¸à¥€? Share your feedback'}
                   </div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--ink-700)', marginTop: '0.2rem' }}>
                     Leave a verified purchase review for Order #{result.order.orderNumber}.
@@ -454,7 +454,7 @@ export default function TrackOrderPage() {
         {/* Customer Order History List */}
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '1rem' }}>
-            <History size={20} color="#143d29" />
+            <History size={20} color="#5c111e" />
             <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--forest-800)' }}>
               Your Order History ({historyOrders.length})
             </h2>
@@ -520,7 +520,7 @@ export default function TrackOrderPage() {
                             year: 'numeric',
                           })
                         : ''}{' '}
-                      • {ord.items?.length || 0} item(s) • <strong>₹{ord.totalAmount}</strong>
+                      â€¢ {ord.items?.length || 0} item(s) â€¢ <strong>â‚¹{ord.totalAmount}</strong>
                     </div>
                   </div>
 

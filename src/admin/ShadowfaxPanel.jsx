@@ -90,7 +90,7 @@ export function ShadowfaxConsole({ notify }) {
     <div style={{ ...cardBox, display: 'grid', gap: '0.85rem' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <Truck size={19} color="#143d29" />
+          <Truck size={19} color="#5c111e" />
           <strong style={{ color: 'var(--forest-800)', fontSize: '1.02rem' }}>
             Shadowfax Logistics Console
           </strong>
@@ -105,7 +105,7 @@ export function ShadowfaxConsole({ notify }) {
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 background: status.configured ? '#e7f4ec' : '#fff3cd',
-                color: status.configured ? '#143d29' : '#856404',
+                color: status.configured ? '#5c111e' : '#856404',
               }}
             >
               <CheckCircle2 size={12} />
@@ -201,7 +201,7 @@ export function ShadowfaxConsole({ notify }) {
                 padding: '0.3rem 0.7rem',
                 borderRadius: '10px',
                 background: serviceRes.serviceable ? '#e7f4ec' : '#fdecec',
-                color: serviceRes.serviceable ? '#143d29' : '#9c2b2b',
+                color: serviceRes.serviceable ? '#5c111e' : '#9c2b2b',
                 fontWeight: 600,
               }}
             >
@@ -220,7 +220,7 @@ export function ShadowfaxConsole({ notify }) {
               }}
             >
               {rateRes.available
-                ? `Courier Charge: ₹${rateRes.totalCourierCharge} (Rate ₹${rateRes.shippingRate} + GST ₹${rateRes.gst}, Zone ${rateRes.zone})`
+                ? `Courier Charge: â‚¹${rateRes.totalCourierCharge} (Rate â‚¹${rateRes.shippingRate} + GST â‚¹${rateRes.gst}, Zone ${rateRes.zone})`
                 : `Rate Quote: ${rateRes.message}`}
             </span>
           )}
@@ -340,11 +340,11 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
         <div style={{ fontSize: '0.82rem' }}>
           <strong>Shadowfax:</strong>{' '}
           {sfx ? (
-            <span style={{ color: '#143d29', fontWeight: 600 }}>
-              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code> • {sfx.shipmentStatus} •{' '}
+            <span style={{ color: '#5c111e', fontWeight: 600 }}>
+              AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code> â€¢ {sfx.shipmentStatus} â€¢{' '}
               {String(sfx.paymentMode || '').toUpperCase()}
-              {sfx.paymentMode === 'cod' ? ` (COD ₹${sfx.codAmount})` : ''}
-              {sfx.shippingCharge != null ? ` • Charge ₹${sfx.shippingCharge}` : ''}
+              {sfx.paymentMode === 'cod' ? ` (COD â‚¹${sfx.codAmount})` : ''}
+              {sfx.shippingCharge != null ? ` â€¢ Charge â‚¹${sfx.shippingCharge}` : ''}
             </span>
           ) : (
             <span style={{ color: 'var(--ink-500)' }}>Not booked with Shadowfax</span>
@@ -447,7 +447,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
           <div style={{ display: 'grid', gap: '0.25rem', marginTop: '0.25rem' }}>
             {details.histories.map((h, i) => (
               <div key={`${h.eventCode}-${i}`}>
-                • <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} —{' '}
+                â€¢ <strong>{h.statusLabel}</strong> {h.location ? `(${h.location})` : ''} â€”{' '}
                 {h.eventTimestamp ? new Date(h.eventTimestamp).toLocaleString('en-IN') : ''}
               </div>
             ))}
@@ -456,8 +456,8 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
       )}
 
       {pod?.available && (
-        <div style={{ fontSize: '0.76rem', color: '#143d29', borderTop: '1px dashed var(--border-warm)', paddingTop: '0.45rem' }}>
-          <strong>Proof of Delivery:</strong> {pod.recipient} {pod.recipientName ? `— ${pod.recipientName}` : ''}{' '}
+        <div style={{ fontSize: '0.76rem', color: '#5c111e', borderTop: '1px dashed var(--border-warm)', paddingTop: '0.45rem' }}>
+          <strong>Proof of Delivery:</strong> {pod.recipient} {pod.recipientName ? `â€” ${pod.recipientName}` : ''}{' '}
           {pod.recipientSignatureUrl && (
             <a href={pod.recipientSignatureUrl} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>
               View Signature

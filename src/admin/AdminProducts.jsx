@@ -11,7 +11,7 @@ function emptyProductForm(defaultCategory = 'A2 Cow Ghee') {
     category: defaultCategory,
     badge: 'Pure Bilona',
     batchNo: 'PD-2614',
-    smokePoint: '252°C',
+    smokePoint: '252Â°C',
     rating: 4.9,
     reviews: 0,
     shortDesc: '',
@@ -37,7 +37,7 @@ function productToForm(p) {
     category: p.category || 'A2 Cow Ghee',
     badge: p.badge || 'Pure Bilona',
     batchNo: p.batchNo || 'PD-2612',
-    smokePoint: p.smokePoint || '250°C',
+    smokePoint: p.smokePoint || '250Â°C',
     rating: p.rating ?? 4.9,
     reviews: p.reviews ?? 0,
     shortDesc: p.shortDesc || '',
@@ -533,7 +533,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                   <input
                     required
                     type="number"
-                    placeholder="Price ₹"
+                    placeholder="Price â‚¹"
                     value={v.price}
                     onChange={(e) => {
                       const next = [...form.variants];
@@ -545,7 +545,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                   <input
                     required
                     type="number"
-                    placeholder="MRP ₹"
+                    placeholder="MRP â‚¹"
                     value={v.mrp}
                     onChange={(e) => {
                       const next = [...form.variants];
@@ -733,16 +733,16 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                         fontWeight: 700,
                         padding: '0.15rem 0.55rem',
                         borderRadius: '999px',
-                        background: active ? '#e3efe8' : '#fdecec',
-                        color: active ? '#143d29' : '#9c2b2b',
+                        background: active ? '#f6e8ea' : '#fdecec',
+                        color: active ? '#5c111e' : '#9c2b2b',
                       }}
                     >
                       {active ? 'Live' : 'Hidden'}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {p.category} • Batch {p.batchNo} •{' '}
-                    {(p.variants || []).map((v) => `${v.size}: ₹${v.price}`).join(' | ')}
+                    {p.category} â€¢ Batch {p.batchNo} â€¢{' '}
+                    {(p.variants || []).map((v) => `${v.size}: â‚¹${v.price}`).join(' | ')}
                   </div>
                 </div>
               </div>

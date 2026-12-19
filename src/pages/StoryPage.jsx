@@ -7,7 +7,7 @@ const COMPARISON = [
   { feature: 'Raw Material', pureDesi: 'Whole Cultured A2 Curd (Dahi)', commercial: 'Skimmed Milk Cream / Malai' },
   { feature: 'Churning Method', pureDesi: 'Bi-directional Wooden Bilona', commercial: 'High-speed Industrial Centrifuges' },
   { feature: 'Simmering Fuel', pureDesi: 'Slow Earthen Chulha Flame', commercial: 'High-heat Steam Boilers' },
-  { feature: 'Milk-to-Ghee Ratio', pureDesi: '30 Litres A2 Milk = 1 Litre Ghee', commercial: '16–18 Litres = 1 Litre' },
+  { feature: 'Milk-to-Ghee Ratio', pureDesi: '30 Litres A2 Milk = 1 Litre Ghee', commercial: '16â€“18 Litres = 1 Litre' },
   { feature: 'Packaging', pureDesi: 'UV-Safe Reusable Glass Jars', commercial: 'Plastic Tubs / Tin Cans' },
 ];
 
@@ -29,8 +29,8 @@ export default function StoryPage() {
             Why We Churn Curd, Never Cream
           </h1>
           <p className="section-subtitle" style={{ maxWidth: '680px' }}>
-            At <strong>Pure देसी</strong>, we revived the ancient Ayurvedic <em>Bilona</em> method
-            to honor both our indigenous Gir cows and your family’s gut health.
+            At <strong>Pure à¤¦à¥‡à¤¸à¥€</strong>, we revived the ancient Ayurvedic <em>Bilona</em> method
+            to honor both our indigenous Gir cows and your familyâ€™s gut health.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export default function StoryPage() {
         {/* Comparison Table */}
         <div style={{ marginBottom: '3rem' }}>
           <h2 className="section-title" style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-            Pure देसी Bilona vs. Commercial Ghee
+            Pure à¤¦à¥‡à¤¸à¥€ Bilona vs. Commercial Ghee
           </h2>
           <div
             style={{
@@ -128,7 +128,7 @@ export default function StoryPage() {
               <thead>
                 <tr style={{ background: 'var(--forest-800)', color: '#f6dfad', textAlign: 'left' }}>
                   <th style={{ padding: '1rem 1.2rem' }}>Parameter</th>
-                  <th style={{ padding: '1rem 1.2rem' }}>Pure देसी Bilona Ghee</th>
+                  <th style={{ padding: '1rem 1.2rem' }}>Pure à¤¦à¥‡à¤¸à¥€ Bilona Ghee</th>
                   <th style={{ padding: '1rem 1.2rem' }}>Industrial Cream Ghee</th>
                 </tr>
               </thead>
@@ -144,9 +144,9 @@ export default function StoryPage() {
                     <td style={{ padding: '0.95rem 1.2rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                       {row.feature}
                     </td>
-                    <td style={{ padding: '0.95rem 1.2rem', color: '#143d29', fontWeight: 600 }}>
+                    <td style={{ padding: '0.95rem 1.2rem', color: '#5c111e', fontWeight: 600 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                        <Check size={16} color="#1e5439" /> {row.pureDesi}
+                        <Check size={16} color="#7a192a" /> {row.pureDesi}
                       </span>
                     </td>
                     <td style={{ padding: '0.95rem 1.2rem', color: 'var(--ink-500)' }}>

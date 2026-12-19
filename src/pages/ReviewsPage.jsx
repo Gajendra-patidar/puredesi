@@ -188,7 +188,7 @@ export default function ReviewsPage() {
             Customer Reviews &amp; Bilona Stories
           </h1>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Real experiences from Indian families cooking with Pure देसी A2 Gir Cow Ghee.
+            Real experiences from Indian families cooking with Pure à¤¦à¥‡à¤¸à¥€ A2 Gir Cow Ghee.
             Completed an order? Share your feedback below.
           </p>
         </div>
@@ -243,7 +243,7 @@ export default function ReviewsPage() {
                       style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', fontSize: '0.84rem' }}
                     >
                       <span style={{ width: '42px', fontWeight: 600, color: 'var(--forest-800)' }}>
-                        {star} ★
+                        {star} â˜…
                       </span>
                       <div
                         style={{
@@ -282,7 +282,7 @@ export default function ReviewsPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <PackageCheck size={18} color="#143d29" />
+                <PackageCheck size={18} color="#5c111e" />
                 <h3 style={{ margin: 0, fontSize: '1.08rem', color: 'var(--forest-800)' }}>
                   Review a Completed Order
                 </h3>
@@ -331,7 +331,7 @@ export default function ReviewsPage() {
                     padding: '0.75rem 0.9rem',
                     borderRadius: '12px',
                     background: '#e7f4ec',
-                    color: '#143d29',
+                    color: '#5c111e',
                     fontSize: '0.84rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -372,7 +372,7 @@ export default function ReviewsPage() {
                   padding: '0.9rem 1rem',
                   borderRadius: '14px',
                   background: '#e7f4ec',
-                  color: '#143d29',
+                  color: '#5c111e',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.6rem',
@@ -594,10 +594,10 @@ export default function ReviewsPage() {
               Be the First to Review!
             </h3>
             <p style={{ color: 'var(--ink-500)', margin: '0 0 1.2rem' }}>
-              No reviews yet for this selection. Share your Pure देसी kitchen experience above.
+              No reviews yet for this selection. Share your Pure à¤¦à¥‡à¤¸à¥€ kitchen experience above.
             </p>
             <Link to="/shop" className="btn-outline">
-              Explore Pure देसी Ghee
+              Explore Pure à¤¦à¥‡à¤¸à¥€ Ghee
             </Link>
           </div>
         ) : (
@@ -638,7 +638,7 @@ export default function ReviewsPage() {
                         padding: '0.22rem 0.55rem',
                         borderRadius: '999px',
                         background: '#e7f4ec',
-                        color: '#143d29',
+                        color: '#5c111e',
                       }}
                     >
                       <ShieldCheck size={12} /> Verified Purchase
@@ -653,7 +653,7 @@ export default function ReviewsPage() {
                 )}
 
                 <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ink-700)', lineHeight: 1.6, flex: 1 }}>
-                  “{rev.comment}”
+                  â€œ{rev.comment}â€
                 </p>
 
                 {rev.productName && (
@@ -678,7 +678,7 @@ export default function ReviewsPage() {
                     {rev.city ? (
                       <span style={{ fontWeight: 400, color: 'var(--ink-500)' }}>
                         {' '}
-                        • <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
+                        â€¢ <MapPin size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> {rev.city}
                       </span>
                     ) : null}
                   </span>

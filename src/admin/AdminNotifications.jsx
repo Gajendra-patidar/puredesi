@@ -83,7 +83,7 @@ export default function AdminNotifications({ notify }) {
       if (log?.status === 'sent') {
         notify(`Test push sent to ${log.sentCount} admin device(s)!`);
       } else if (log?.status === 'logged_only') {
-        notify('Logged in DB — upload Firebase service account JSON on server to deliver device pushes.', true);
+        notify('Logged in DB â€” upload Firebase service account JSON on server to deliver device pushes.', true);
       } else if (log?.status === 'no_targets') {
         notify('No admin devices registered yet. Click "Enable Order Alerts" first.', true);
       } else {
@@ -124,13 +124,13 @@ export default function AdminNotifications({ notify }) {
       <div style={cardBox}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <BellRing size={22} color="#143d29" />
+            <BellRing size={22} color="#5c111e" />
             <div>
               <h3 style={{ margin: 0, color: 'var(--forest-800)' }}>
                 Firebase Incoming Order Push Alerts
               </h3>
               <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
-                Project: <code>{statusData?.projectId || 'puredesi-19946'}</code> • Permission: <strong>{permState}</strong>
+                Project: <code>{statusData?.projectId || 'puredesi-19946'}</code> â€¢ Permission: <strong>{permState}</strong>
               </div>
             </div>
           </div>
@@ -281,8 +281,8 @@ export default function AdminNotifications({ notify }) {
                       {log.body}
                     </div>
                     <div style={{ fontSize: '0.74rem', color: 'var(--ink-500)', marginTop: '0.25rem' }}>
-                      Event: <code>{log.event}</code> • Audience: {log.audience} • Targets: {log.targetCount} • Sent: {log.sentCount}
-                      {log.errorMessage ? ` • ${log.errorMessage}` : ''}
+                      Event: <code>{log.event}</code> â€¢ Audience: {log.audience} â€¢ Targets: {log.targetCount} â€¢ Sent: {log.sentCount}
+                      {log.errorMessage ? ` â€¢ ${log.errorMessage}` : ''}
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>

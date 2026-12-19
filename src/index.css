@@ -2,9 +2,9 @@
   --bg-ivory: #fbf7ee;
   --bg-parchment: #f3ead8;
   --bg-card: #fffdf8;
-  --forest-900: #0e2c1d;
-  --forest-800: #143d29;
-  --forest-700: #1e5439;
+  --forest-900: #3d0b14;
+  --forest-800: #5c111e;
+  --forest-700: #7a192a;
   --gold-600: #b07314;
   --gold-500: #c88a1e;
   --gold-400: #e5a93b;
@@ -14,7 +14,7 @@
   --ink-700: #433d33;
   --ink-500: #6e6659;
   --border-warm: #e4d8c1;
-  --shadow-soft: 0 10px 30px -10px rgba(20, 61, 41, 0.08);
+  --shadow-soft: 0 10px 30px -10px rgba(92, 17, 30, 0.08);
   --shadow-gold: 0 16px 40px -12px rgba(200, 138, 30, 0.22);
   --radius-sm: 10px;
   --radius-md: 18px;
@@ -145,13 +145,13 @@ img {
   color: #fffdf8;
   font-weight: 600;
   font-size: 0.95rem;
-  box-shadow: 0 10px 24px -8px rgba(20, 61, 41, 0.4);
+  box-shadow: 0 10px 24px -8px rgba(92, 17, 30, 0.4);
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -8px rgba(20, 61, 41, 0.5);
+  box-shadow: 0 14px 28px -8px rgba(92, 17, 30, 0.5);
 }
 
 .btn-gold {

@@ -91,7 +91,7 @@ export default function HeroVideoBackground() {
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(95deg, rgba(251,247,238,0.96) 0%, rgba(251,247,238,0.88) 42%, rgba(251,247,238,0.45) 74%, rgba(20,61,41,0.16) 100%)',
+            'linear-gradient(95deg, rgba(251,247,238,0.96) 0%, rgba(251,247,238,0.88) 42%, rgba(251,247,238,0.45) 74%, rgba(92, 17, 30,0.16) 100%)',
         }}
       />
     </div>

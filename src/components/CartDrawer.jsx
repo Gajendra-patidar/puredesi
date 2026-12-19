@@ -33,7 +33,7 @@ export default function CartDrawer() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(14, 44, 29, 0.45)',
+              background: 'rgba(61, 11, 20, 0.45)',
               backdropFilter: 'blur(4px)',
               zIndex: 90,
             }}
@@ -70,9 +70,9 @@ export default function CartDrawer() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <ShoppingBag size={20} color="#143d29" />
+                <ShoppingBag size={20} color="#5c111e" />
                 <h3 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--forest-800)' }}>
-                  Your Pure देसी Basket
+                  Your Pure à¤¦à¥‡à¤¸à¥€ Basket
                 </h3>
               </div>
               <button
@@ -114,7 +114,7 @@ export default function CartDrawer() {
                 }}
               >
                 <Truck size={15} color="#b07314" />
-                <span>FREE Delivery in Indore • ₹{shippingFee} Shipping for Other Cities</span>
+                <span>FREE Delivery in Indore â€¢ â‚¹{shippingFee} Shipping for Other Cities</span>
               </div>
             </div>
 
@@ -221,7 +221,7 @@ export default function CartDrawer() {
 
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
                             <span style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
-                              ₹{item.price * item.qty}
+                              â‚¹{item.price * item.qty}
                             </span>
                             <button
                               type="button"
@@ -260,13 +260,13 @@ export default function CartDrawer() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       fontSize: '0.82rem',
-                      color: '#1e5439',
+                      color: '#7a192a',
                       fontWeight: 600,
                       marginBottom: '0.45rem',
                     }}
                   >
                     <span>Batch Savings</span>
-                    <span>-₹{totalSavings}</span>
+                    <span>-â‚¹{totalSavings}</span>
                   </div>
                 )}
                 <div
@@ -280,7 +280,7 @@ export default function CartDrawer() {
                   }}
                 >
                   <span>Subtotal</span>
-                  <span>₹{subtotal}</span>
+                  <span>â‚¹{subtotal}</span>
                 </div>
                 <button
                   type="button"
@@ -288,7 +288,7 @@ export default function CartDrawer() {
                   className="btn-primary"
                   style={{ width: '100%' }}
                 >
-                  Proceed to Checkout • ₹{subtotal}
+                  Proceed to Checkout â€¢ â‚¹{subtotal}
                 </button>
               </div>
             )}

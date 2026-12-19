@@ -66,7 +66,7 @@ export default function ProductCard({ product, index = 0 }) {
             position: 'absolute',
             top: '14px',
             left: '14px',
-            background: 'rgba(20, 61, 41, 0.92)',
+            background: 'rgba(92, 17, 30, 0.92)',
             color: '#f6dfad',
             fontSize: '0.72rem',
             fontWeight: 700,
@@ -189,7 +189,7 @@ export default function ProductCard({ product, index = 0 }) {
         >
           <div>
             <span style={{ fontSize: '1.22rem', fontWeight: 700, color: 'var(--forest-800)' }}>
-              ₹{current.price}
+              â‚¹{current.price}
             </span>
             {current.mrp > current.price && (
               <span
@@ -200,7 +200,7 @@ export default function ProductCard({ product, index = 0 }) {
                   marginLeft: '0.4rem',
                 }}
               >
-                ₹{current.mrp}
+                â‚¹{current.mrp}
               </span>
             )}
           </div>

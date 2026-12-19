@@ -32,7 +32,7 @@ export default function AdminLogin({ onSuccess }) {
     <div
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(145deg, #0e2c1d 0%, #143d29 52%, #1e5439 100%)',
+        background: 'linear-gradient(145deg, #3d0b14 0%, #5c111e 52%, #7a192a 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -52,7 +52,7 @@ export default function AdminLogin({ onSuccess }) {
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <img
             src="/logo.png"
-            alt="Pure देसी"
+            alt="Pure à¤¦à¥‡à¤¸à¥€"
             style={{ height: '54px', width: 'auto', margin: '0 auto 0.9rem' }}
           />
           <div
@@ -62,8 +62,8 @@ export default function AdminLogin({ onSuccess }) {
               gap: '0.4rem',
               padding: '0.3rem 0.8rem',
               borderRadius: '999px',
-              background: '#e3efe8',
-              color: '#143d29',
+              background: '#f6e8ea',
+              color: '#5c111e',
               fontSize: '0.72rem',
               fontWeight: 700,
               letterSpacing: '0.07em',
@@ -74,7 +74,7 @@ export default function AdminLogin({ onSuccess }) {
             <ShieldCheck size={14} /> Restricted Admin Console
           </div>
           <h1 style={{ margin: 0, fontSize: '1.9rem', color: 'var(--forest-800)' }}>
-            Pure देसी Admin Sign In
+            Pure à¤¦à¥‡à¤¸à¥€ Admin Sign In
           </h1>
           <p style={{ fontSize: '0.84rem', color: 'var(--ink-500)', margin: '0.35rem 0 0' }}>
             Full Dynamic Control for Storefront, Orders, CMS & Shiprocket

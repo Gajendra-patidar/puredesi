@@ -112,9 +112,9 @@ export default function AdminLoyaltyRewards({ notify }) {
           { label: 'Active 5-Step Cycles', val: stats?.inProgressCycles ?? 0 },
           { label: 'Unlocked Cycles', val: stats?.unlockedCycles ?? 0 },
           { label: 'Redeemed Cycles', val: stats?.redeemedCycles ?? 0 },
-          { label: 'Active ₹159 Coupons', val: stats?.activeRewards ?? 0 },
+          { label: 'Active â‚¹159 Coupons', val: stats?.activeRewards ?? 0 },
           { label: 'Redeemed Coupons', val: stats?.redeemedRewards ?? 0 },
-          { label: 'Total Rewards Redeemed', val: `₹${Number(stats?.totalDiscountGranted || 0).toLocaleString('en-IN')}` },
+          { label: 'Total Rewards Redeemed', val: `â‚¹${Number(stats?.totalDiscountGranted || 0).toLocaleString('en-IN')}` },
         ].map((k) => (
           <div key={k.label} style={cardBox}>
             <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--ink-500)', textTransform: 'uppercase' }}>
@@ -151,8 +151,8 @@ export default function AdminLoyaltyRewards({ notify }) {
                   gap: '0.45rem',
                   padding: '0.55rem 1rem',
                   borderRadius: '999px',
-                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
-                  background: active ? '#143d29' : 'var(--bg-ivory)',
+                  border: active ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
+                  background: active ? '#5c111e' : 'var(--bg-ivory)',
                   color: active ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.83rem',
@@ -226,15 +226,15 @@ export default function AdminLoyaltyRewards({ notify }) {
                       {c.customer?.name || 'Customer'}
                     </strong>
                     <span style={{ padding: '0.16rem 0.55rem', borderRadius: '999px', fontSize: '0.72rem', fontWeight: 700, background: 'var(--bg-parchment)', color: 'var(--forest-800)' }}>
-                      Cycle #{c.cycleNumber} • {c.status}
+                      Cycle #{c.cycleNumber} â€¢ {c.status}
                     </span>
                     <span style={{ fontSize: '0.74rem', fontWeight: 700, color: c.customer?.whatsappMarketingConsent ? '#0f5132' : '#856404' }}>
                       {c.customer?.whatsappMarketingConsent ? 'WA Opted-In' : 'No WA Opt-In'}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {c.customer?.email} {c.customer?.phone ? `• ${c.customer.phone}` : ''}
-                    {c.reward?.rewardCode ? ` • Reward: ${c.reward.rewardCode}` : ''}
+                    {c.customer?.email} {c.customer?.phone ? `â€¢ ${c.customer.phone}` : ''}
+                    {c.reward?.rewardCode ? ` â€¢ Reward: ${c.reward.rewardCode}` : ''}
                   </div>
                 </div>
 
@@ -254,9 +254,9 @@ export default function AdminLoyaltyRewards({ notify }) {
                           justifyContent: 'center',
                           fontSize: '0.74rem',
                           fontWeight: 800,
-                          background: filled ? '#143d29' : 'var(--bg-ivory)',
+                          background: filled ? '#5c111e' : 'var(--bg-ivory)',
                           color: filled ? '#f6dfad' : 'var(--ink-500)',
-                          border: filled ? '1.5px solid #143d29' : '1.5px dashed var(--border-warm)',
+                          border: filled ? '1.5px solid #5c111e' : '1.5px dashed var(--border-warm)',
                         }}
                       >
                         {filled ? <Check size={14} /> : idx + 1}
@@ -286,7 +286,7 @@ export default function AdminLoyaltyRewards({ notify }) {
       {subTab === 'rewards' && (
         <div style={{ ...cardBox, overflowX: 'auto' }}>
           {rewards.length === 0 ? (
-            <div>No ₹159 reward coupons generated yet.</div>
+            <div>No â‚¹159 reward coupons generated yet.</div>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
@@ -310,15 +310,15 @@ export default function AdminLoyaltyRewards({ notify }) {
                       <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>{r.customer?.email}</div>
                     </td>
                     <td style={{ padding: '0.6rem 0.55rem' }}>
-                      ₹{r.rewardAmount} OFF
+                      â‚¹{r.rewardAmount} OFF
                       <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)' }}>
-                        Min cart: {r.minOrderAmount > 0 ? `₹${r.minOrderAmount}` : 'None'}
+                        Min cart: {r.minOrderAmount > 0 ? `â‚¹${r.minOrderAmount}` : 'None'}
                       </div>
                     </td>
                     <td style={{ padding: '0.6rem 0.55rem', fontWeight: 700, textTransform: 'uppercase' }}>{r.status}</td>
                     <td style={{ padding: '0.6rem 0.55rem', fontSize: '0.74rem' }}>
-                      <div>Issued: {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : '—'}</div>
-                      <div>Expires: {r.expiresAt ? new Date(r.expiresAt).toLocaleDateString('en-IN') : '—'}</div>
+                      <div>Issued: {r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('en-IN') : 'â€”'}</div>
+                      <div>Expires: {r.expiresAt ? new Date(r.expiresAt).toLocaleDateString('en-IN') : 'â€”'}</div>
                       {r.redeemedOrderNumber && <div>Order: #{r.redeemedOrderNumber}</div>}
                     </td>
                     <td style={{ padding: '0.6rem 0.55rem' }}>
@@ -386,7 +386,7 @@ export default function AdminLoyaltyRewards({ notify }) {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Reward Amount (₹)</label>
+                <label style={labelStyle}>Reward Amount (â‚¹)</label>
                 <input
                   type="number"
                   value={settings.rewardAmount ?? 159}
@@ -395,7 +395,7 @@ export default function AdminLoyaltyRewards({ notify }) {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Min Cart to Redeem (₹)</label>
+                <label style={labelStyle}>Min Cart to Redeem (â‚¹)</label>
                 <input
                   type="number"
                   value={settings.minOrderAmount ?? 0}
@@ -404,7 +404,7 @@ export default function AdminLoyaltyRewards({ notify }) {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Min Qualifying Order (₹)</label>
+                <label style={labelStyle}>Min Qualifying Order (â‚¹)</label>
                 <input
                   type="number"
                   value={settings.minQualifyingOrderAmount ?? 0}
@@ -465,7 +465,7 @@ export default function AdminLoyaltyRewards({ notify }) {
               {[
                 ['whatsappEnabled', 'Loyalty WhatsApp Enabled'],
                 ['firstOrderMsgEnabled', '1st Order Delivered Message'],
-                ['progressMsgEnabled', '2nd–4th Progress Messages'],
+                ['progressMsgEnabled', '2ndâ€“4th Progress Messages'],
                 ['rewardUnlockedMsgEnabled', '5th Order Reward Unlocked'],
                 ['reminderMsgEnabled', 'Scheduled Reminder Messages'],
                 ['requireWhatsappConsent', 'Require Customer Consent'],

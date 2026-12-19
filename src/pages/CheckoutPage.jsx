@@ -215,7 +215,7 @@ export default function CheckoutPage() {
         key: config.keyId,
         amount: razorpayOrder.amount,
         currency: 'INR',
-        name: 'Pure देसी (Pure Desi)',
+        name: 'Pure à¤¦à¥‡à¤¸à¥€ (Pure Desi)',
         description: `Order #${order.orderNumber}`,
         order_id: razorpayOrder.id,
         prefill: {
@@ -223,7 +223,7 @@ export default function CheckoutPage() {
           email: address.email,
           contact: address.phone,
         },
-        theme: { color: '#143d29' },
+        theme: { color: '#5c111e' },
         handler: async (response) => {
           try {
             const verified = await api.verifyRazorpayPayment({
@@ -292,13 +292,13 @@ export default function CheckoutPage() {
               textAlign: 'center',
             }}
           >
-            <CheckCircle2 size={58} color="#143d29" style={{ margin: '0 auto 1rem' }} />
+            <CheckCircle2 size={58} color="#5c111e" style={{ margin: '0 auto 1rem' }} />
             <span className="eyebrow">Order & Shiprocket Confirmed</span>
             <h1 className="section-title" style={{ marginTop: '0.5rem' }}>
               Thank You, {confirmedOrder.shippingAddress.fullName}!
             </h1>
             <p style={{ color: 'var(--ink-700)', marginBottom: '1.8rem' }}>
-              Your fresh Pure देसी Bilona batch has been confirmed and queued with Shiprocket for
+              Your fresh Pure à¤¦à¥‡à¤¸à¥€ Bilona batch has been confirmed and queued with Shiprocket for
               glass-safe delivery.
             </p>
 
@@ -320,21 +320,21 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <strong>Payment:</strong>{' '}
-                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) • ${
+                {`Razorpay (${confirmedOrder.paymentStatus.toUpperCase()}) â€¢ ${
                   confirmedOrder.paymentInfo?.razorpayPaymentId || 'Verified'
                 }`}
               </div>
               <div>
-                <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
+                <strong>Total Paid / Due:</strong> â‚¹{confirmedOrder.totalAmount}
                 {Number(confirmedOrder.discountAmount || 0) > 0 && (
-                  <span style={{ color: '#1e5439', fontWeight: 700, marginLeft: '0.5rem' }}>
-                    (Saved ₹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
+                  <span style={{ color: '#7a192a', fontWeight: 700, marginLeft: '0.5rem' }}>
+                    (Saved â‚¹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
                   </span>
                 )}
               </div>
               {confirmedOrder.shiprocketInfo?.synced && (
                 <>
-                  <div style={{ borderTop: '1px dashed rgba(20,61,41,0.2)', paddingTop: '0.6rem' }}>
+                  <div style={{ borderTop: '1px dashed rgba(92, 17, 30,0.2)', paddingTop: '0.6rem' }}>
                     <strong>Shiprocket Shipment ID:</strong>{' '}
                     {confirmedOrder.shiprocketInfo.shipmentId}
                   </div>
@@ -417,7 +417,7 @@ export default function CheckoutPage() {
           >
             <p style={{ fontSize: '1.05rem', color: 'var(--ink-700)' }}>Your basket is empty.</p>
             <Link to="/shop" className="btn-primary">
-              Browse Pure देसी Ghee
+              Browse Pure à¤¦à¥‡à¤¸à¥€ Ghee
             </Link>
           </div>
         ) : (
@@ -514,7 +514,7 @@ export default function CheckoutPage() {
                         color: checkingPincode
                           ? 'var(--ink-700)'
                           : pincodeCheck?.serviceable
-                          ? '#143d29'
+                          ? '#5c111e'
                           : '#9c2b2b',
                       }}
                     >
@@ -549,7 +549,7 @@ export default function CheckoutPage() {
                       background: 'var(--bg-parchment)',
                     }}
                   >
-                    <CreditCard size={20} color="#143d29" />
+                    <CreditCard size={20} color="#5c111e" />
                     <div>
                       <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                         Razorpay Online (UPI, Cards, Netbanking)
@@ -590,10 +590,10 @@ export default function CheckoutPage() {
                     <div>
                       <div style={{ fontWeight: 600, color: 'var(--forest-800)' }}>{item.name}</div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)' }}>
-                        {item.size} × {item.qty}
+                        {item.size} Ã— {item.qty}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700 }}>₹{item.price * item.qty}</div>
+                    <div style={{ fontWeight: 700 }}>â‚¹{item.price * item.qty}</div>
                   </div>
                 ))}
               </div>
@@ -631,13 +631,13 @@ export default function CheckoutPage() {
                         padding: '0.5rem 0.75rem',
                         borderRadius: '10px',
                         background: '#e7f4ec',
-                        color: '#143d29',
+                        color: '#5c111e',
                         fontSize: '0.82rem',
                         fontWeight: 700,
                       }}
                     >
                       <span>
-                        {appliedCoupon.code} applied (-₹{appliedCoupon.discountAmount})
+                        {appliedCoupon.code} applied (-â‚¹{appliedCoupon.discountAmount})
                       </span>
                       <button
                         type="button"
@@ -677,18 +677,18 @@ export default function CheckoutPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Subtotal</span>
-                  <span>₹{subtotal}</span>
+                  <span>â‚¹{subtotal}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Shiprocket Glass-Safe Shipping</span>
-                  <span style={{ color: shippingFee === 0 ? '#1e5439' : 'inherit', fontWeight: 600 }}>
-                    {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `₹${shippingFee}`}
+                  <span style={{ color: shippingFee === 0 ? '#7a192a' : 'inherit', fontWeight: 600 }}>
+                    {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `â‚¹${shippingFee}`}
                   </span>
                 </div>
                 {discountAmount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#1e5439', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7a192a', fontWeight: 700 }}>
                     <span>Loyalty Reward ({appliedCoupon?.code})</span>
-                    <span>-₹{discountAmount}</span>
+                    <span>-â‚¹{discountAmount}</span>
                   </div>
                 )}
                 <div
@@ -703,7 +703,7 @@ export default function CheckoutPage() {
                   }}
                 >
                   <span>Total</span>
-                  <span>₹{totalAmount}</span>
+                  <span>â‚¹{totalAmount}</span>
                 </div>
               </div>
 
@@ -716,7 +716,7 @@ export default function CheckoutPage() {
                   padding: '0.8rem 0.95rem',
                   borderRadius: '14px',
                   background: whatsappConsent ? '#e7f4ec' : 'var(--bg-ivory)',
-                  border: whatsappConsent ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  border: whatsappConsent ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
                   marginBottom: '0.85rem',
                   cursor: 'pointer',
                 }}
@@ -725,15 +725,15 @@ export default function CheckoutPage() {
                   type="checkbox"
                   checked={whatsappConsent}
                   onChange={(e) => setWhatsappConsent(e.target.checked)}
-                  style={{ marginTop: '0.2rem', width: '16px', height: '16px', accentColor: '#143d29', flexShrink: 0 }}
+                  style={{ marginTop: '0.2rem', width: '16px', height: '16px', accentColor: '#5c111e', flexShrink: 0 }}
                 />
                 <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--ink-700)' }}>
                   <div style={{ fontWeight: 700, color: 'var(--forest-800)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <MessageCircle size={14} color="#143d29" />
+                    <MessageCircle size={14} color="#5c111e" />
                     Yes, send me order updates and Pure Desi Loyalty Rewards notifications on WhatsApp.
                   </div>
                   <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    Optional. Track your 5-step ₹159 reward progress on WhatsApp. Reply STOP anytime or manage preferences in My Rewards.
+                    Optional. Track your 5-step â‚¹159 reward progress on WhatsApp. Reply STOP anytime or manage preferences in My Rewards.
                   </div>
                 </div>
               </label>
@@ -764,9 +764,9 @@ export default function CheckoutPage() {
                   gap: '0.45rem',
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: pushOptedIn ? '1.5px solid #143d29' : '1px dashed var(--border-warm)',
-                  background: pushOptedIn ? '#e3efe8' : 'var(--bg-ivory)',
-                  color: '#143d29',
+                  border: pushOptedIn ? '1.5px solid #5c111e' : '1px dashed var(--border-warm)',
+                  background: pushOptedIn ? '#f6e8ea' : 'var(--bg-ivory)',
+                  color: '#5c111e',
                   fontSize: '0.82rem',
                   fontWeight: 600,
                   marginBottom: '0.85rem',
@@ -788,7 +788,7 @@ export default function CheckoutPage() {
                 <Lock size={16} />
                 {submitting
                   ? 'Processing Order...'
-                  : `Pay ₹${totalAmount} with Razorpay`}
+                  : `Pay â‚¹${totalAmount} with Razorpay`}
               </button>
 
               <div
@@ -802,8 +802,8 @@ export default function CheckoutPage() {
                   color: 'var(--ink-500)',
                 }}
               >
-                <ShieldCheck size={15} color="#143d29" />
-                <span>256-bit Encrypted • Shiprocket Tracked Delivery</span>
+                <ShieldCheck size={15} color="#5c111e" />
+                <span>256-bit Encrypted â€¢ Shiprocket Tracked Delivery</span>
               </div>
             </div>
           </form>
@@ -820,7 +820,7 @@ export default function CheckoutPage() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(14,44,29,0.55)',
+              background: 'rgba(61, 11, 20,0.55)',
               backdropFilter: 'blur(5px)',
               zIndex: 120,
               display: 'flex',
@@ -841,12 +841,12 @@ export default function CheckoutPage() {
                 boxShadow: '0 24px 60px rgba(0,0,0,0.28)',
               }}
             >
-              <div style={{ background: '#143d29', color: '#fbf7ee', padding: '1.25rem 1.5rem' }}>
+              <div style={{ background: '#5c111e', color: '#fbf7ee', padding: '1.25rem 1.5rem' }}>
                 <div style={{ fontSize: '0.75rem', opacity: 0.85, textTransform: 'uppercase' }}>
                   Razorpay Test Checkout (Sandbox Mode)
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 700, marginTop: '0.2rem' }}>
-                  Pure देसी • ₹{sandboxModal.order.totalAmount}
+                  Pure à¤¦à¥‡à¤¸à¥€ â€¢ â‚¹{sandboxModal.order.totalAmount}
                 </div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
                   Order #{sandboxModal.order.orderNumber}

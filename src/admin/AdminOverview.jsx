@@ -24,7 +24,7 @@ export default function AdminOverview({
   const kpis = [
     {
       label: 'Total Revenue',
-      val: `₹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`,
+      val: `â‚¹${Number(stats?.totalRevenue || 0).toLocaleString('en-IN')}`,
       sub: `${stats?.paidOrders || 0} Paid Orders`,
       icon: IndianRupee,
       tab: 'orders',
@@ -33,7 +33,7 @@ export default function AdminOverview({
     {
       label: 'Incoming / Total Orders',
       val: stats?.totalOrders ?? orders.length,
-      sub: `${newOrdersCount} New / To Ship • ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
+      sub: `${newOrdersCount} New / To Ship â€¢ ${stats?.pendingShipments ?? 0} Pending Shiprocket`,
       icon: ShoppingBag,
       tab: 'orders',
       badge: newOrdersCount,
@@ -49,7 +49,7 @@ export default function AdminOverview({
     {
       label: 'Customer Inbox',
       val: newInquiriesCount,
-      sub: `${stats?.inquiryCount ?? 0} Total • ${stats?.subscriberCount ?? 0} Subscribers`,
+      sub: `${stats?.inquiryCount ?? 0} Total â€¢ ${stats?.subscriberCount ?? 0} Subscribers`,
       icon: MessageSquare,
       tab: 'inbox',
       badge: newInquiriesCount,
@@ -74,7 +74,7 @@ export default function AdminOverview({
         <div
           style={{
             ...cardBox,
-            background: 'linear-gradient(135deg, #143d29 0%, #0e2c1d 100%)',
+            background: 'linear-gradient(135deg, #5c111e 0%, #3d0b14 100%)',
             color: '#fbf7ee',
             display: 'flex',
             flexWrap: 'wrap',
@@ -100,7 +100,7 @@ export default function AdminOverview({
                   borderRadius: '999px',
                   border: 'none',
                   background: '#e5a93b',
-                  color: '#0e2c1d',
+                  color: '#3d0b14',
                   fontWeight: 800,
                   fontSize: '0.8rem',
                 }}
@@ -187,7 +187,7 @@ export default function AdminOverview({
                         padding: '0.12rem 0.5rem',
                         borderRadius: '999px',
                         background: '#e5a93b',
-                        color: '#0e2c1d',
+                        color: '#3d0b14',
                         fontSize: '0.68rem',
                         fontWeight: 800,
                       }}
@@ -272,15 +272,15 @@ export default function AdminOverview({
                   >
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--forest-800)' }}>
-                        #{o.orderNumber} • {o.shippingAddress?.fullName}
+                        #{o.orderNumber} â€¢ {o.shippingAddress?.fullName}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                        {o.items?.length || 0} item(s) • {o.paymentMethod?.toUpperCase()}
+                        {o.items?.length || 0} item(s) â€¢ {o.paymentMethod?.toUpperCase()}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
-                        ₹{o.totalAmount}
+                        â‚¹{o.totalAmount}
                       </div>
                       <span
                         style={{
@@ -315,7 +315,7 @@ export default function AdminOverview({
             <h3 style={{ margin: 0, color: 'var(--forest-800)', fontSize: '1.25rem' }}>
               Inventory & Quick Actions
             </h3>
-            <Truck size={18} color="#143d29" />
+            <Truck size={18} color="#5c111e" />
           </div>
 
           {lowStockItems.length > 0 ? (
@@ -343,7 +343,7 @@ export default function AdminOverview({
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: '0.86rem', color: '#1e5439', fontWeight: 600, marginTop: 0 }}>
+            <p style={{ fontSize: '0.86rem', color: '#7a192a', fontWeight: 600, marginTop: 0 }}>
               All product variants are well-stocked (above 15 units).
             </p>
           )}

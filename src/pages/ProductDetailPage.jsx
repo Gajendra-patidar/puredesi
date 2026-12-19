@@ -162,8 +162,8 @@ export default function ProductDetailPage() {
               <span style={{ fontSize: '0.86rem', color: 'var(--ink-500)' }}>
                 ({product.reviews} verified kitchen reviews)
               </span>
-              <span style={{ fontSize: '0.82rem', color: '#1e5439', fontWeight: 600 }}>
-                • Batch #{product.batchNo}
+              <span style={{ fontSize: '0.82rem', color: '#7a192a', fontWeight: 600 }}>
+                â€¢ Batch #{product.batchNo}
               </span>
             </div>
 
@@ -194,7 +194,7 @@ export default function ProductDetailPage() {
                         fontSize: '0.88rem',
                       }}
                     >
-                      {v.size} — ₹{v.price}
+                      {v.size} â€” â‚¹{v.price}
                     </button>
                   );
                 })}
@@ -217,13 +217,13 @@ export default function ProductDetailPage() {
             >
               <div>
                 <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--forest-800)', lineHeight: 1 }}>
-                  ₹{currentVariant.price * qty}
+                  â‚¹{currentVariant.price * qty}
                 </div>
                 {currentVariant.mrp > currentVariant.price && (
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    MRP <span style={{ textDecoration: 'line-through' }}>₹{currentVariant.mrp * qty}</span>{' '}
+                    MRP <span style={{ textDecoration: 'line-through' }}>â‚¹{currentVariant.mrp * qty}</span>{' '}
                     <span style={{ color: '#9c4a2b', fontWeight: 700 }}>
-                      (Save ₹{(currentVariant.mrp - currentVariant.price) * qty})
+                      (Save â‚¹{(currentVariant.mrp - currentVariant.price) * qty})
                     </span>
                   </div>
                 )}
@@ -280,7 +280,7 @@ export default function ProductDetailPage() {
             <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '1.5rem' }}>
               {product.highlights.map((h) => (
                 <div key={h} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem' }}>
-                  <CheckCircle2 size={16} color="#143d29" />
+                  <CheckCircle2 size={16} color="#5c111e" />
                   <span>{h}</span>
                 </div>
               ))}
@@ -346,10 +346,10 @@ export default function ProductDetailPage() {
         >
           <div>
             <span className="eyebrow">Small-Batch Harvest</span>
-            <h2 className="section-title">Pure देसी Bilona Craft</h2>
+            <h2 className="section-title">Pure à¤¦à¥‡à¤¸à¥€ Bilona Craft</h2>
             <p className="section-subtitle">
               From golden A2 Gir Cow Bilona Ghee to Ayurvedic Lakadong Haldi &amp; Black Pepper
-              Ghee—every jar is slow-simmered and glass-packed fresh.
+              Gheeâ€”every jar is slow-simmered and glass-packed fresh.
             </p>
           </div>
           <ProductGifShowcase />
@@ -418,7 +418,7 @@ export default function ProductDetailPage() {
                           padding: '0.18rem 0.5rem',
                           borderRadius: '999px',
                           background: '#e7f4ec',
-                          color: '#143d29',
+                          color: '#5c111e',
                         }}
                       >
                         Verified Purchase
@@ -431,11 +431,11 @@ export default function ProductDetailPage() {
                     </div>
                   )}
                   <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--ink-700)', lineHeight: 1.55, flex: 1 }}>
-                    “{rev.comment}”
+                    â€œ{rev.comment}â€
                   </p>
                   <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                     {rev.customerName}
-                    {rev.city ? ` • ${rev.city}` : ''}
+                    {rev.city ? ` â€¢ ${rev.city}` : ''}
                   </div>
                 </div>
               ))}
@@ -462,7 +462,7 @@ export default function ProductDetailPage() {
         {/* Related Products */}
         <div style={{ marginTop: '4.5rem' }}>
           <h2 className="section-title" style={{ marginBottom: '1.6rem' }}>
-            Pair With More Pure देसी Ghee
+            Pair With More Pure à¤¦à¥‡à¤¸à¥€ Ghee
           </h2>
           <div
             style={{

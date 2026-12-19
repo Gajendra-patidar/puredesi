@@ -6,7 +6,7 @@ export default function ProductGifShowcase() {
         borderRadius: '28px',
         background: 'linear-gradient(155deg, #fffdf8 0%, #f5ebd6 100%)',
         border: '1px solid rgba(200,138,30,0.28)',
-        boxShadow: '0 24px 54px -18px rgba(20,61,41,0.16)',
+        boxShadow: '0 24px 54px -18px rgba(92, 17, 30,0.16)',
         padding: '1.35rem',
         overflow: 'hidden',
       }}
@@ -25,13 +25,13 @@ export default function ProductGifShowcase() {
             fontWeight: 700,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
-            color: '#143d29',
-            background: 'rgba(20, 61, 41, 0.08)',
+            color: '#5c111e',
+            background: 'rgba(92, 17, 30, 0.08)',
             padding: '0.3rem 0.75rem',
             borderRadius: '999px',
           }}
         >
-          Pure देसी • Real Bilona Ghee
+          Pure à¤¦à¥‡à¤¸à¥€ â€¢ Real Bilona Ghee
         </span>
         <span
           style={{

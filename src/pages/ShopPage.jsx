@@ -46,11 +46,11 @@ export default function ShopPage() {
         <div style={{ marginBottom: '2.2rem' }}>
           <span className="eyebrow">100% Cultured & Lab-Verified</span>
           <h1 className="section-title" style={{ fontSize: 'clamp(2.3rem, 4.5vw, 3.6rem)' }}>
-            Shop Pure देसी Ghee
+            Shop Pure à¤¦à¥‡à¤¸à¥€ Ghee
           </h1>
           <p className="section-subtitle">
             Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive
-            ghee combos—packed in eco-safe glass jars.
+            ghee combosâ€”packed in eco-safe glass jars.
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export default function ShopPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <SlidersHorizontal size={16} color="#143d29" />
+            <SlidersHorizontal size={16} color="#5c111e" />
             <label htmlFor="sort-select" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink-700)' }}>
               Sort:
             </label>
