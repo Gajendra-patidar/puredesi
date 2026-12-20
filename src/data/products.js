@@ -69,40 +69,6 @@ export const PRODUCTS = [
       vitaminA: '2950 IU',
     },
   },
-  {
-    id: 'family-ghee-combo',
-    slug: 'pure-desi-heritage-ghee-trio',
-    name: 'Pure Desi Heritage Ghee Combo Box',
-    hindiTag: 'शुद्ध देसी विरासत कॉम्बो',
-    category: 'Combos',
-    badge: 'Save 15%',
-    rating: 5.0,
-    reviews: 289,
-    shortDesc:
-      'A2 Gir Cow Ghee (500ml) + Lakadong Haldi & Black Pepper A2 Ghee (500ml) with a complimentary brass spoon.',
-    description:
-      'Experience the full spectrum of Pure Desi’s Vedic ghee craft. Includes our signature golden A2 Gir Cow Bilona Ghee and Ayurvedic Lakadong Haldi-Pepper A2 Ghee—beautifully boxed with a handcrafted Kansa/brass ghee spoon.',
-    image: '/images/a2-gir-ghee.jpg',
-    variants: [
-      { size: '1L Combo + Brass Spoon', price: 2290, mrp: 2940 },
-      { size: '2L Family Box + Spoon', price: 4390, mrp: 5490 },
-    ],
-    highlights: [
-      'Includes Free Handcrafted Brass Ghee Spoon',
-      'Signature A2 Gir Cow & Haldi Bilona Ghee Varieties',
-      'Festive Gift-Ready Eco Kraft Packaging',
-      'Lab Certificates Included Inside Box',
-    ],
-    batchNo: 'PD-CMB-2612',
-    smokePoint: '250°C',
-    nutrition: {
-      energy: '896 kcal / 100g',
-      totalFat: '99.5g',
-      butyricAcid: '4.0g',
-      omega3: '1.4g',
-      vitaminA: '3050 IU',
-    },
-  },
 ];
 
 export const CATEGORIES = [
