@@ -90,6 +90,38 @@ export const api = {
     }
     return data;
   },
+  uploadMedia: async (file, folder = 'site') => {
+    const token = getAdminToken();
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('folder', folder);
+    const res = await fetch(`${API_BASE}/upload/media`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Upload error (${res.status})`);
+    }
+    return data;
+  },
+  uploadMultipleMedia: async (files, folder = 'site') => {
+    const token = getAdminToken();
+    const formData = new FormData();
+    Array.from(files).forEach((f) => formData.append('images[]', f));
+    formData.append('folder', folder);
+    const res = await fetch(`${API_BASE}/upload/media`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || `Upload error (${res.status})`);
+    }
+    return data;
+  },
 
   // Recipes
   getRecipes: (all = false) => apiRequest(`/recipes${all ? '?all=true' : ''}`),

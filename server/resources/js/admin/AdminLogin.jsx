@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Lock, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { api, setAdminToken } from '../api/client';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import { inputStyle, labelStyle } from './adminStyles';
 
 export default function AdminLogin({ onSuccess }) {
+  const { settings } = useSiteSettings();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -51,7 +53,7 @@ export default function AdminLogin({ onSuccess }) {
       >
         <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
           <img
-            src="/logo.png"
+            src={settings.media?.logo || '/logo.png'}
             alt="Pure देसी"
             style={{ height: '54px', width: 'auto', margin: '0 auto 0.9rem' }}
           />

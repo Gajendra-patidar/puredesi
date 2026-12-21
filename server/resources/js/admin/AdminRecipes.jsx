@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Pencil, Trash2, Save, X, Eye, EyeOff } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, labelStyle, IMAGE_PRESETS } from './adminStyles';
+import ImageUploadField from './ImageUploadField';
 
 function emptyRecipe() {
   return {
@@ -148,14 +149,17 @@ export default function AdminRecipes({ recipes, onRefresh, notify }) {
             </div>
           </div>
 
-          <div style={{ marginBottom: '0.9rem' }}>
-            <label style={labelStyle}>Image URL</label>
-            <input
+          <div style={{ marginBottom: '0.9rem', display: 'grid', gap: '0.5rem' }}>
+            <ImageUploadField
+              label="Recipe Image (Upload from Device)"
               value={form.image}
-              onChange={(e) => setForm({ ...form, image: e.target.value })}
-              style={{ ...inputStyle, marginBottom: '0.45rem' }}
+              onChange={(url) => setForm({ ...form, image: url })}
+              folder="recipes"
+              defaultValue="/images/a2-gir-ghee.jpg"
+              notify={notify}
             />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--ink-500)', fontWeight: 600 }}>Or preset:</span>
               {IMAGE_PRESETS.slice(0, 5).map((preset) => (
                 <button
                   key={preset.url}
@@ -165,7 +169,7 @@ export default function AdminRecipes({ recipes, onRefresh, notify }) {
                     padding: '0.22rem 0.6rem',
                     borderRadius: '999px',
                     border: form.image === preset.url ? '1.5px solid var(--forest-800)' : '1px solid var(--border-warm)',
-                    background: '#fffdf8',
+                    background: form.image === preset.url ? 'var(--bg-parchment)' : '#fffdf8',
                     fontSize: '0.74rem',
                   }}
                 >

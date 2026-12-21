@@ -50,7 +50,7 @@ export default function AdminBlogs({ blogs, onRefresh, notify }) {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await api.uploadProductImage(file);
+      const res = await api.uploadMedia(file, 'blogs');
       if (res?.url) {
         setForm((prev) => ({ ...prev, image: res.url }));
         notify('Cover image uploaded');
@@ -241,12 +241,12 @@ export default function AdminBlogs({ blogs, onRefresh, notify }) {
                 />
                 <select
                   style={{ ...inputStyle, width: 'auto' }}
-                  value={IMAGE_PRESETS.some((p) => p.value === form.image) ? form.image : ''}
+                  value={IMAGE_PRESETS.some((p) => p.url === form.image) ? form.image : ''}
                   onChange={(e) => e.target.value && setForm({ ...form, image: e.target.value })}
                 >
                   <option value="">Choose Preset...</option>
                   {IMAGE_PRESETS.map((p) => (
-                    <option key={p.value} value={p.value}>
+                    <option key={p.url} value={p.url}>
                       {p.label}
                     </option>
                   ))}

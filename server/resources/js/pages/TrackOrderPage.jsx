@@ -1,17 +1,30 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History, MapPin } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, Clock, Bell, Star, History, MapPin, RefreshCw, XCircle, RotateCcw } from 'lucide-react';
 import { api } from '../api/client';
 import { requestFcmToken } from '../firebase/firebaseApp';
 import SeoHead from '../components/SeoHead';
 
 const STEPS = [
   { key: 'placed', label: 'Order Placed', icon: Clock },
-  { key: 'packed', label: 'Bilona Glass-Packed', icon: Package },
+  { key: 'packed', label: 'Glass-Packed', icon: Package },
   { key: 'shipped', label: 'Dispatched', icon: Truck },
+  { key: 'in_transit', label: 'In Transit', icon: MapPin },
   { key: 'delivered', label: 'Delivered', icon: CheckCircle2 },
 ];
+
+const STATUS_LABELS = {
+  placed: 'Order Placed',
+  packed: 'Bilona Glass-Packed',
+  shipped: 'Dispatched',
+  in_transit: 'In Transit',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+  returned: 'Returned',
+};
+
+const TERMINAL_STATUSES = new Set(['delivered', 'cancelled', 'returned']);
 
 function loadSavedOrders() {
   try {
@@ -31,8 +44,27 @@ export default function TrackOrderPage() {
   const [result, setResult] = useState(null);
   const [historyOrders, setHistoryOrders] = useState(loadSavedOrders);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
   const [error, setError] = useState('');
   const [alertSubscribed, setAlertSubscribed] = useState(false);
+
+  const syncOrderIntoHistory = useCallback((updatedOrder) => {
+    if (!updatedOrder?.orderNumber) return;
+    setHistoryOrders((prev) => {
+      const idx = prev.findIndex((o) => o.orderNumber === updatedOrder.orderNumber);
+      const next =
+        idx >= 0
+          ? prev.map((o, i) => (i === idx ? { ...o, ...updatedOrder } : o))
+          : [updatedOrder, ...prev];
+      try {
+        localStorage.setItem('puredesi_my_orders', JSON.stringify(next.slice(0, 20)));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
 
   const handleEnableTrackingAlerts = async () => {
     if (!result?.order) return;
@@ -90,10 +122,14 @@ export default function TrackOrderPage() {
           localStorage.setItem('puredesi_my_orders', JSON.stringify(found.slice(0, 20)));
           const first = await api.trackOrder(found[0].orderNumber).catch(() => ({ order: found[0] }));
           setResult(first);
+          setLastUpdated(new Date());
+          if (first?.order) syncOrderIntoHistory(first.order);
         }
       } else {
         const data = await api.trackOrder(trimmed);
         setResult(data);
+        setLastUpdated(new Date());
+        if (data?.order) syncOrderIntoHistory(data.order);
       }
     } catch (err) {
       setResult(null);
@@ -101,7 +137,23 @@ export default function TrackOrderPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncOrderIntoHistory]);
+
+  const refreshActiveOrder = useCallback(async (silent = false) => {
+    const orderNumber = result?.order?.orderNumber;
+    if (!orderNumber) return;
+    if (!silent) setRefreshing(true);
+    try {
+      const data = await api.trackOrder(orderNumber);
+      setResult(data);
+      setLastUpdated(new Date());
+      if (data?.order) syncOrderIntoHistory(data.order);
+    } catch {
+      // Keep current display on transient network error
+    } finally {
+      if (!silent) setRefreshing(false);
+    }
+  }, [result?.order?.orderNumber, syncOrderIntoHistory]);
 
   useEffect(() => {
     syncSavedOrders();
@@ -110,15 +162,44 @@ export default function TrackOrderPage() {
     }
   }, [initialQuery, runSearch, syncSavedOrders]);
 
+  // Keep tracking steps synced live when admin updates order status
+  useEffect(() => {
+    const orderNumber = result?.order?.orderNumber;
+    const status = String(result?.order?.orderStatus || '').toLowerCase();
+    if (!orderNumber || TERMINAL_STATUSES.has(status)) return undefined;
+
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        refreshActiveOrder(true);
+      }
+    }, 20000);
+
+    const onVisibility = () => {
+      if (!document.hidden) {
+        refreshActiveOrder(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [result?.order?.orderNumber, result?.order?.orderStatus, refreshActiveOrder]);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     runSearch(query);
   };
 
-  const statusOrder = ['placed', 'packed', 'shipped', 'in_transit', 'delivered'];
-  const currentIdx = result?.order
-    ? Math.max(0, statusOrder.indexOf(result.order.orderStatus))
-    : 0;
+  const normalizedStatus = String(result?.order?.orderStatus || 'placed').toLowerCase();
+  const isCancelledOrReturned = normalizedStatus === 'cancelled' || normalizedStatus === 'returned';
+  const stepIndex = STEPS.findIndex((st) => st.key === normalizedStatus);
+  const currentIdx = isCancelledOrReturned ? -1 : stepIndex >= 0 ? stepIndex : 0;
+  const progressPct =
+    currentIdx >= 0 && STEPS.length > 1
+      ? Math.round((currentIdx / (STEPS.length - 1)) * 100)
+      : 0;
 
   return (
     <motion.div
@@ -246,6 +327,60 @@ export default function TrackOrderPage() {
                 )}
               </div>
               <div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Current Status</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.2rem' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '0.24rem 0.72rem',
+                      borderRadius: '999px',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      background: isCancelledOrReturned
+                        ? '#fdecec'
+                        : normalizedStatus === 'delivered'
+                        ? '#d4edda'
+                        : 'var(--bg-parchment)',
+                      color: isCancelledOrReturned
+                        ? '#9c2b2b'
+                        : normalizedStatus === 'delivered'
+                        ? '#0f5132'
+                        : 'var(--forest-800)',
+                    }}
+                  >
+                    {STATUS_LABELS[normalizedStatus] || normalizedStatus}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => refreshActiveOrder(false)}
+                    disabled={refreshing}
+                    title="Refresh live order status"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.3rem',
+                      padding: '0.24rem 0.6rem',
+                      borderRadius: '999px',
+                      border: '1px solid var(--border-warm)',
+                      background: 'var(--bg-ivory)',
+                      color: 'var(--forest-800)',
+                      fontSize: '0.74rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <RefreshCw size={12} /> {refreshing ? 'Refreshing...' : 'Refresh'}
+                  </button>
+                </div>
+                {lastUpdated && (
+                  <div style={{ fontSize: '0.72rem', color: 'var(--ink-500)', marginTop: '0.25rem' }}>
+                    Updated {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                  </div>
+                )}
+              </div>
+              <div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>Total Payable / Paid</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                   ₹{result.order.totalAmount}
@@ -274,39 +409,106 @@ export default function TrackOrderPage() {
               </div>
             )}
 
-            {/* Milestones */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                gap: '0.85rem',
-                marginBottom: '1.5rem',
-              }}
-            >
-              {STEPS.map((st, idx) => {
-                const Icon = st.icon;
-                const active = currentIdx >= idx;
-                return (
-                  <div
-                    key={st.key}
-                    style={{
-                      padding: '1rem',
-                      borderRadius: '16px',
-                      background: active ? 'var(--bg-parchment)' : 'var(--bg-ivory)',
-                      border: active
-                        ? '1.5px solid var(--forest-800)'
-                        : '1px solid var(--border-warm)',
-                      opacity: active ? 1 : 0.55,
-                    }}
-                  >
-                    <Icon size={20} color={active ? '#5c111e' : '#6e6659'} />
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem', marginTop: '0.45rem', color: 'var(--forest-800)' }}>
-                      {st.label}
-                    </div>
+            {/* Cancelled / Returned Banner */}
+            {isCancelledOrReturned ? (
+              <div
+                style={{
+                  marginBottom: '1.5rem',
+                  padding: '1.1rem 1.25rem',
+                  borderRadius: '16px',
+                  background: '#fdecec',
+                  border: '1px solid #f5c2c7',
+                  color: '#9c2b2b',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                }}
+              >
+                {normalizedStatus === 'cancelled' ? <XCircle size={22} /> : <RotateCcw size={22} />}
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
+                    This order has been {STATUS_LABELS[normalizedStatus]}.
                   </div>
-                );
-              })}
-            </div>
+                  <div style={{ fontSize: '0.82rem', opacity: 0.9 }}>
+                    If you have questions about your refund or replacement, please contact our support team.
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* Milestones synced 1:1 with Admin Panel status */
+              <div style={{ marginBottom: '1.5rem' }}>
+                <div
+                  style={{
+                    height: '6px',
+                    borderRadius: '999px',
+                    background: 'var(--bg-parchment)',
+                    overflow: 'hidden',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${Math.max(8, progressPct)}%`,
+                      height: '100%',
+                      borderRadius: '999px',
+                      background: 'linear-gradient(90deg, var(--gold-500), var(--forest-800))',
+                      transition: 'width 0.35s ease',
+                    }}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+                    gap: '0.75rem',
+                  }}
+                >
+                  {STEPS.map((st, idx) => {
+                    const Icon = st.icon;
+                    const completed = currentIdx >= idx;
+                    const isCurrent = currentIdx === idx;
+                    return (
+                      <div
+                        key={st.key}
+                        style={{
+                          padding: '0.9rem 0.8rem',
+                          borderRadius: '16px',
+                          background: completed ? 'var(--bg-parchment)' : 'var(--bg-ivory)',
+                          border: isCurrent
+                            ? '2px solid var(--forest-800)'
+                            : completed
+                            ? '1.5px solid var(--gold-500)'
+                            : '1px solid var(--border-warm)',
+                          opacity: completed ? 1 : 0.52,
+                          transition: 'all 0.25s ease',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.3rem' }}>
+                          <Icon size={19} color={completed ? '#5c111e' : '#6e6659'} />
+                          {completed && (
+                            <span
+                              style={{
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                padding: '0.12rem 0.42rem',
+                                borderRadius: '999px',
+                                background: isCurrent ? '#5c111e' : '#c88a1e',
+                                color: '#fffdf8',
+                              }}
+                            >
+                              {isCurrent ? 'Current' : 'Done'}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: '0.86rem', marginTop: '0.45rem', color: 'var(--forest-800)' }}>
+                          {st.label}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Shadowfax Tracking Timeline */}
             {Array.isArray(result.shadowfaxTracking?.events) &&

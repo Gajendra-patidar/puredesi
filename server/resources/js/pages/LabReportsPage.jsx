@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ShieldCheck, FileCheck2, Search } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import SeoHead from '../components/SeoHead';
 
 export default function LabReportsPage() {
   const [batchQuery, setBatchQuery] = useState('');
@@ -25,6 +26,11 @@ export default function LabReportsPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
+      <SeoHead
+        title="NABL Lab Reports — Pure Desi Ghee & A2 Cow Ghee Purity"
+        description="Verify batch-wise NABL lab reports for Pure Desi ghee, desi cow ghee, and A2 Gir cow bilona ghee: RM value, A2A2 PCR DNA verification, and zero adulteration."
+        path="/lab-reports"
+      />
       <div className="container">
         <div style={{ maxWidth: '720px', marginBottom: '2.5rem' }}>
           <span className="eyebrow">Radical Transparency</span>

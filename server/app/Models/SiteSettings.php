@@ -25,6 +25,7 @@ class SiteSettings extends Model
         'lab_metrics',
         'contact',
         'footer',
+        'media',
     ];
 
     /**
@@ -43,6 +44,25 @@ class SiteSettings extends Model
             'lab_metrics' => 'array',
             'contact' => 'array',
             'footer' => 'array',
+            'media' => 'array',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function defaultMedia(): array
+    {
+        return [
+            'logo' => '/logo.png',
+            'heroBackground' => '/images/ghee-on-roti-hero.jpg',
+            'heroJarImage' => '/images/a2-gir-ghee.jpg',
+            'bilonaProcessImage' => '/images/real-bilona-churn.jpg',
+            'storyFarmImage' => '/images/farm-heritage.jpg',
+            'storyBilonaImage' => '/images/real-bilona-churn.jpg',
+            'recipesHeroImage' => '/images/ghee-on-roti-hero.jpg',
+            'bilonaAutoScrollMs' => 3200,
+            'bilonaGallery' => [],
         ];
     }
 
@@ -146,6 +166,7 @@ class SiteSettings extends Model
                 'tagline' => 'Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee and Ayurvedic spiced ghee directly from chemical-free Indian pastures.',
                 'certificationsText' => 'FSSAI Certified • 100% A2A2 Tested Herd • Glass Jar Packed',
             ],
+            'media' => static::defaultMedia(),
         ];
     }
 
@@ -154,9 +175,14 @@ class SiteSettings extends Model
      */
     public static function getOrCreateDefault(): self
     {
+        $payload = static::defaultPayload();
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'media')) {
+            unset($payload['media']);
+        }
+
         return static::firstOrCreate(
             ['key' => 'main'],
-            static::defaultPayload()
+            $payload
         );
     }
 
@@ -165,6 +191,8 @@ class SiteSettings extends Model
      */
     public function toArray(): array
     {
+        $media = array_merge(static::defaultMedia(), is_array($this->media) ? $this->media : []);
+
         return array_merge($this->apiBaseAttributes(), [
             'key' => $this->key,
             'brandName' => $this->brand_name,
@@ -179,6 +207,7 @@ class SiteSettings extends Model
             'labMetrics' => $this->lab_metrics ?? [],
             'contact' => $this->contact ?? [],
             'footer' => $this->footer ?? [],
+            'media' => $media,
         ]);
     }
 }

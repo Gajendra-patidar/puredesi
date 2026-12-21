@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
-import { Plus, Pencil, Trash2, Eye, EyeOff, Search, X, Save, Upload, Image as ImageIcon } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, EyeOff, Search, X, Save, Upload, Image as ImageIcon, ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { api } from '../api/client';
 import { cardBox, inputStyle, labelStyle, IMAGE_PRESETS } from './adminStyles';
 
@@ -17,6 +17,7 @@ function emptyProductForm(defaultCategory = 'A2 Cow Ghee') {
     shortDesc: '',
     description: '',
     image: '/images/a2-gir-ghee.jpg',
+    images: ['/images/a2-gir-ghee.jpg'],
     isActive: true,
     variants: [{ size: '500 ml', price: 1190, mrp: 1350, stock: 50 }],
     highlightsText: '100% Pure Bilona Craft\nLab Tested Purity\nGlass Jar Packed',
@@ -30,6 +31,9 @@ function emptyProductForm(defaultCategory = 'A2 Cow Ghee') {
 function productToForm(p) {
   const nutritionObj = p.nutrition || {};
   const nutritionRows = Object.entries(nutritionObj).map(([key, val]) => ({ key, val }));
+  const primaryImage = p.image || '/images/a2-gir-ghee.jpg';
+  const rawGallery = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+  const mergedGallery = [primaryImage, ...rawGallery.filter((u) => u !== primaryImage)];
   return {
     name: p.name || '',
     slug: p.slug || '',
@@ -42,7 +46,8 @@ function productToForm(p) {
     reviews: p.reviews ?? 0,
     shortDesc: p.shortDesc || '',
     description: p.description || '',
-    image: p.image || '/images/a2-gir-ghee.jpg',
+    image: primaryImage,
+    images: mergedGallery,
     isActive: p.isActive !== false,
     variants:
       p.variants?.length > 0
@@ -65,7 +70,9 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
   const [form, setForm] = useState(() => emptyProductForm(categories[0] || 'A2 Cow Ghee'));
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
   const fileInputRef = useRef(null);
+  const galleryInputRef = useRef(null);
 
   const availableCats = categories.length > 0 ? categories : ['A2 Cow Ghee', 'Spiced Ghee', 'Combos'];
 
@@ -97,11 +104,15 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
     setUploadingImage(true);
     try {
       const res = await api.uploadProductImage(file);
-      setForm((prev) => ({ ...prev, image: res.url }));
+      setForm((prev) => {
+        const nextGallery = [res.url, ...(prev.images || []).filter((u) => u && u !== res.url)];
+        return { ...prev, image: res.url, images: nextGallery };
+      });
       if (editingId && editingId !== 'new') {
-        await api.updateProduct(editingId, { image: res.url });
+        const nextGallery = [res.url, ...(form.images || []).filter((u) => u && u !== res.url)];
+        await api.updateProduct(editingId, { image: res.url, images: nextGallery });
         await onRefresh();
-        notify('Image uploaded & saved to product!');
+        notify('Main image uploaded & saved to product!');
       } else {
         notify('Image uploaded from device');
       }
@@ -111,6 +122,56 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
       setUploadingImage(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleGalleryUpload = async (fileList) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploadingGallery(true);
+    try {
+      const res = await api.uploadMultipleMedia(fileList, 'products');
+      const newUrls = Array.isArray(res?.urls) ? res.urls.filter(Boolean) : [];
+      if (newUrls.length > 0) {
+        const current = Array.isArray(form.images) ? form.images.filter(Boolean) : [];
+        const merged = Array.from(new Set([...(form.image ? [form.image] : []), ...current, ...newUrls]));
+        const nextPrimary = form.image || merged[0] || '/images/a2-gir-ghee.jpg';
+        setForm((prev) => ({ ...prev, image: nextPrimary, images: merged }));
+        if (editingId && editingId !== 'new') {
+          await api.updateProduct(editingId, { image: nextPrimary, images: merged });
+          await onRefresh();
+        }
+        notify(`Added ${newUrls.length} image(s) to product gallery!`);
+      }
+    } catch (err) {
+      notify(err.message || 'Gallery upload failed', true);
+    } finally {
+      setUploadingGallery(false);
+      if (galleryInputRef.current) galleryInputRef.current.value = '';
+    }
+  };
+
+  const setPrimaryGalleryImage = (url) => {
+    setForm((prev) => {
+      const rest = (prev.images || []).filter((u) => u && u !== url);
+      return { ...prev, image: url, images: [url, ...rest] };
+    });
+  };
+
+  const moveGalleryImage = (idx, dir) => {
+    setForm((prev) => {
+      const next = [...(prev.images || [])];
+      const target = idx + dir;
+      if (target < 0 || target >= next.length) return prev;
+      [next[idx], next[target]] = [next[target], next[idx]];
+      return { ...prev, image: next[0] || prev.image, images: next };
+    });
+  };
+
+  const removeGalleryImage = (url) => {
+    setForm((prev) => {
+      const next = (prev.images || []).filter((u) => u && u !== url);
+      const nextPrimary = prev.image === url ? next[0] || '/images/a2-gir-ghee.jpg' : prev.image;
+      return { ...prev, image: nextPrimary, images: next.length > 0 ? next : [nextPrimary] };
+    });
   };
 
   const handleSave = async (e) => {
@@ -136,6 +197,12 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
         shortDesc: form.shortDesc.trim(),
         description: form.description.trim() || form.shortDesc.trim(),
         image: form.image.trim() || '/images/a2-gir-ghee.jpg',
+        images: Array.from(
+          new Set([
+            form.image.trim() || '/images/a2-gir-ghee.jpg',
+            ...((form.images || []).map((u) => String(u || '').trim()).filter(Boolean)),
+          ])
+        ),
         isActive: form.isActive,
         variants: form.variants
           .filter((v) => v.size.trim())
@@ -434,7 +501,13 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                 <button
                   key={preset.url}
                   type="button"
-                  onClick={() => setForm({ ...form, image: preset.url })}
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      image: preset.url,
+                      images: [preset.url, ...(prev.images || []).filter((u) => u && u !== preset.url)],
+                    }))
+                  }
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -458,6 +531,130 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                   {preset.label}
                 </button>
               ))}
+            </div>
+
+            {/* Multiple Product Gallery Images */}
+            <div
+              style={{
+                marginTop: '1rem',
+                padding: '0.95rem',
+                borderRadius: '14px',
+                border: '1px solid var(--border-warm)',
+                background: 'var(--bg-parchment)',
+              }}
+            >
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem', marginBottom: '0.7rem' }}>
+                <div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--forest-800)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Product Gallery ({(form.images || []).length} Image{(form.images || []).length === 1 ? '' : 's'})
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--ink-500)' }}>
+                    Upload multiple angles/photos from your device to show on the product details screen.
+                  </div>
+                </div>
+                <div>
+                  <input
+                    ref={galleryInputRef}
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    onChange={(e) => handleGalleryUpload(e.target.files)}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingGallery}
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="btn-gold"
+                    style={{ padding: '0.45rem 0.9rem', fontSize: '0.78rem' }}
+                  >
+                    <Upload size={14} />
+                    {uploadingGallery ? 'Uploading Photos...' : '+ Add Multiple Photos'}
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: '0.7rem' }}>
+                {(form.images || []).map((url, idx, arr) => {
+                  const isMain = url === form.image;
+                  return (
+                    <div
+                      key={`${url}-${idx}`}
+                      style={{
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        border: isMain ? '2px solid var(--forest-800)' : '1px solid var(--border-warm)',
+                        background: '#fffdf8',
+                      }}
+                    >
+                      <div style={{ position: 'relative', aspectRatio: '1 / 1' }}>
+                        <img
+                          src={url}
+                          alt={`Product gallery ${idx + 1}`}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        {isMain && (
+                          <span
+                            style={{
+                              position: 'absolute',
+                              top: '6px',
+                              left: '6px',
+                              background: '#5c111e',
+                              color: '#f6dfad',
+                              fontSize: '0.62rem',
+                              fontWeight: 700,
+                              padding: '0.14rem 0.42rem',
+                              borderRadius: '999px',
+                            }}
+                          >
+                            Main
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ padding: '0.35rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.2rem' }}>
+                        <div style={{ display: 'flex', gap: '0.2rem' }}>
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveGalleryImage(idx, -1)}
+                            title="Move left"
+                            style={{ padding: '0.22rem 0.34rem', borderRadius: '6px', border: '1px solid var(--border-warm)', background: '#fff', opacity: idx === 0 ? 0.35 : 1 }}
+                          >
+                            <ArrowLeft size={11} />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === arr.length - 1}
+                            onClick={() => moveGalleryImage(idx, 1)}
+                            title="Move right"
+                            style={{ padding: '0.22rem 0.34rem', borderRadius: '6px', border: '1px solid var(--border-warm)', background: '#fff', opacity: idx === arr.length - 1 ? 0.35 : 1 }}
+                          >
+                            <ArrowRight size={11} />
+                          </button>
+                        </div>
+                        {!isMain && (
+                          <button
+                            type="button"
+                            onClick={() => setPrimaryGalleryImage(url)}
+                            title="Set as main cover"
+                            style={{ padding: '0.22rem 0.34rem', borderRadius: '6px', border: '1px solid var(--border-warm)', background: '#fffdf8', color: '#b07314' }}
+                          >
+                            <Star size={11} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryImage(url)}
+                          title="Remove photo"
+                          style={{ padding: '0.22rem 0.34rem', borderRadius: '6px', border: 'none', background: '#fdecec', color: '#9c2b2b' }}
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -693,7 +890,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
               <button type="button" onClick={() => setEditingId(null)} className="btn-outline">
                 Cancel
               </button>
-              <button type="submit" disabled={saving || uploadingImage} className="btn-primary">
+              <button type="submit" disabled={saving || uploadingImage || uploadingGallery} className="btn-primary">
                 <Save size={16} /> {saving ? 'Saving...' : 'Save Product'}
               </button>
             </div>
@@ -741,7 +938,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
-                    {p.category} • Batch {p.batchNo} •{' '}
+                    {p.category} • Batch {p.batchNo} • {(Array.isArray(p.images) ? p.images.length : 1)} photo(s) •{' '}
                     {(p.variants || []).map((v) => `${v.size}: ₹${v.price}`).join(' | ')}
                   </div>
                 </div>

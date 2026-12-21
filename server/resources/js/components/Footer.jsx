@@ -52,7 +52,7 @@ export default function Footer() {
               }}
             >
               <img
-                src="/logo.png"
+                src={settings.media?.logo || '/logo.png'}
                 alt="Pure देसी"
                 style={{ height: '56px', width: 'auto', objectFit: 'contain' }}
               />

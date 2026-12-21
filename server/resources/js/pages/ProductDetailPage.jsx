@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Star,
   CheckCircle2,
@@ -10,6 +10,10 @@ import {
   ShoppingBag,
   ArrowLeft,
   Flame,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  X,
 } from 'lucide-react';
 import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../context/CartContext';
@@ -24,14 +28,43 @@ export default function ProductDetailPage() {
   const product = products.find((p) => p.slug === slug) || products[0];
   const [variantIdx, setVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [productReviews, setProductReviews] = useState([]);
   const { addToCart } = useCart();
+
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    const primary = typeof product.image === 'string' ? product.image.trim() : '';
+    const raw = Array.isArray(product.images) ? product.images : [];
+    const unique = [];
+    for (const url of [primary, ...raw]) {
+      const clean = typeof url === 'string' ? url.trim() : '';
+      if (clean && !unique.includes(clean)) {
+        unique.push(clean);
+      }
+    }
+    return unique.length > 0 ? unique : ['/images/a2-gir-ghee.jpg'];
+  }, [product]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setVariantIdx(0);
     setQty(1);
+    setActiveImageIdx(0);
+    setLightboxOpen(false);
   }, [slug]);
+
+  useEffect(() => {
+    if (!lightboxOpen || galleryImages.length <= 1) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+      else if (e.key === 'ArrowRight') setActiveImageIdx((prev) => (prev + 1) % galleryImages.length);
+      else if (e.key === 'ArrowLeft') setActiveImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen, galleryImages.length]);
 
   useEffect(() => {
     if (!product?.id) return;
@@ -43,6 +76,10 @@ export default function ProductDetailPage() {
 
   const currentVariant = product.variants[variantIdx] || product.variants[0];
   const related = products.filter((p) => p.id !== product.id).slice(0, 3);
+  const currentImage = galleryImages[activeImageIdx] || galleryImages[0] || product.image;
+  const absoluteGalleryImages = galleryImages.map((u) =>
+    u.startsWith('http') ? u : `https://pure-desi.com${u}`
+  );
 
   return (
     <motion.div
@@ -53,16 +90,16 @@ export default function ProductDetailPage() {
       style={{ paddingTop: '2.2rem' }}
     >
       <SeoHead
-        title={product.name}
+        title={`${product.name} — Pure Desi Ghee & A2 Cow Ghee`}
         description={product.shortDesc || product.description}
         path={`/product/${product.slug}`}
-        image={product.image?.startsWith('http') ? product.image : `https://pure-desi.com${product.image}`}
+        image={absoluteGalleryImages[0]}
         schema={{
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: product.name,
           description: product.description || product.shortDesc,
-          image: product.image?.startsWith('http') ? product.image : `https://pure-desi.com${product.image}`,
+          image: absoluteGalleryImages,
           brand: { '@type': 'Brand', name: 'Pure Desi' },
           offers: {
             '@type': 'Offer',
@@ -102,24 +139,272 @@ export default function ProductDetailPage() {
             alignItems: 'start',
           }}
         >
-          {/* Left: Product Photo */}
+          {/* Left: Product Multi-Image Gallery */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            style={{
-              borderRadius: '26px',
-              overflow: 'hidden',
-              border: '1px solid var(--border-warm)',
-              background: 'var(--bg-card)',
-              boxShadow: 'var(--shadow-soft)',
-            }}
+            style={{ display: 'grid', gap: '0.85rem' }}
           >
-            <img
-              src={product.image}
-              alt={product.name}
-              style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }}
-            />
+            <div
+              style={{
+                position: 'relative',
+                borderRadius: '26px',
+                overflow: 'hidden',
+                border: '1px solid var(--border-warm)',
+                background: 'var(--bg-card)',
+                boxShadow: 'var(--shadow-soft)',
+                aspectRatio: '1 / 1',
+              }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={`${currentImage}-${activeImageIdx}`}
+                  src={currentImage}
+                  alt={`${product.name} — view ${activeImageIdx + 1}`}
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.28 }}
+                  onClick={() => setLightboxOpen(true)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in', display: 'block' }}
+                />
+              </AnimatePresence>
+
+              {/* Zoom Hint */}
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Zoom product image"
+                style={{
+                  position: 'absolute',
+                  top: '14px',
+                  right: '14px',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(251,247,238,0.65)',
+                  background: 'rgba(61,11,20,0.65)',
+                  color: '#f6dfad',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backdropFilter: 'blur(4px)',
+                }}
+              >
+                <ZoomIn size={16} />
+              </button>
+
+              {galleryImages.length > 1 && (
+                <>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: '14px',
+                      right: '14px',
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '999px',
+                      background: 'rgba(61,11,20,0.72)',
+                      color: '#f6dfad',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      backdropFilter: 'blur(4px)',
+                    }}
+                  >
+                    {activeImageIdx + 1} / {galleryImages.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length)
+                    }
+                    aria-label="Previous product image"
+                    style={{
+                      position: 'absolute',
+                      left: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(251,247,238,0.6)',
+                      background: 'rgba(61,11,20,0.68)',
+                      color: '#f6dfad',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backdropFilter: 'blur(4px)',
+                    }}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIdx((prev) => (prev + 1) % galleryImages.length)}
+                    aria-label="Next product image"
+                    style={{
+                      position: 'absolute',
+                      right: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '999px',
+                      border: '1px solid rgba(251,247,238,0.6)',
+                      background: 'rgba(61,11,20,0.68)',
+                      color: '#f6dfad',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backdropFilter: 'blur(4px)',
+                    }}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Thumbnail Strip */}
+            {galleryImages.length > 1 && (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))',
+                  gap: '0.6rem',
+                }}
+              >
+                {galleryImages.map((imgUrl, idx) => {
+                  const active = idx === activeImageIdx;
+                  return (
+                    <button
+                      key={`${imgUrl}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      aria-label={`View image ${idx + 1} of ${product.name}`}
+                      style={{
+                        padding: 0,
+                        aspectRatio: '1 / 1',
+                        borderRadius: '14px',
+                        overflow: 'hidden',
+                        border: active ? '2.5px solid var(--forest-800)' : '1px solid var(--border-warm)',
+                        background: 'var(--bg-card)',
+                        opacity: active ? 1 : 0.72,
+                        boxShadow: active ? '0 8px 18px -10px rgba(92,17,30,0.45)' : 'none',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${product.name} thumbnail ${idx + 1}`}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </motion.div>
+
+          {/* Fullscreen Lightbox Modal */}
+          <AnimatePresence>
+            {lightboxOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setLightboxOpen(false)}
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  zIndex: 200,
+                  background: 'rgba(20, 10, 12, 0.88)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '1.5rem',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(false)}
+                  aria-label="Close image preview"
+                  style={{
+                    position: 'absolute',
+                    top: '20px',
+                    right: '20px',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(251,247,238,0.45)',
+                    background: 'rgba(92,17,30,0.8)',
+                    color: '#fbf7ee',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <X size={20} />
+                </button>
+                <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', maxWidth: 'min(90vw, 760px)', maxHeight: '86vh' }}>
+                  <img
+                    src={currentImage}
+                    alt={`${product.name} enlarged view`}
+                    style={{ maxWidth: '100%', maxHeight: '84vh', borderRadius: '20px', objectFit: 'contain', display: 'block' }}
+                  />
+                  {galleryImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length)
+                        }
+                        aria-label="Previous enlarged image"
+                        style={{
+                          position: 'absolute',
+                          left: '-20px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '999px',
+                          border: '1px solid rgba(251,247,238,0.55)',
+                          background: 'rgba(92,17,30,0.9)',
+                          color: '#f6dfad',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <ChevronLeft size={22} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveImageIdx((prev) => (prev + 1) % galleryImages.length)}
+                        aria-label="Next enlarged image"
+                        style={{
+                          position: 'absolute',
+                          right: '-20px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '999px',
+                          border: '1px solid rgba(251,247,238,0.55)',
+                          background: 'rgba(92,17,30,0.9)',
+                          color: '#f6dfad',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <ChevronRight size={22} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Right: Details & Purchase */}
           <div>

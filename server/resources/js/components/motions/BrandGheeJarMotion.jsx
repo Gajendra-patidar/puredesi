@@ -1,12 +1,17 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 /**
  * Hero showcase card displaying the Pure Desi branded A2 Gir Cow
- * Bilona Ghee glass jar without any drop animation.
+ * Bilona Ghee glass jar. Images are dynamically managed from Admin CMS.
  */
 export default function BrandGheeJarMotion() {
+  const { settings } = useSiteSettings();
+  const jarImage = settings.media?.heroJarImage || '/images/a2-gir-ghee.jpg';
+  const logoImage = settings.media?.logo || '/logo.png';
+
   return (
     <div
       style={{
@@ -95,7 +100,7 @@ export default function BrandGheeJarMotion() {
           }}
         >
           <motion.img
-            src="/images/a2-gir-ghee.jpg"
+            src={jarImage}
             alt="Pure Desi A2 Gir Cow Bilona Ghee Jar"
             animate={{ scale: [1, 1.025, 1] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
@@ -128,7 +133,7 @@ export default function BrandGheeJarMotion() {
             }}
           >
             <img
-              src="/logo.png"
+              src={logoImage}
               alt="Pure देसी"
               style={{ height: '34px', width: 'auto', objectFit: 'contain' }}
             />

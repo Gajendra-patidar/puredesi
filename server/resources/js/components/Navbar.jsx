@@ -93,7 +93,7 @@ export default function Navbar() {
             aria-label="Pure Desi Home"
           >
             <img
-              src="/logo.png"
+              src={settings.media?.logo || '/logo.png'}
               alt="Pure देसी Logo"
               style={{
                 height: '66px',

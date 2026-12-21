@@ -61,8 +61,19 @@ export const DEFAULT_SITE_SETTINGS = {
   },
   footer: {
     tagline:
-      'Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee and Ayurvedic spiced ghee directly from chemical-free Indian pastures.',
+      'Rooted in Vedic Bilona wisdom. We craft small-batch pure desi ghee, desi cow ghee, and A2 Gir cow ghee directly from chemical-free Indian pastures.',
     certificationsText: 'FSSAI Certified • 100% A2A2 Tested Herd • Glass Jar Packed',
+  },
+  media: {
+    logo: '/logo.png',
+    heroBackground: '/images/ghee-on-roti-hero.jpg',
+    heroJarImage: '/images/a2-gir-ghee.jpg',
+    bilonaProcessImage: '/images/real-bilona-churn.jpg',
+    storyFarmImage: '/images/farm-heritage.jpg',
+    storyBilonaImage: '/images/real-bilona-churn.jpg',
+    recipesHeroImage: '/images/ghee-on-roti-hero.jpg',
+    bilonaAutoScrollMs: 3200,
+    bilonaGallery: [],
   },
 };
 
@@ -88,6 +99,7 @@ export function SiteSettingsProvider({ children }) {
           heritageBanner: { ...prev.heritageBanner, ...(data.heritageBanner || {}) },
           contact: { ...prev.contact, ...(data.contact || {}) },
           footer: { ...prev.footer, ...(data.footer || {}) },
+          media: { ...DEFAULT_SITE_SETTINGS.media, ...(data.media || {}) },
         }));
         setIsLive(true);
       }

@@ -70,8 +70,8 @@ export default function BlogPage() {
       style={{ paddingTop: '3rem', paddingBottom: '4.5rem' }}
     >
       <SeoHead
-        title="Pure देसी Journal & Blog — A2 Ghee, Ayurveda & Bilona Wisdom"
-        description="Read Pure देसी articles on Vedic Bilona A2 Gir Cow Ghee, Ayurvedic wellness, Lakadong Haldi benefits, and holistic nutrition."
+        title="Pure देसी Blog — Pure Desi Ghee, Desi Cow Ghee & A2 Bilona Wisdom"
+        description="Read Pure देसी articles on pure desi ghee, desi cow ghee, A2 cow ghee, Vedic Bilona churning, Ayurveda, and Lakadong Haldi benefits."
         path="/blog"
       />
 

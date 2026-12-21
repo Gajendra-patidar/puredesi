@@ -47,8 +47,8 @@ export default function HomePage() {
       transition={{ duration: 0.35 }}
     >
       <SeoHead
-        title="Vedic Bilona A2 Gir Cow Ghee"
-        description="Shop 100% pure A2 Gir Cow Bilona Ghee, Lakadong Haldi Ghee, and Ayurvedic spiced ghee crafted via traditional hand-churning from free-grazing Indian Gir cows."
+        title="Pure Desi Ghee | Desi Cow Ghee & Vedic Bilona A2 Cow Ghee"
+        description="Buy 100% pure desi ghee, desi cow ghee, and A2 cow ghee online. Hand-churned Vedic Bilona A2 Gir Cow Ghee & Lakadong Haldi Ghee from free-grazing Indian Gir cows. Lab-tested & glass-jar packed."
         path="/"
       />
       {/* HERO SECTION */}
@@ -205,8 +205,8 @@ export default function HomePage() {
               <span className="eyebrow">Small-Batch Farm Harvest</span>
               <h2 className="section-title">Pure देसी Ghee Collection</h2>
               <p className="section-subtitle">
-                Every jar is slow-simmered in small batches, lab-verified for A2 purity, and sealed
-                in glass to preserve its nutty danedar aroma.
+                Every jar of pure desi ghee and A2 cow ghee is slow-simmered in small batches,
+                lab-verified for A2A2 purity, and sealed in glass to preserve its nutty danedar aroma.
               </p>
             </div>
             <Link to="/shop" className="btn-outline">

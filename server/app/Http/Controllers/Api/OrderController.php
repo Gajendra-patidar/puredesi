@@ -90,7 +90,9 @@ class OrderController extends Controller
             return $arr;
         })->values();
 
-        return response()->json(['orders' => $sanitized]);
+        return response()
+            ->json(['orders' => $sanitized])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function track(string $query): JsonResponse
@@ -153,11 +155,14 @@ class OrderController extends Controller
             }
         }
 
-        return response()->json([
-            'order' => $order,
-            'liveTracking' => $liveTracking,
-            'shadowfaxTracking' => $shadowfaxTracking,
-        ]);
+        return response()
+            ->json([
+                'order' => $order,
+                'liveTracking' => $liveTracking,
+                'shadowfaxTracking' => $shadowfaxTracking,
+            ])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     public function adminStats(): JsonResponse
@@ -243,6 +248,9 @@ class OrderController extends Controller
             $order->refresh();
         } elseif (in_array($order->order_status, ['cancelled', 'returned'], true)) {
             $this->loyalty->revokeOrderIfCancelledOrReturned($order, "Order marked {$order->order_status}");
+            $order->refresh();
+        } elseif ($order->payment_status === 'paid' && $order->loyalty_counted_at === null) {
+            $this->loyalty->processFirstOrder($order->id);
             $order->refresh();
         }
 

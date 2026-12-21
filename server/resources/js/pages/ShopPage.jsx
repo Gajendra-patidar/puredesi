@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import SeoHead from '../components/SeoHead';
 import { useSiteSettings } from '../context/SiteSettingsContext';
 import { useProducts } from '../hooks/useProducts';
 
@@ -42,6 +43,11 @@ export default function ShopPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
+      <SeoHead
+        title="Shop Pure Desi Ghee, Desi Cow Ghee & A2 Cow Ghee"
+        description="Order lab-tested pure desi ghee, A2 Gir cow bilona ghee, Lakadong haldi ghee, and festive desi cow ghee combos packed in UV-safe glass jars."
+        path="/shop"
+      />
       <div className="container">
         <div style={{ marginBottom: '2.2rem' }}>
           <span className="eyebrow">100% Cultured & Lab-Verified</span>
@@ -49,8 +55,8 @@ export default function ShopPage() {
             Shop Pure देसी Ghee
           </h1>
           <p className="section-subtitle">
-            Hand-churned A2 Gir Cow Bilona Ghee, Ayurvedic Haldi Ghee, and festive
-            ghee combos—packed in eco-safe glass jars.
+            Authentic pure desi ghee, desi cow ghee, and hand-churned A2 Gir Cow Bilona Ghee —
+            plus Ayurvedic Haldi Ghee and festive combos packed in eco-safe glass jars.
           </p>
         </div>
 

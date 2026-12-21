@@ -137,8 +137,10 @@ Route::middleware('admin')->group(function (): void {
 });
 
 // Uploads
-Route::post('/upload/product-image', [UploadController::class, 'uploadProductImage'])
-    ->middleware('admin');
+Route::middleware('admin')->group(function (): void {
+    Route::post('/upload/product-image', [UploadController::class, 'uploadProductImage']);
+    Route::post('/upload/media', [UploadController::class, 'uploadMedia']);
+});
 
 // Firebase Push Notifications
 Route::prefix('notifications')->group(function (): void {

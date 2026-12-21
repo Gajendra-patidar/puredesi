@@ -23,18 +23,18 @@ class LoyaltyRewardService
      *
      * @return array{eligible: bool, reason: string}
      */
-    public function isOrderEligible(Order $order, LoyaltySetting $settings): array
+    public function isOrderEligible(Order $order, LoyaltySetting $settings, bool $requireDelivered = true): array
     {
         if (! $settings->is_enabled) {
             return ['eligible' => false, 'reason' => 'Loyalty program is currently disabled.'];
         }
 
-        if ($order->order_status !== 'delivered') {
-            return ['eligible' => false, 'reason' => 'Only delivered orders qualify for loyalty rewards.'];
-        }
-
         if (in_array($order->order_status, ['cancelled', 'returned'], true)) {
             return ['eligible' => false, 'reason' => 'Cancelled or returned orders are ineligible.'];
+        }
+
+        if ($requireDelivered && $order->order_status !== 'delivered') {
+            return ['eligible' => false, 'reason' => 'Only delivered orders qualify for loyalty rewards.'];
         }
 
         if ($order->payment_status !== 'paid') {
@@ -55,6 +55,133 @@ class LoyaltyRewardService
         }
 
         return ['eligible' => true, 'reason' => 'Eligible delivered order.'];
+    }
+
+    /**
+     * Mark circle 1 (out of 5) as completed upon the customer's very first eligible paid order,
+     * even before it is marked delivered. Idempotent so marking it delivered later will not double-count.
+     *
+     * @return array{counted: bool, cycle: LoyaltyCycle|null, stamp: LoyaltyOrderStamp|null, reward: LoyaltyReward|null, reason: string}
+     */
+    public function processFirstOrder(int $orderId): array
+    {
+        $settings = LoyaltySetting::getOrCreateDefault();
+        $result = DB::transaction(function () use ($orderId, $settings): array {
+            /** @var Order|null $order */
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->first();
+            if (! $order) {
+                return ['counted' => false, 'cycle' => null, 'stamp' => null, 'reward' => null, 'reason' => 'Order not found.'];
+            }
+
+            $existingStamp = LoyaltyOrderStamp::query()
+                ->where('order_id', $order->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingStamp || $order->loyalty_counted_at !== null) {
+                return [
+                    'counted' => false,
+                    'cycle' => $order->loyaltyCycle,
+                    'stamp' => $existingStamp,
+                    'reward' => $order->loyaltyCycle?->reward,
+                    'reason' => 'Order already counted for loyalty.',
+                ];
+            }
+
+            $eligibility = $this->isOrderEligible($order, $settings, false);
+            if (! $eligibility['eligible']) {
+                return ['counted' => false, 'cycle' => null, 'stamp' => null, 'reward' => null, 'reason' => $eligibility['reason']];
+            }
+
+            $user = $this->customerResolver->resolveOrCreateFromOrder($order);
+            if (! $user) {
+                return ['counted' => false, 'cycle' => null, 'stamp' => null, 'reward' => null, 'reason' => 'Could not resolve customer.'];
+            }
+
+            // Only auto-complete step 1 immediately on the very first order of Cycle #1.
+            $existingCyclesCount = LoyaltyCycle::query()->where('user_id', $user->id)->count();
+            if ($existingCyclesCount > 1) {
+                return ['counted' => false, 'cycle' => null, 'stamp' => null, 'reward' => null, 'reason' => 'Not the customer\'s first order cycle.'];
+            }
+
+            $cycle = $this->getOrCreateActiveCycleForUser($user, $settings);
+            if (! $cycle || (int) $cycle->cycle_number !== 1 || (int) $cycle->completed_orders_count > 0) {
+                return ['counted' => false, 'cycle' => $cycle, 'stamp' => null, 'reward' => null, 'reason' => 'First circle is already completed.'];
+            }
+
+            if (! $order->user_id) {
+                $order->user_id = $user->id;
+            }
+
+            $cycle->completed_orders_count = 1;
+            $cycle->last_order_at = now();
+            if (! $cycle->started_at) {
+                $cycle->started_at = now();
+            }
+
+            $reward = null;
+            if ((int) $cycle->cycle_size <= 1) {
+                $cycle->status = 'unlocked';
+                $cycle->completed_at = now();
+                $validityDays = max(1, (int) ($settings->coupon_validity_days ?: 90));
+                $reward = LoyaltyReward::create([
+                    'user_id' => $user->id,
+                    'loyalty_cycle_id' => $cycle->id,
+                    'reward_code' => LoyaltyReward::generateRewardCode((float) ($settings->reward_amount ?: 159)),
+                    'reward_amount' => (float) ($settings->reward_amount ?: 159),
+                    'min_order_amount' => (float) ($settings->min_order_amount ?: 0),
+                    'status' => 'active',
+                    'issued_at' => now(),
+                    'expires_at' => now()->addDays($validityDays),
+                ]);
+            }
+
+            $cycle->save();
+
+            $stamp = LoyaltyOrderStamp::create([
+                'order_id' => $order->id,
+                'user_id' => $user->id,
+                'loyalty_cycle_id' => $cycle->id,
+                'step_number' => 1,
+                'status' => 'counted',
+                'counted_at' => now(),
+            ]);
+
+            $order->forceFill([
+                'user_id' => $user->id,
+                'loyalty_cycle_id' => $cycle->id,
+                'loyalty_step' => 1,
+                'loyalty_counted_at' => now(),
+            ])->saveQuietly();
+
+            return [
+                'counted' => true,
+                'cycle' => $cycle->fresh(),
+                'stamp' => $stamp,
+                'reward' => $reward?->fresh(),
+                'user' => $user,
+                'order' => $order->fresh(),
+                'reason' => 'First order circle marked completed.',
+            ];
+        });
+
+        if ($result['counted'] && isset($result['order'], $result['user'], $result['cycle'], $result['stamp'])) {
+            $this->whatsAppLoyalty->queueOrderMilestoneMessage(
+                order: $result['order'],
+                user: $result['user'],
+                cycle: $result['cycle'],
+                stepNumber: 1,
+                reward: $result['reward'],
+            );
+        }
+
+        return [
+            'counted' => $result['counted'],
+            'cycle' => $result['cycle'],
+            'stamp' => $result['stamp'],
+            'reward' => $result['reward'],
+            'reason' => $result['reason'],
+        ];
     }
 
     /**
@@ -245,6 +372,11 @@ class LoyaltyRewardService
             }
 
             $cycle->save();
+
+            $order->forceFill([
+                'loyalty_step' => null,
+                'loyalty_counted_at' => null,
+            ])->saveQuietly();
         });
     }
 

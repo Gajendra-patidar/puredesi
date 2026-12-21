@@ -7,6 +7,7 @@ use App\Models\SiteSettings;
 use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class SettingsController extends Controller
 {
@@ -39,6 +40,10 @@ class SettingsController extends Controller
             'contact' => 'contact',
             'footer' => 'footer',
         ];
+
+        if (Schema::hasColumn('site_settings', 'media')) {
+            $map['media'] = 'media';
+        }
 
         foreach ($map as $inputKey => $column) {
             if ($request->has($inputKey)) {

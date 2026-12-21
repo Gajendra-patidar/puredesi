@@ -315,7 +315,7 @@ export default function AdminApp() {
             marginBottom: '0.6rem',
           }}
         >
-          <img src="/logo.png" alt="Pure देसी" style={{ height: '38px', width: 'auto' }} />
+          <img src={settings.media?.logo || '/logo.png'} alt="Pure देसी" style={{ height: '38px', width: 'auto' }} />
         </div>
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#e5a93b', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           Admin Control Center

@@ -22,9 +22,13 @@ function upsertCanonical(url) {
   el.setAttribute('href', url);
 }
 
+const DEFAULT_KEYWORDS =
+  'pure desi ghee, desi cow ghee, A2 cow ghee, A2 Gir cow ghee, bilona ghee, vedic bilona ghee, pure cow ghee, organic A2 ghee India, cultured ghee, danedar desi ghee, Lakadong haldi ghee, Pure Desi';
+
 export default function SeoHead({
   title,
   description,
+  keywords = DEFAULT_KEYWORDS,
   path = '/',
   image = 'https://pure-desi.com/images/a2-gir-ghee.jpg',
   schema = null,
@@ -32,7 +36,7 @@ export default function SeoHead({
   useEffect(() => {
     const fullTitle = title
       ? `${title} | Pure देसी (Pure Desi)`
-      : 'Pure देसी (Pure Desi) — Vedic Bilona A2 Gir Cow Ghee';
+      : 'Pure देसी (Pure Desi) — Pure Desi Ghee & Vedic Bilona A2 Cow Ghee';
     const fullUrl = `https://pure-desi.com${path.startsWith('/') ? path : `/${path}`}`;
 
     document.title = fullTitle;
@@ -40,6 +44,9 @@ export default function SeoHead({
       upsertMeta('name', 'description', description);
       upsertMeta('property', 'og:description', description);
       upsertMeta('name', 'twitter:description', description);
+    }
+    if (keywords) {
+      upsertMeta('name', 'keywords', keywords);
     }
     upsertMeta('property', 'og:title', fullTitle);
     upsertMeta('property', 'og:url', fullUrl);
@@ -61,7 +68,7 @@ export default function SeoHead({
     } else if (existingScript) {
       existingScript.remove();
     }
-  }, [title, description, path, image, schema]);
+  }, [title, description, keywords, path, image, schema]);
 
   return null;
 }

@@ -176,8 +176,8 @@ export default function ReviewsPage() {
       style={{ paddingTop: '3rem' }}
     >
       <SeoHead
-        title="Customer Reviews & Bilona Stories"
-        description="Read verified customer reviews for Pure Desi A2 Gir Cow Bilona Ghee or share feedback on your completed order."
+        title="Customer Reviews — Pure Desi Ghee & A2 Cow Ghee Stories"
+        description="Read verified customer reviews for Pure Desi ghee, desi cow ghee, and A2 Gir Cow Bilona Ghee or share feedback on your order."
         path="/reviews"
       />
       <div className="container">

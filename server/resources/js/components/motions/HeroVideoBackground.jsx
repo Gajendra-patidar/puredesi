@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion';
+import { useSiteSettings } from '../../context/SiteSettingsContext';
 
 /**
  * Full-bleed cinematic background for the Hero section showing golden ghee
- * being applied to a hot puffed roti. Supports a local MP4/WebM video file
- * (/videos/ghee-roti.mp4) and renders a high-resolution photorealistic
- * Ken Burns + rising steam + falling golden droplet motion layer.
+ * being applied to a hot puffed roti. Image is dynamically managed from Admin CMS.
  */
 export default function HeroVideoBackground() {
+  const { settings } = useSiteSettings();
+  const heroBg = settings.media?.heroBackground || '/images/ghee-on-roti-hero.jpg';
+
   return (
     <div
       style={{
@@ -19,8 +21,8 @@ export default function HeroVideoBackground() {
     >
       {/* Photorealistic Ken Burns Motion Layer */}
       <motion.img
-        src="/images/ghee-on-roti-hero.jpg"
-        alt="Golden desi ghee pouring from a brass spoon onto a hot puffed roti"
+        src={heroBg}
+        alt="Pure desi ghee pouring from a brass spoon onto a hot puffed roti"
         initial={{ scale: 1.04, x: '0%', y: '0%' }}
         animate={{
           scale: [1.04, 1.12, 1.06, 1.04],
@@ -48,7 +50,7 @@ export default function HeroVideoBackground() {
         loop
         muted
         playsInline
-        poster="/images/ghee-on-roti-hero.jpg"
+        poster={heroBg}
         onError={(e) => {
           e.currentTarget.style.display = 'none';
         }}

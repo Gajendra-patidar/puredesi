@@ -21,6 +21,7 @@ class Product extends Model
         'short_desc',
         'description',
         'image',
+        'images',
         'variants',
         'highlights',
         'batch_no',
@@ -37,6 +38,7 @@ class Product extends Model
         return [
             'rating' => 'float',
             'reviews' => 'integer',
+            'images' => 'array',
             'variants' => 'array',
             'highlights' => 'array',
             'nutrition' => 'array',
@@ -51,6 +53,20 @@ class Product extends Model
     {
         $nutrition = $this->nutrition;
 
+        $gallery = [];
+        if (is_array($this->images)) {
+            foreach ($this->images as $img) {
+                $url = is_string($img) ? trim($img) : '';
+                if ($url !== '' && ! in_array($url, $gallery, true)) {
+                    $gallery[] = $url;
+                }
+            }
+        }
+        $primaryImage = trim((string) ($this->image ?? ''));
+        if ($primaryImage !== '' && ! in_array($primaryImage, $gallery, true)) {
+            array_unshift($gallery, $primaryImage);
+        }
+
         return array_merge($this->apiBaseAttributes(), [
             'id' => $this->code,
             'slug' => $this->slug,
@@ -63,6 +79,7 @@ class Product extends Model
             'shortDesc' => $this->short_desc,
             'description' => $this->description,
             'image' => $this->image,
+            'images' => $gallery,
             'variants' => $this->variants ?? [],
             'highlights' => $this->highlights ?? [],
             'batchNo' => $this->batch_no ?? 'PD-2612',

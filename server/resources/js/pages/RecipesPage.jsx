@@ -2,9 +2,12 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Clock, Sparkles, ArrowRight } from 'lucide-react';
 import { useRecipes } from '../hooks/useRecipes';
+import { useSiteSettings } from '../context/SiteSettingsContext';
+import SeoHead from '../components/SeoHead';
 
 export default function RecipesPage() {
   const { recipes } = useRecipes();
+  const { settings } = useSiteSettings();
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -13,6 +16,11 @@ export default function RecipesPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
+      <SeoHead
+        title="Ayurvedic Recipes with Pure Desi Ghee & A2 Cow Ghee"
+        description="Explore traditional Ayurvedic kitchen rituals and recipes using pure desi ghee, desi cow ghee, and Lakadong haldi A2 cow ghee."
+        path="/recipes"
+      />
       <div className="container">
         {/* Top Split with Photorealistic Ghee on Roti Visual */}
         <div
@@ -46,8 +54,8 @@ export default function RecipesPage() {
             }}
           >
             <img
-              src="/images/ghee-on-roti-hero.jpg"
-              alt="Golden Pure Desi Ghee poured onto hot phulka roti"
+              src={settings.media?.recipesHeroImage || '/images/ghee-on-roti-hero.jpg'}
+              alt="Golden Pure Desi cow ghee poured onto hot phulka roti"
               style={{ width: '100%', display: 'block', objectFit: 'cover' }}
             />
           </div>

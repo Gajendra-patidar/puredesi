@@ -127,6 +127,19 @@ class RewardController extends Controller
         $user = $request->attributes->get('customer_user');
         $settings = LoyaltySetting::getOrCreateDefault();
         $currentCycle = $this->loyalty->getOrCreateCurrentCycleForCustomer($user);
+        if ((int) $currentCycle->cycle_number === 1 && (int) $currentCycle->completed_orders_count === 0) {
+            $firstOrder = Order::query()
+                ->where('user_id', $user->id)
+                ->where('payment_status', 'paid')
+                ->whereNotIn('order_status', ['cancelled', 'returned'])
+                ->whereNull('loyalty_counted_at')
+                ->orderBy('id')
+                ->first();
+            if ($firstOrder) {
+                $this->loyalty->processFirstOrder($firstOrder->id);
+                $currentCycle = $currentCycle->fresh();
+            }
+        }
         $currentCycle->load(['stamps.order', 'reward']);
 
         // Expire any overdue active rewards for this customer on read

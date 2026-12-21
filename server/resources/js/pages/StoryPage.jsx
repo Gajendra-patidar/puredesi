@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Check, X, ArrowRight } from 'lucide-react';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import SeoHead from '../components/SeoHead';
 
 const COMPARISON = [
   { feature: 'Raw Material', pureDesi: 'Whole Cultured A2 Curd (Dahi)', commercial: 'Skimmed Milk Cream / Malai' },
@@ -22,6 +23,11 @@ export default function StoryPage() {
       className="section-pad"
       style={{ paddingTop: '3rem' }}
     >
+      <SeoHead
+        title="Our Bilona Story — Pure Desi Cow Ghee & A2 Gir Cow Ghee"
+        description="Discover how Pure Desi crafts pure desi ghee and A2 cow ghee using the traditional Vedic Bilona hand-churning process from whole cultured curd in earthen pots."
+        path="/our-story"
+      />
       <div className="container">
         <div style={{ maxWidth: '760px', marginBottom: '2.8rem' }}>
           <span className="eyebrow">Our Bilona Heritage</span>
@@ -45,8 +51,8 @@ export default function StoryPage() {
           }}
         >
           <img
-            src="/images/farm-heritage.jpg"
-            alt="Pure Desi Indigenous Gir Cows"
+            src={settings.media?.storyFarmImage || settings.heritageBanner?.image || '/images/farm-heritage.jpg'}
+            alt="Pure Desi Indigenous Gir Cows producing A2 cow ghee milk"
             style={{ width: '100%', maxHeight: '440px', objectFit: 'cover' }}
           />
         </div>
@@ -71,8 +77,8 @@ export default function StoryPage() {
             }}
           >
             <img
-              src="/images/real-bilona-churn.jpg"
-              alt="Traditional wooden madhani churning in earthen matka"
+              src={settings.media?.storyBilonaImage || settings.media?.bilonaProcessImage || '/images/real-bilona-churn.jpg'}
+              alt="Traditional wooden madhani churning in earthen matka for pure desi ghee"
               style={{
                 width: '100%',
                 borderRadius: '18px',

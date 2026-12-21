@@ -29,8 +29,8 @@ export default function BilonaProcessShowcase() {
         >
           {/* Real Bilona Background Photo anchored cleanly on the left */}
           <img
-            src="/images/real-bilona-churn.jpg"
-            alt="Traditional Vedic wooden madhani Bilona churning in earthen matka"
+            src={settings.media?.bilonaProcessImage || '/images/real-bilona-churn.jpg'}
+            alt="Traditional Vedic wooden madhani Bilona churning in earthen matka for pure desi ghee"
             style={{
               position: 'absolute',
               inset: 0,

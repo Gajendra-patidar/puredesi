@@ -77,7 +77,9 @@ export default function BlogDetailPage() {
         name: 'Pure देसी (Pure Desi)',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://pure-desi.com/logo.png',
+          url: 'https://pure-desi.com/google-logo.png',
+          width: 512,
+          height: 512,
         },
       },
       datePublished: post.publishedAt || post.createdAt,

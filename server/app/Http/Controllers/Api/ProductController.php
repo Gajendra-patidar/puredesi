@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Services\StoreCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -82,7 +83,7 @@ class ProductController extends Controller
             $slug .= $suffix;
         }
 
-        $product = Product::create([
+        $attributes = [
             'code' => $code,
             'slug' => $slug,
             'name' => trim((string) $data['name']),
@@ -100,7 +101,14 @@ class ProductController extends Controller
             'smoke_point' => (string) ($data['smokePoint'] ?? '250°C'),
             'nutrition' => $data['nutrition'] ?? [],
             'is_active' => array_key_exists('isActive', $data) ? (bool) $data['isActive'] : true,
-        ]);
+        ];
+
+        if (Schema::hasColumn('products', 'images')) {
+            $gallery = $this->normalizeGallery($data['images'] ?? [], (string) $data['image']);
+            $attributes['images'] = $gallery;
+        }
+
+        $product = Product::create($attributes);
 
         StoreCache::forgetProducts();
 
@@ -141,10 +149,37 @@ class ProductController extends Controller
             }
         }
 
+        if (Schema::hasColumn('products', 'images') && ($request->has('images') || $request->has('image'))) {
+            $rawImages = $request->has('images') ? $request->input('images') : ($product->images ?? []);
+            $product->images = $this->normalizeGallery($rawImages, (string) $product->image);
+        }
+
         $product->save();
         StoreCache::forgetProducts();
 
         return response()->json($product);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function normalizeGallery(mixed $rawImages, string $primaryImage): array
+    {
+        $gallery = [];
+        $primary = trim($primaryImage);
+        if ($primary !== '') {
+            $gallery[] = $primary;
+        }
+        if (is_array($rawImages)) {
+            foreach ($rawImages as $img) {
+                $url = is_string($img) ? trim($img) : '';
+                if ($url !== '' && ! in_array($url, $gallery, true)) {
+                    $gallery[] = $url;
+                }
+            }
+        }
+
+        return array_values($gallery);
     }
 
     public function destroy(string $id): JsonResponse

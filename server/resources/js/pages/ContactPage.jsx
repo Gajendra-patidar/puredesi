@@ -40,8 +40,8 @@ export default function ContactPage() {
       style={{ paddingTop: '3rem' }}
     >
       <SeoHead
-        title="Contact & Wholesale Support"
-        description="Connect with Pure Desi for A2 Bilona Ghee batch inquiries, wholesale partnerships, and festive gifting."
+        title="Contact & Wholesale — Pure Desi Ghee & A2 Cow Ghee"
+        description="Connect with Pure Desi for pure desi ghee, desi cow ghee, and A2 cow ghee batch inquiries, wholesale partnerships, and festive gifting."
         path="/contact"
       />
       <div className="container">

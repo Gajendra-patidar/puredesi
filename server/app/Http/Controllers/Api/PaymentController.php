@@ -169,6 +169,7 @@ class PaymentController extends Controller
         $order->save();
 
         $this->loyalty->redeemRewardForOrder($order);
+        $this->loyalty->processFirstOrder($order->id);
 
         $this->fcm->notifyAdminsNewOrder($order, 'razorpay_paid');
         $this->fcm->notifyCustomerOrderUpdate(

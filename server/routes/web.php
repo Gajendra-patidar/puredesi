@@ -84,7 +84,7 @@ Route::get('/sitemap.xml', function () {
 // Serve React SPA via Laravel Vite without DB session overhead
 Route::get('/{any?}', function (?string $any = null) {
     // Never return the SPA HTML for missing JS/CSS/asset requests (avoids strict MIME errors)
-    if ($any !== null && (str_starts_with($any, 'build/') || str_starts_with($any, 'assets/') || preg_match('/\.(?:js|mjs|css|map|woff2?|png|jpg|jpeg|webp|svg|ico)$/i', $any))) {
+    if ($any !== null && (str_starts_with($any, 'build/') || str_starts_with($any, 'assets/') || preg_match('/\.(?:js|mjs|css|map|woff2?|png|jpg|jpeg|webp|gif|svg|ico|webmanifest|json)$/i', $any))) {
         return response('Asset not found', 404);
     }
 

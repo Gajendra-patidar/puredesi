@@ -174,7 +174,7 @@ export default function MyRewardsPage() {
           <span className="eyebrow">Pure Desi Loyalty Rewards</span>
           <h1 className="section-title">My Rewards &amp; 5-Step Journey</h1>
           <p className="section-subtitle" style={{ margin: '0 auto' }}>
-            Complete 5 eligible delivered Pure Desi orders to unlock a ₹{program?.rewardAmount || 159} reward coupon for your next order.
+            Your very first order completes Circle 1 immediately! Complete 5 eligible Pure Desi orders to unlock a ₹{program?.rewardAmount || 159} reward coupon for your next order.
           </p>
         </div>
 
@@ -515,10 +515,18 @@ export default function MyRewardsPage() {
               >
                 <span>
                   {remainingOrders > 0 ? (
-                    <>
-                      Complete <strong>{remainingOrders}</strong> more eligible delivered{' '}
-                      {remainingOrders === 1 ? 'order' : 'orders'} to unlock ₹{program?.rewardAmount || 159} OFF!
-                    </>
+                    completedCount === 1 ? (
+                      <>
+                        Great start! Circle 1 of {cycleSize} is completed from your very first order — complete{' '}
+                        <strong>{remainingOrders}</strong> more eligible{' '}
+                        {remainingOrders === 1 ? 'order' : 'orders'} to unlock ₹{program?.rewardAmount || 159} OFF!
+                      </>
+                    ) : (
+                      <>
+                        Complete <strong>{remainingOrders}</strong> more eligible{' '}
+                        {remainingOrders === 1 ? 'order' : 'orders'} to unlock ₹{program?.rewardAmount || 159} OFF!
+                      </>
+                    )
                   ) : (
                     <>
                       <Sparkles size={15} style={{ display: 'inline', verticalAlign: 'middle' }} /> All {cycleSize} circles complete! Your reward coupon is unlocked below.

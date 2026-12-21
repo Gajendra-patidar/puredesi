@@ -228,7 +228,7 @@ export default function AdminLoyaltyRewards({ notify }) {
       {subTab === 'cycles' && (
         <div style={{ display: 'grid', gap: '0.85rem' }}>
           {cycles.length === 0 ? (
-            <div style={cardBox}>No customer loyalty cycles recorded yet. Cycles begin automatically when an eligible paid order is marked Delivered.</div>
+            <div style={cardBox}>No customer loyalty cycles recorded yet. Circle 1 completes automatically upon a customer&apos;s very first eligible paid order.</div>
           ) : (
             cycles.map((c) => (
               <div key={c._id} style={{ ...cardBox, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
