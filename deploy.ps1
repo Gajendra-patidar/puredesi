@@ -9,19 +9,22 @@ Set-Location $root
 
 Write-Host "=== Pure Desi Manual Hostinger Deploy ===" -ForegroundColor Cyan
 
-# 1. Build React Frontend (dist/)
-if (-not $SkipNpmCi -and -not (Test-Path (Join-Path $root 'node_modules'))) {
-    Write-Host "[1/5] Installing Node dependencies (npm ci)..." -ForegroundColor Yellow
-    npm ci
-} elseif (-not $SkipNpmCi) {
-    Write-Host "[1/5] Installing Node dependencies (npm ci)..." -ForegroundColor Yellow
-    npm ci
-} else {
-    Write-Host "[1/5] Skipping npm ci (-SkipNpmCi)..." -ForegroundColor DarkGray
-}
+# 1. Build React Frontend inside Laravel (server/public/build/)
+$serverDir = Join-Path $root 'server'
+Push-Location $serverDir
+try {
+    if (-not $SkipNpmCi) {
+        Write-Host "[1/5] Installing Node dependencies in server/ (npm ci)..." -ForegroundColor Yellow
+        npm ci
+    } else {
+        Write-Host "[1/5] Skipping npm ci (-SkipNpmCi)..." -ForegroundColor DarkGray
+    }
 
-Write-Host "[2/5] Building React frontend (npm run build)..." -ForegroundColor Yellow
-npm run build
+    Write-Host "[2/5] Building React frontend in server/ (npm run build)..." -ForegroundColor Yellow
+    npm run build
+} finally {
+    Pop-Location
+}
 
 # 2. Prepare clean staging directory
 $stage = Join-Path $env:TEMP 'puredesi-deploy'

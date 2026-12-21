@@ -48,6 +48,7 @@
   </script>
 
   <!-- Structured Data: Organization -->
+  @verbatim
   <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -60,11 +61,14 @@
         "description": "Vedic Bilona A2 Gir Cow Ghee and Ayurvedic spiced ghee crafted in small batches."
       }
     </script>
+  @endverbatim
+
+  @viteReactRefresh
+  @vite(['resources/js/main.jsx'])
 </head>
 
 <body>
   <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
 </body>
 
 </html>

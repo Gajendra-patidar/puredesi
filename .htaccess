@@ -13,14 +13,18 @@
     RewriteRule ^server/public/index\.php$ - [L]
 
     # Block direct web access to source code, configs, env files, and internal folders
-    RewriteRule ^(\.git|\.env|src|node_modules|server/(app|bootstrap|config|database|resources|routes|storage|tests|vendor)|server/\.env|server/artisan|server/composer\.(json|lock)|package(-lock)?\.json|vite\.config\.js) - [F,L,NC]
+    RewriteRule ^(\.git|\.env|src|node_modules|server/(app|bootstrap|config|database|node_modules|resources|routes|storage|tests|vendor)|server/\.env|server/artisan|server/composer\.(json|lock)|server/package(-lock)?\.json|server/vite\.config\.js|package(-lock)?\.json|vite\.config\.js) - [F,L,NC]
 
-    # Route root "/" through Laravel (avoids serving raw Vite dev index.html)
+    # Route root "/" through Laravel
     RewriteRule ^$ server/public/index.php [L]
 
-    # Fast-path static Vite build assets, service worker & uploaded files without relying on DOCUMENT_ROOT
-    RewriteRule ^firebase-messaging-sw\.js$ dist/firebase-messaging-sw.js [L]
-    RewriteRule ^assets/(.+)$ dist/assets/$1 [L]
+    # Fast-path static Vite build assets, public assets, service worker & uploaded files
+    RewriteRule ^firebase-messaging-sw\.js$ server/public/firebase-messaging-sw.js [L]
+    RewriteRule ^build/(.+)$ server/public/build/$1 [L]
+    RewriteRule ^images/(.+)$ server/public/images/$1 [L]
+    RewriteRule ^logo\.png$ server/public/logo.png [L]
+    RewriteRule ^favicon\.(svg|ico)$ server/public/favicon.$1 [L]
+    RewriteRule ^robots\.txt$ server/public/robots.txt [L]
     RewriteRule ^uploads/(.+)$ server/public/uploads/$1 [L]
 
     # Send all remaining requests (/api/*, /images/*, /logo.png, React routes) to Laravel

@@ -6,7 +6,6 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -82,80 +81,23 @@ Route::get('/sitemap.xml', function () {
     PreventRequestForgery::class,
 ]);
 
-// Serve Vite production assets (from ../dist or ../public) and SPA fallback without DB session overhead
+// Serve React SPA via Laravel Vite without DB session overhead
 Route::get('/{any?}', function (?string $any = null) {
-    $serveStaticFrom = static function (string $rootDir, ?string $relativePath) {
-        if ($relativePath === null || $relativePath === '') {
-            return null;
-        }
-        $root = realpath($rootDir);
-        if ($root === false || ! is_dir($root)) {
-            return null;
-        }
-        $candidate = realpath($root . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath));
-        if ($candidate === false || ! str_starts_with($candidate, $root . DIRECTORY_SEPARATOR) || ! is_file($candidate)) {
-            return null;
-        }
-
-        $mime = match (strtolower(pathinfo($candidate, PATHINFO_EXTENSION))) {
-            'js', 'mjs' => 'application/javascript; charset=utf-8',
-            'css' => 'text/css; charset=utf-8',
-            'svg' => 'image/svg+xml',
-            'png' => 'image/png',
-            'jpg', 'jpeg' => 'image/jpeg',
-            'webp' => 'image/webp',
-            'gif' => 'image/gif',
-            'json' => 'application/json',
-            'woff2' => 'font/woff2',
-            'woff' => 'font/woff',
-            default => File::mimeType($candidate) ?: 'application/octet-stream',
-        };
-
-        $headers = ['Content-Type' => $mime];
-        if (str_starts_with((string) $relativePath, 'assets/')) {
-            $headers['Cache-Control'] = 'public, max-age=31536000, immutable';
-        }
-
-        return response()->file($candidate, $headers);
-    };
-
-    if ($fileResponse = $serveStaticFrom(base_path('../dist'), $any)) {
-        return $fileResponse;
-    }
-
-    if ($fileResponse = $serveStaticFrom(base_path('../public'), $any)) {
-        return $fileResponse;
-    }
-
-    // Never return index.html for missing JS/CSS/asset requests (avoids strict MIME errors)
-    if ($any !== null && (str_starts_with($any, 'assets/') || preg_match('/\.(?:js|mjs|css|map|woff2?|png|jpg|jpeg|webp|svg|ico)$/i', $any))) {
+    // Never return the SPA HTML for missing JS/CSS/asset requests (avoids strict MIME errors)
+    if ($any !== null && (str_starts_with($any, 'build/') || str_starts_with($any, 'assets/') || preg_match('/\.(?:js|mjs|css|map|woff2?|png|jpg|jpeg|webp|svg|ico)$/i', $any))) {
         return response('Asset not found', 404);
     }
 
-    $noCacheHeaders = [
-        'Content-Type' => 'text/html; charset=utf-8',
-        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
-        'Pragma' => 'no-cache',
-        'Expires' => '0',
-        'Surrogate-Control' => 'no-store',
-        'X-LiteSpeed-Cache-Control' => 'no-cache',
-    ];
-
-    $distIndex = base_path('../dist/index.html');
-    if (is_file($distIndex)) {
-        return response()->file($distIndex, $noCacheHeaders);
-    }
-
-    $publicIndex = public_path('index.html');
-    if (is_file($publicIndex)) {
-        return response()->file($publicIndex, $noCacheHeaders);
-    }
-
-    return response()->json([
-        'ok' => true,
-        'service' => 'Pure Desi Laravel API',
-        'message' => 'API is running. Start the Vite dev server in the project root or run npm run build.',
-    ]);
+    return response()
+        ->view('app')
+        ->withHeaders([
+            'Content-Type' => 'text/html; charset=utf-8',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+            'Surrogate-Control' => 'no-store',
+            'X-LiteSpeed-Cache-Control' => 'no-cache',
+        ]);
 })
     ->withoutMiddleware([
         EncryptCookies::class,
@@ -164,4 +106,4 @@ Route::get('/{any?}', function (?string $any = null) {
         ShareErrorsFromSession::class,
         PreventRequestForgery::class,
     ])
-    ->where('any', '^(?!api(?:/|$)|uploads(?:/|$)|up(?:/|$)).*$');
+    ->where('any', '^(?!api(?:/|$)|uploads(?:/|$)|up(?:/|$)|build(?:/|$)).*$');
