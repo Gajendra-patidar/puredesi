@@ -99,7 +99,7 @@ class SiteSettings extends Model
                 '30 Litres A2 Milk = 1 Litre Bilona Ghee',
                 '100% Free-Grazing Indigenous Gir Cows',
                 'Hand-Churned in Earthen Matkas Before Dawn',
-                'Lab-Tested Zero Adulteration & A2A2 Purity',
+                'Lab-Tested Zero Adulteration & A2 Purity',
                 'UV-Safe Eco Glass Jars • Zero Plastic',
             ],
             'heritage_banner' => [
@@ -141,7 +141,7 @@ class SiteSettings extends Model
                 ],
             ],
             'lab_metrics' => [
-                ['test' => 'A2 Beta-Casein Purity', 'result' => '100% A2A2 Verified', 'standard' => 'PCR DNA Assay'],
+                ['test' => 'A2 Beta-Casein Purity', 'result' => '100% A2 Verified', 'standard' => 'PCR DNA Assay'],
                 ['test' => 'RM Value (Reichert-Meissl)', 'result' => '29.4 (Pure Milk Fat)', 'standard' => 'FSSAI >= 26.0'],
                 ['test' => 'Moisture Content', 'result' => '0.18%', 'standard' => 'Max 0.30%'],
                 [
@@ -164,7 +164,7 @@ class SiteSettings extends Model
             ],
             'footer' => [
                 'tagline' => 'Rooted in Vedic Bilona wisdom. We craft small-batch A2 Gir Cow Ghee and Ayurvedic spiced ghee directly from chemical-free Indian pastures.',
-                'certificationsText' => 'FSSAI Certified • 100% A2A2 Tested Herd • Glass Jar Packed',
+                'certificationsText' => 'FSSAI Certified • 100% A2 Tested Herd • Glass Jar Packed',
             ],
             'media' => static::defaultMedia(),
         ];

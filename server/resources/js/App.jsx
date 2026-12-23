@@ -102,7 +102,7 @@ function AppShell() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: '#3d0b14',
+              background: '#0e2c1d',
               color: '#f6dfad',
               fontWeight: 600,
             }}

@@ -90,7 +90,7 @@ export function ShadowfaxConsole({ notify }) {
     <div style={{ ...cardBox, display: 'grid', gap: '0.85rem' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <Truck size={19} color="#5c111e" />
+          <Truck size={19} color="#143d29" />
           <strong style={{ color: 'var(--forest-800)', fontSize: '1.02rem' }}>
             Shadowfax Logistics Console
           </strong>
@@ -105,7 +105,7 @@ export function ShadowfaxConsole({ notify }) {
                 fontSize: '0.74rem',
                 fontWeight: 700,
                 background: status.configured ? '#e7f4ec' : '#fff3cd',
-                color: status.configured ? '#5c111e' : '#856404',
+                color: status.configured ? '#143d29' : '#856404',
               }}
             >
               <CheckCircle2 size={12} />
@@ -201,7 +201,7 @@ export function ShadowfaxConsole({ notify }) {
                 padding: '0.3rem 0.7rem',
                 borderRadius: '10px',
                 background: serviceRes.serviceable ? '#e7f4ec' : '#fdecec',
-                color: serviceRes.serviceable ? '#5c111e' : '#9c2b2b',
+                color: serviceRes.serviceable ? '#143d29' : '#9c2b2b',
                 fontWeight: 600,
               }}
             >
@@ -340,7 +340,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
         <div style={{ fontSize: '0.82rem' }}>
           <strong>Shadowfax:</strong>{' '}
           {sfx ? (
-            <span style={{ color: '#5c111e', fontWeight: 600 }}>
+            <span style={{ color: '#143d29', fontWeight: 600 }}>
               AWB <code>{sfx.awbNumber || sfx.clientOrderId}</code> • {sfx.shipmentStatus} •{' '}
               {String(sfx.paymentMode || '').toUpperCase()}
               {sfx.paymentMode === 'cod' ? ` (COD ₹${sfx.codAmount})` : ''}
@@ -456,7 +456,7 @@ export function OrderShadowfaxSection({ order, onRefresh, notify }) {
       )}
 
       {pod?.available && (
-        <div style={{ fontSize: '0.76rem', color: '#5c111e', borderTop: '1px dashed var(--border-warm)', paddingTop: '0.45rem' }}>
+        <div style={{ fontSize: '0.76rem', color: '#143d29', borderTop: '1px dashed var(--border-warm)', paddingTop: '0.45rem' }}>
           <strong>Proof of Delivery:</strong> {pod.recipient} {pod.recipientName ? `— ${pod.recipientName}` : ''}{' '}
           {pod.recipientSignatureUrl && (
             <a href={pod.recipientSignatureUrl} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>

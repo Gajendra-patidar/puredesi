@@ -395,7 +395,7 @@ export default function TrackOrderPage() {
                   padding: '0.65rem 1rem',
                   borderRadius: '12px',
                   background: '#e7f4ec',
-                  color: '#5c111e',
+                  color: '#143d29',
                   fontSize: '0.85rem',
                   fontWeight: 600,
                 }}
@@ -484,7 +484,7 @@ export default function TrackOrderPage() {
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.3rem' }}>
-                          <Icon size={19} color={completed ? '#5c111e' : '#6e6659'} />
+                          <Icon size={19} color={completed ? '#143d29' : '#6e6659'} />
                           {completed && (
                             <span
                               style={{
@@ -492,7 +492,7 @@ export default function TrackOrderPage() {
                                 fontWeight: 700,
                                 padding: '0.12rem 0.42rem',
                                 borderRadius: '999px',
-                                background: isCurrent ? '#5c111e' : '#c88a1e',
+                                background: isCurrent ? '#143d29' : '#c88a1e',
                                 color: '#fffdf8',
                               }}
                             >
@@ -656,7 +656,7 @@ export default function TrackOrderPage() {
         {/* Customer Order History List */}
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '1rem' }}>
-            <History size={20} color="#5c111e" />
+            <History size={20} color="#143d29" />
             <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--forest-800)' }}>
               Your Order History ({historyOrders.length})
             </h2>

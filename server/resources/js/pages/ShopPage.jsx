@@ -99,7 +99,7 @@ export default function ShopPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <SlidersHorizontal size={16} color="#5c111e" />
+            <SlidersHorizontal size={16} color="#143d29" />
             <label htmlFor="sort-select" style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--ink-700)' }}>
               Sort:
             </label>

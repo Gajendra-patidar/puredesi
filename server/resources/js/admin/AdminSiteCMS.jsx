@@ -655,7 +655,7 @@ export default function AdminSiteCMS({ settings, onSaved, notify }) {
                       position: 'absolute',
                       top: '8px',
                       left: '8px',
-                      background: 'rgba(92,17,30,0.88)',
+                      background: 'rgba(20, 61, 41,0.88)',
                       color: '#f6dfad',
                       fontSize: '0.7rem',
                       fontWeight: 700,

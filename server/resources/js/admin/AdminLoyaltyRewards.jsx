@@ -163,8 +163,8 @@ export default function AdminLoyaltyRewards({ notify }) {
                   gap: '0.45rem',
                   padding: '0.55rem 1rem',
                   borderRadius: '999px',
-                  border: active ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
-                  background: active ? '#5c111e' : 'var(--bg-ivory)',
+                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: active ? '#143d29' : 'var(--bg-ivory)',
                   color: active ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.83rem',
@@ -266,9 +266,9 @@ export default function AdminLoyaltyRewards({ notify }) {
                           justifyContent: 'center',
                           fontSize: '0.74rem',
                           fontWeight: 800,
-                          background: filled ? '#5c111e' : 'var(--bg-ivory)',
+                          background: filled ? '#143d29' : 'var(--bg-ivory)',
                           color: filled ? '#f6dfad' : 'var(--ink-500)',
-                          border: filled ? '1.5px solid #5c111e' : '1.5px dashed var(--border-warm)',
+                          border: filled ? '1.5px solid #143d29' : '1.5px dashed var(--border-warm)',
                         }}
                       >
                         {filled ? <Check size={14} /> : idx + 1}

@@ -282,7 +282,7 @@ export default function ReviewsPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <PackageCheck size={18} color="#5c111e" />
+                <PackageCheck size={18} color="#143d29" />
                 <h3 style={{ margin: 0, fontSize: '1.08rem', color: 'var(--forest-800)' }}>
                   Review a Completed Order
                 </h3>
@@ -331,7 +331,7 @@ export default function ReviewsPage() {
                     padding: '0.75rem 0.9rem',
                     borderRadius: '12px',
                     background: '#e7f4ec',
-                    color: '#5c111e',
+                    color: '#143d29',
                     fontSize: '0.84rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -372,7 +372,7 @@ export default function ReviewsPage() {
                   padding: '0.9rem 1rem',
                   borderRadius: '14px',
                   background: '#e7f4ec',
-                  color: '#5c111e',
+                  color: '#143d29',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.6rem',
@@ -638,7 +638,7 @@ export default function ReviewsPage() {
                         padding: '0.22rem 0.55rem',
                         borderRadius: '999px',
                         background: '#e7f4ec',
-                        color: '#5c111e',
+                        color: '#143d29',
                       }}
                     >
                       <ShieldCheck size={12} /> Verified Purchase

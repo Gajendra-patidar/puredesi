@@ -7,7 +7,7 @@
     body {
       font-family: DejaVu Sans, sans-serif;
       background: #fbf7ee;
-      color: #5c111e;
+      color: #143d29;
       margin: 0;
       padding: 0;
     }
@@ -27,7 +27,7 @@
     h1 {
       font-size: 18px;
       margin: 4px 0 6px;
-      color: #5c111e;
+      color: #143d29;
     }
     p {
       font-size: 10px;
@@ -55,9 +55,9 @@
       margin-right: 6px;
     }
     .filled {
-      background: #5c111e;
+      background: #143d29;
       color: #f6dfad;
-      border: 1px solid #5c111e;
+      border: 1px solid #143d29;
     }
     .empty {
       background: #f3ead8;
@@ -95,7 +95,7 @@
               <span class="circle {{ $i <= $cycle->completed_orders_count ? 'filled' : 'empty' }}">{{ $i }}</span>
             @endfor
           </div>
-          <p style="font-size: 9px; color: #5c111e;">
+          <p style="font-size: 9px; color: #143d29;">
             <strong>Current Progress:</strong> {{ $cycle->completed_orders_count }}/{{ $cycle->cycle_size }} Orders (Cycle #{{ $cycle->cycle_number }})
           </p>
           <div class="footer">
@@ -106,7 +106,7 @@
         <td style="width: 36%; vertical-align: middle;">
           <div class="qr-box">
             <img src="{{ $qrDataUri }}" alt="My Rewards QR" style="width: 110px; height: 110px;" />
-            <div style="font-size: 8px; font-weight: bold; color: #5c111e; margin-top: 4px;">
+            <div style="font-size: 8px; font-weight: bold; color: #143d29; margin-top: 4px;">
               Scan for My Rewards
             </div>
           </div>

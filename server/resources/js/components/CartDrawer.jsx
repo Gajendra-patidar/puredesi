@@ -33,7 +33,7 @@ export default function CartDrawer() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(61, 11, 20, 0.45)',
+              background: 'rgba(14, 44, 29, 0.45)',
               backdropFilter: 'blur(4px)',
               zIndex: 90,
             }}
@@ -70,7 +70,7 @@ export default function CartDrawer() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <ShoppingBag size={20} color="#5c111e" />
+                <ShoppingBag size={20} color="#143d29" />
                 <h3 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--forest-800)' }}>
                   Your Pure देसी Basket
                 </h3>
@@ -260,7 +260,7 @@ export default function CartDrawer() {
                       display: 'flex',
                       justifyContent: 'space-between',
                       fontSize: '0.82rem',
-                      color: '#7a192a',
+                      color: '#1e5439',
                       fontWeight: 600,
                       marginBottom: '0.45rem',
                     }}

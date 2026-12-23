@@ -7,6 +7,12 @@ let cachedAt = 0;
 let inflightPromise = null;
 const CACHE_TTL_MS = 60_000;
 
+export function invalidateProductsCache() {
+  cachedProducts = null;
+  cachedAt = 0;
+  inflightPromise = null;
+}
+
 function fetchProductsDeduped() {
   const now = Date.now();
   if (cachedProducts && now - cachedAt < CACHE_TTL_MS) {

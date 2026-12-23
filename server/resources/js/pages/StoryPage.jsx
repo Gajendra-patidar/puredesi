@@ -150,9 +150,9 @@ export default function StoryPage() {
                     <td style={{ padding: '0.95rem 1.2rem', fontWeight: 700, color: 'var(--forest-800)' }}>
                       {row.feature}
                     </td>
-                    <td style={{ padding: '0.95rem 1.2rem', color: '#5c111e', fontWeight: 600 }}>
+                    <td style={{ padding: '0.95rem 1.2rem', color: '#143d29', fontWeight: 600 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                        <Check size={16} color="#7a192a" /> {row.pureDesi}
+                        <Check size={16} color="#1e5439" /> {row.pureDesi}
                       </span>
                     </td>
                     <td style={{ padding: '0.95rem 1.2rem', color: 'var(--ink-500)' }}>

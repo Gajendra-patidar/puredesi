@@ -197,7 +197,7 @@ export default function MyRewardsPage() {
                   padding: '0.85rem 1rem',
                   borderRadius: '14px',
                   background: '#e7f4ec',
-                  color: '#5c111e',
+                  color: '#143d29',
                   fontSize: '0.85rem',
                   fontWeight: 600,
                   display: 'flex',
@@ -213,7 +213,7 @@ export default function MyRewardsPage() {
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', marginBottom: '0.5rem' }}>
-              <ShieldCheck size={20} color="#5c111e" />
+              <ShieldCheck size={20} color="#143d29" />
               <h2 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--forest-800)' }}>
                 Verify Your Account
               </h2>
@@ -233,8 +233,8 @@ export default function MyRewardsPage() {
                   flex: 1,
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: authMode === 'order' ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
-                  background: authMode === 'order' ? '#5c111e' : 'var(--bg-ivory)',
+                  border: authMode === 'order' ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: authMode === 'order' ? '#143d29' : 'var(--bg-ivory)',
                   color: authMode === 'order' ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -256,8 +256,8 @@ export default function MyRewardsPage() {
                   flex: 1,
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: authMode === 'otp' ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
-                  background: authMode === 'otp' ? '#5c111e' : 'var(--bg-ivory)',
+                  border: authMode === 'otp' ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: authMode === 'otp' ? '#143d29' : 'var(--bg-ivory)',
                   color: authMode === 'otp' ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -293,7 +293,7 @@ export default function MyRewardsPage() {
                   padding: '0.75rem 1rem',
                   borderRadius: '12px',
                   background: '#e7f4ec',
-                  color: '#5c111e',
+                  color: '#143d29',
                   fontSize: '0.84rem',
                   marginBottom: '1rem',
                   fontWeight: 600,
@@ -406,7 +406,7 @@ export default function MyRewardsPage() {
               </div>
             )}
             {statusMsg && (
-              <div style={{ padding: '0.85rem 1.1rem', borderRadius: '14px', background: '#e7f4ec', color: '#5c111e', fontWeight: 600, fontSize: '0.88rem' }}>
+              <div style={{ padding: '0.85rem 1.1rem', borderRadius: '14px', background: '#e7f4ec', color: '#143d29', fontWeight: 600, fontSize: '0.88rem' }}>
                 {statusMsg}
               </div>
             )}
@@ -416,7 +416,7 @@ export default function MyRewardsPage() {
               style={{
                 padding: '2rem',
                 borderRadius: '26px',
-                background: 'linear-gradient(135deg, #3d0b14 0%, #5c111e 100%)',
+                background: 'linear-gradient(135deg, #0e2c1d 0%, #143d29 100%)',
                 color: '#fbf7ee',
                 boxShadow: 'var(--shadow-soft)',
               }}
@@ -484,7 +484,7 @@ export default function MyRewardsPage() {
                             ? 'linear-gradient(135deg, #e5a93b, #c88a1e)'
                             : 'rgba(255,255,255,0.08)',
                           border: filled ? '2px solid #f6dfad' : '2px dashed rgba(246,223,173,0.35)',
-                          color: filled ? '#3d0b14' : '#f6dfad',
+                          color: filled ? '#0e2c1d' : '#f6dfad',
                           fontWeight: 800,
                           fontSize: '1.1rem',
                           boxShadow: filled ? '0 8px 20px rgba(229,169,59,0.3)' : 'none',
@@ -643,7 +643,7 @@ export default function MyRewardsPage() {
                 }}
               >
                 <div style={{ fontWeight: 700, color: 'var(--forest-800)', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <QrCode size={18} color="#5c111e" /> Your Loyalty Card QR
+                  <QrCode size={18} color="#143d29" /> Your Loyalty Card QR
                 </div>
                 {cycle?.qrSvg && (
                   <div
@@ -677,7 +677,7 @@ export default function MyRewardsPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, fontSize: '1.1rem', color: 'var(--forest-800)' }}>
-                    <MessageCircle size={19} color="#5c111e" />
+                    <MessageCircle size={19} color="#143d29" />
                     <span>WhatsApp Loyalty Notifications</span>
                   </div>
                   <div style={{ fontSize: '0.84rem', color: 'var(--ink-700)', marginTop: '0.25rem' }}>

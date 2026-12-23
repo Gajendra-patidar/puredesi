@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, Search, X, Save, Upload, Image as ImageIcon, ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { api } from '../api/client';
+import { invalidateProductsCache } from '../hooks/useProducts';
 import { cardBox, inputStyle, labelStyle, IMAGE_PRESETS } from './adminStyles';
 
 function emptyProductForm(defaultCategory = 'A2 Cow Ghee') {
@@ -104,13 +105,15 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
     setUploadingImage(true);
     try {
       const res = await api.uploadProductImage(file);
-      setForm((prev) => {
-        const nextGallery = [res.url, ...(prev.images || []).filter((u) => u && u !== res.url)];
-        return { ...prev, image: res.url, images: nextGallery };
-      });
+      const nextGallery = [res.url, ...(form.images || []).filter((u) => u && u !== res.url)];
+      setForm((prev) => ({
+        ...prev,
+        image: res.url,
+        images: [res.url, ...(prev.images || []).filter((u) => u && u !== res.url)],
+      }));
       if (editingId && editingId !== 'new') {
-        const nextGallery = [res.url, ...(form.images || []).filter((u) => u && u !== res.url)];
         await api.updateProduct(editingId, { image: res.url, images: nextGallery });
+        invalidateProductsCache();
         await onRefresh();
         notify('Main image uploaded & saved to product!');
       } else {
@@ -137,6 +140,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
         setForm((prev) => ({ ...prev, image: nextPrimary, images: merged }));
         if (editingId && editingId !== 'new') {
           await api.updateProduct(editingId, { image: nextPrimary, images: merged });
+          invalidateProductsCache();
           await onRefresh();
         }
         notify(`Added ${newUrls.length} image(s) to product gallery!`);
@@ -226,6 +230,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
         await api.updateProduct(editingId, payload);
         notify('Product updated');
       }
+      invalidateProductsCache();
       setEditingId(null);
       await onRefresh();
     } catch (err) {
@@ -238,6 +243,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
   const handleToggleActive = async (product) => {
     try {
       await api.updateProduct(product._id, { isActive: product.isActive === false });
+      invalidateProductsCache();
       notify(`${product.name} is now ${product.isActive === false ? 'visible' : 'hidden'} on website`);
       await onRefresh();
     } catch (err) {
@@ -249,6 +255,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
     if (!window.confirm(`Delete "${product.name}"?`)) return;
     try {
       await api.deleteProduct(product._id);
+      invalidateProductsCache();
       notify('Product deleted');
       await onRefresh();
     } catch (err) {
@@ -482,7 +489,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                     {uploadingImage ? 'Uploading Image...' : 'Choose Image from Device'}
                   </button>
                   <span style={{ fontSize: '0.76rem', color: 'var(--ink-500)' }}>
-                    JPG, PNG, WebP, GIF (max 5 MB)
+                    JPG, PNG, WebP, GIF (max 10 MB)
                   </span>
                 </div>
                 {form.image && (
@@ -599,7 +606,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                               position: 'absolute',
                               top: '6px',
                               left: '6px',
-                              background: '#5c111e',
+                              background: '#143d29',
                               color: '#f6dfad',
                               fontSize: '0.62rem',
                               fontWeight: 700,
@@ -931,7 +938,7 @@ export default function AdminProducts({ products, categories, onRefresh, notify 
                         padding: '0.15rem 0.55rem',
                         borderRadius: '999px',
                         background: active ? '#f6e8ea' : '#fdecec',
-                        color: active ? '#5c111e' : '#9c2b2b',
+                        color: active ? '#143d29' : '#9c2b2b',
                       }}
                     >
                       {active ? 'Live' : 'Hidden'}

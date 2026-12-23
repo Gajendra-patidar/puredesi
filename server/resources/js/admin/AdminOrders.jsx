@@ -191,7 +191,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
       <div style={{ ...cardBox, display: 'grid', gap: '0.85rem' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <Truck size={19} color="#5c111e" />
+            <Truck size={19} color="#143d29" />
             <strong style={{ color: 'var(--forest-800)', fontSize: '1.02rem' }}>
               Shiprocket Shipping Console
             </strong>
@@ -206,7 +206,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   fontSize: '0.74rem',
                   fontWeight: 700,
                   background: srStatus.connected ? '#e7f4ec' : '#fff3cd',
-                  color: srStatus.connected ? '#5c111e' : '#856404',
+                  color: srStatus.connected ? '#143d29' : '#856404',
                 }}
               >
                 <CheckCircle2 size={12} />
@@ -323,8 +323,8 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                   gap: '0.45rem',
                   padding: '0.55rem 1rem',
                   borderRadius: '999px',
-                  border: active ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
-                  background: active ? '#5c111e' : 'var(--bg-ivory)',
+                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: active ? '#143d29' : 'var(--bg-ivory)',
                   color: active ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.84rem',
@@ -572,7 +572,7 @@ export default function AdminOrders({ orders, onRefresh, notify }) {
                 <div style={{ fontSize: '0.83rem' }}>
                   <strong>Shiprocket:</strong>{' '}
                   {order.shiprocketInfo?.synced ? (
-                    <span style={{ color: '#7a192a', fontWeight: 600 }}>
+                    <span style={{ color: '#1e5439', fontWeight: 600 }}>
                       AWB {order.shiprocketInfo.awbCode || order.shiprocketInfo.shipmentId} (
                       {order.shiprocketInfo.courierName})
                     </span>

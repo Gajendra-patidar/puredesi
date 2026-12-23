@@ -25,7 +25,7 @@ import { cardBox, inputStyle, labelStyle } from './adminStyles';
 const LOG_STATUS_COLORS = {
   Pending: { bg: '#fff3cd', text: '#856404' },
   Queued: { bg: '#e8eef5', text: '#1e4b7a' },
-  Sent: { bg: '#f6e8ea', text: '#5c111e' },
+  Sent: { bg: '#f6e8ea', text: '#143d29' },
   Delivered: { bg: '#d4edda', text: '#0f5132' },
   Read: { bg: '#cfe2ff', text: '#084298' },
   Failed: { bg: '#fdecec', text: '#9c2b2b' },
@@ -257,8 +257,8 @@ export default function AdminWhatsApp({ notify }) {
                   gap: '0.45rem',
                   padding: '0.55rem 1rem',
                   borderRadius: '999px',
-                  border: active ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
-                  background: active ? '#5c111e' : 'var(--bg-ivory)',
+                  border: active ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
+                  background: active ? '#143d29' : 'var(--bg-ivory)',
                   color: active ? '#f6dfad' : 'var(--forest-800)',
                   fontWeight: 700,
                   fontSize: '0.83rem',
@@ -287,7 +287,7 @@ export default function AdminWhatsApp({ notify }) {
               color: !settings?.enabled
                 ? '#856404'
                 : settings?.sendingMode === 'manual'
-                ? '#5c111e'
+                ? '#143d29'
                 : settings?.credentialsConfigured
                 ? '#0f5132'
                 : '#856404',
@@ -323,7 +323,7 @@ export default function AdminWhatsApp({ notify }) {
         <div
           style={{
             ...cardBox,
-            background: 'linear-gradient(135deg, #3d0b14 0%, #5c111e 100%)',
+            background: 'linear-gradient(135deg, #0e2c1d 0%, #143d29 100%)',
             color: '#fbf7ee',
             display: 'flex',
             flexWrap: 'wrap',
@@ -476,7 +476,7 @@ export default function AdminWhatsApp({ notify }) {
           {queueDiagnostics && (
             <div style={cardBox}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                <Server size={18} color="#5c111e" />
+                <Server size={18} color="#143d29" />
                 <h3 style={{ margin: 0, color: 'var(--forest-800)' }}>Queue &amp; Scheduler Health</h3>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem', fontSize: '0.85rem', color: 'var(--ink-700)', marginBottom: '0.75rem' }}>
@@ -755,7 +755,7 @@ export default function AdminWhatsApp({ notify }) {
           <div style={cardBox}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.85rem', marginBottom: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                <Shield size={20} color="#5c111e" />
+                <Shield size={20} color="#143d29" />
                 <div>
                   <h3 style={{ margin: 0, color: 'var(--forest-800)' }}>
                     Meta WhatsApp Business Cloud API Connection
@@ -1166,7 +1166,7 @@ export default function AdminWhatsApp({ notify }) {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(61, 11, 20,0.55)',
+            background: 'rgba(14, 44, 29,0.55)',
             zIndex: 130,
             display: 'flex',
             alignItems: 'center',
@@ -1209,7 +1209,7 @@ export default function AdminWhatsApp({ notify }) {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(61, 11, 20,0.55)',
+            background: 'rgba(14, 44, 29,0.55)',
             zIndex: 130,
             display: 'flex',
             alignItems: 'center',

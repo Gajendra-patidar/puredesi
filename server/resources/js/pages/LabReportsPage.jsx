@@ -28,7 +28,7 @@ export default function LabReportsPage() {
     >
       <SeoHead
         title="NABL Lab Reports — Pure Desi Ghee & A2 Cow Ghee Purity"
-        description="Verify batch-wise NABL lab reports for Pure Desi ghee, desi cow ghee, and A2 Gir cow bilona ghee: RM value, A2A2 PCR DNA verification, and zero adulteration."
+        description="Verify batch-wise NABL lab reports for Pure Desi ghee, desi cow ghee, and A2 Gir cow bilona ghee: RM value, A2 PCR DNA verification, and zero adulteration."
         path="/lab-reports"
       />
       <div className="container">
@@ -38,7 +38,7 @@ export default function LabReportsPage() {
             NABL Lab-Tested Purity Reports
           </h1>
           <p className="section-subtitle">
-            Every Pure देसी batch is independently tested for Reichert-Meissl value, A2A2 genetics,
+            Every Pure देसी batch is independently tested for Reichert-Meissl value, A2 genetics,
             and zero adulteration before a single glass jar is sealed.
           </p>
         </div>
@@ -62,7 +62,7 @@ export default function LabReportsPage() {
                 border: '1px solid var(--border-warm)',
               }}
             >
-              <ShieldCheck size={20} color="#5c111e" style={{ marginBottom: '0.5rem' }} />
+              <ShieldCheck size={20} color="#143d29" style={{ marginBottom: '0.5rem' }} />
               <div style={{ fontSize: '0.78rem', color: 'var(--ink-500)', fontWeight: 600 }}>{m.test}</div>
               <div style={{ fontSize: '1.08rem', fontWeight: 700, color: 'var(--forest-800)', margin: '0.25rem 0' }}>
                 {m.result}
@@ -136,7 +136,7 @@ export default function LabReportsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
-                  <FileCheck2 size={22} color="#7a192a" />
+                  <FileCheck2 size={22} color="#1e5439" />
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>{b.name}</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--ink-500)' }}>
@@ -148,13 +148,13 @@ export default function LabReportsPage() {
                   style={{
                     fontSize: '0.76rem',
                     fontWeight: 700,
-                    color: '#5c111e',
+                    color: '#143d29',
                     background: '#f6e8ea',
                     padding: '0.35rem 0.8rem',
                     borderRadius: '999px',
                   }}
                 >
-                  A2A2 & RM Verified ✓
+                  A2 & RM Verified ✓
                 </span>
               </div>
             ))}

@@ -74,7 +74,7 @@ export default function AdminOverview({
         <div
           style={{
             ...cardBox,
-            background: 'linear-gradient(135deg, #5c111e 0%, #3d0b14 100%)',
+            background: 'linear-gradient(135deg, #143d29 0%, #0e2c1d 100%)',
             color: '#fbf7ee',
             display: 'flex',
             flexWrap: 'wrap',
@@ -100,7 +100,7 @@ export default function AdminOverview({
                   borderRadius: '999px',
                   border: 'none',
                   background: '#e5a93b',
-                  color: '#3d0b14',
+                  color: '#0e2c1d',
                   fontWeight: 800,
                   fontSize: '0.8rem',
                 }}
@@ -187,7 +187,7 @@ export default function AdminOverview({
                         padding: '0.12rem 0.5rem',
                         borderRadius: '999px',
                         background: '#e5a93b',
-                        color: '#3d0b14',
+                        color: '#0e2c1d',
                         fontSize: '0.68rem',
                         fontWeight: 800,
                       }}
@@ -315,7 +315,7 @@ export default function AdminOverview({
             <h3 style={{ margin: 0, color: 'var(--forest-800)', fontSize: '1.25rem' }}>
               Inventory & Quick Actions
             </h3>
-            <Truck size={18} color="#5c111e" />
+            <Truck size={18} color="#143d29" />
           </div>
 
           {lowStockItems.length > 0 ? (
@@ -343,7 +343,7 @@ export default function AdminOverview({
               ))}
             </div>
           ) : (
-            <p style={{ fontSize: '0.86rem', color: '#7a192a', fontWeight: 600, marginTop: 0 }}>
+            <p style={{ fontSize: '0.86rem', color: '#1e5439', fontWeight: 600, marginTop: 0 }}>
               All product variants are well-stocked (above 15 units).
             </p>
           )}

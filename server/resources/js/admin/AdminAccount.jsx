@@ -33,7 +33,7 @@ export default function AdminAccount({ adminUser, notify }) {
     <div style={{ display: 'grid', gap: '1.25rem', maxWidth: '580px' }}>
       <div style={cardBox}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.6rem' }}>
-          <ShieldCheck size={20} color="#5c111e" />
+          <ShieldCheck size={20} color="#143d29" />
           <h3 style={{ margin: 0, color: 'var(--forest-800)' }}>Signed-In Administrator</h3>
         </div>
         <div style={{ fontSize: '0.9rem', color: 'var(--ink-700)' }}>

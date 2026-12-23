@@ -133,7 +133,7 @@ export default function BilonaProcessShowcase() {
                     borderRadius: '20px',
                     background: 'rgba(255, 253, 248, 0.95)',
                     border: '1px solid var(--border-warm)',
-                    boxShadow: '0 10px 25px -12px rgba(92, 17, 30,0.12)',
+                    boxShadow: '0 10px 25px -12px rgba(20, 61, 41,0.12)',
                     marginBottom: '1.25rem',
                   }}
                 >

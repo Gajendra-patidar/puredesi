@@ -66,7 +66,7 @@ export default function ProductCard({ product, index = 0 }) {
             position: 'absolute',
             top: '14px',
             left: '14px',
-            background: 'rgba(92, 17, 30, 0.92)',
+            background: 'rgba(20, 61, 41, 0.92)',
             color: '#f6dfad',
             fontSize: '0.72rem',
             fontWeight: 700,

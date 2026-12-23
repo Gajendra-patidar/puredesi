@@ -10,7 +10,7 @@ const btnSecondary = {
   borderRadius: '10px',
   border: '1px solid #d5c8b0',
   background: '#fffdf8',
-  color: '#5c111e',
+  color: '#143d29',
   fontSize: '0.8rem',
   fontWeight: 600,
   cursor: 'pointer',
@@ -55,7 +55,7 @@ export default function AdminReviews({ reviews, onRefresh, notify }) {
       <div style={cardBox}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem', color: '#5c111e' }}>
+            <h2 style={{ margin: 0, fontSize: '1.25rem', color: '#143d29' }}>
               Customer Reviews ({reviews.length})
             </h2>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: '#6e6659' }}>
@@ -84,7 +84,7 @@ export default function AdminReviews({ reviews, onRefresh, notify }) {
               >
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'center' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <strong style={{ color: '#5c111e' }}>{rev.customerName}</strong>
+                    <strong style={{ color: '#143d29' }}>{rev.customerName}</strong>
                     {rev.city && <span style={{ fontSize: '0.82rem', color: '#6e6659' }}>({rev.city})</span>}
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', color: '#c88a1e', fontWeight: 700, fontSize: '0.85rem' }}>
                       <Star size={14} fill="#e5a93b" color="#e5a93b" /> {rev.rating}/5
@@ -100,7 +100,7 @@ export default function AdminReviews({ reviews, onRefresh, notify }) {
                           padding: '0.18rem 0.5rem',
                           borderRadius: '999px',
                           background: '#e7f4ec',
-                          color: '#5c111e',
+                          color: '#143d29',
                         }}
                       >
                         <ShieldCheck size={12} /> Order #{rev.orderNumber}
@@ -148,7 +148,7 @@ export default function AdminReviews({ reviews, onRefresh, notify }) {
                 )}
 
                 {rev.title && (
-                  <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#5c111e' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#143d29' }}>
                     {rev.title}
                   </div>
                 )}

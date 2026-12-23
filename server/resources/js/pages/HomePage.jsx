@@ -6,6 +6,7 @@ import BrandGheeJarMotion from '../components/motions/BrandGheeJarMotion';
 import HeroVideoBackground from '../components/motions/HeroVideoBackground';
 import ProductGifShowcase from '../components/ProductGifShowcase';
 import BilonaProcessShowcase from '../components/BilonaProcessShowcase';
+import LoyaltyRewardSection from '../components/LoyaltyRewardSection';
 import ProductCard from '../components/ProductCard';
 import SeoHead from '../components/SeoHead';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -206,7 +207,7 @@ export default function HomePage() {
               <h2 className="section-title">Pure देसी Ghee Collection</h2>
               <p className="section-subtitle">
                 Every jar of pure desi ghee and A2 cow ghee is slow-simmered in small batches,
-                lab-verified for A2A2 purity, and sealed in glass to preserve its nutty danedar aroma.
+                lab-verified for A2 purity, and sealed in glass to preserve its nutty danedar aroma.
               </p>
             </div>
             <Link to="/shop" className="btn-outline">
@@ -304,7 +305,7 @@ export default function HomePage() {
                   desc: 'Safe for Indian tadka, roasting & deep frying without oxidizing.',
                 },
                 {
-                  icon: <ShieldCheck size={19} color="#5c111e" />,
+                  icon: <ShieldCheck size={19} color="#143d29" />,
                   title: 'Butyric Acid & CLA',
                   desc: 'Cultured curd churning naturally boosts gut-healing short-chain fats.',
                 },
@@ -314,7 +315,7 @@ export default function HomePage() {
                   desc: 'Never made from industrial milk cream—only whole cultured butter.',
                 },
                 {
-                  icon: <Leaf size={19} color="#7a192a" />,
+                  icon: <Leaf size={19} color="#1e5439" />,
                   title: 'Glass Jar Packed',
                   desc: 'Preserves aroma & purity with zero microplastic leaching.',
                 },
@@ -413,7 +414,7 @@ export default function HomePage() {
                           padding: '0.2rem 0.55rem',
                           borderRadius: '999px',
                           background: '#e7f4ec',
-                          color: '#5c111e',
+                          color: '#143d29',
                         }}
                       >
                         Verified Purchase
@@ -482,6 +483,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* LOYALTY REWARD SECTION */}
+      <LoyaltyRewardSection />
+
       {/* HERITAGE FARM BANNER */}
       <section style={{ paddingBottom: '2rem' }}>
         <div className="container">
@@ -513,7 +517,7 @@ export default function HomePage() {
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(90deg, rgba(61, 11, 20,0.9) 0%, rgba(61, 11, 20,0.65) 55%, rgba(61, 11, 20,0.2) 100%)',
+                  'linear-gradient(90deg, rgba(14, 44, 29,0.9) 0%, rgba(14, 44, 29,0.65) 55%, rgba(14, 44, 29,0.2) 100%)',
               }}
             />
             <div style={{ position: 'relative', zIndex: 2, padding: '3rem', maxWidth: '580px', color: '#fbf7ee' }}>

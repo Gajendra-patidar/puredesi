@@ -41,7 +41,7 @@ export default function ManualWhatsAppModal({ draft, onClose, onMarkedSent, noti
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(61, 11, 20, 0.55)',
+        background: 'rgba(14, 44, 29, 0.55)',
         zIndex: 140,
         display: 'flex',
         alignItems: 'center',
@@ -56,7 +56,7 @@ export default function ManualWhatsAppModal({ draft, onClose, onMarkedSent, noti
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--forest-800)', fontWeight: 700, fontSize: '1.08rem' }}>
-            <MessageCircle size={19} color="#5c111e" />
+            <MessageCircle size={19} color="#143d29" />
             <span>Manual WhatsApp Send (Free — No Plan Needed)</span>
           </div>
           <button

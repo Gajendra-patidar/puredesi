@@ -124,7 +124,7 @@ export default function AdminNotifications({ notify }) {
       <div style={cardBox}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <BellRing size={22} color="#5c111e" />
+            <BellRing size={22} color="#143d29" />
             <div>
               <h3 style={{ margin: 0, color: 'var(--forest-800)' }}>
                 Firebase Incoming Order Push Alerts

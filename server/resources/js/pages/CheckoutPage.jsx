@@ -223,7 +223,7 @@ export default function CheckoutPage() {
           email: address.email,
           contact: address.phone,
         },
-        theme: { color: '#5c111e' },
+        theme: { color: '#143d29' },
         handler: async (response) => {
           try {
             const verified = await api.verifyRazorpayPayment({
@@ -292,7 +292,7 @@ export default function CheckoutPage() {
               textAlign: 'center',
             }}
           >
-            <CheckCircle2 size={58} color="#5c111e" style={{ margin: '0 auto 1rem' }} />
+            <CheckCircle2 size={58} color="#143d29" style={{ margin: '0 auto 1rem' }} />
             <span className="eyebrow">Order & Shiprocket Confirmed</span>
             <h1 className="section-title" style={{ marginTop: '0.5rem' }}>
               Thank You, {confirmedOrder.shippingAddress.fullName}!
@@ -327,14 +327,14 @@ export default function CheckoutPage() {
               <div>
                 <strong>Total Paid / Due:</strong> ₹{confirmedOrder.totalAmount}
                 {Number(confirmedOrder.discountAmount || 0) > 0 && (
-                  <span style={{ color: '#7a192a', fontWeight: 700, marginLeft: '0.5rem' }}>
+                  <span style={{ color: '#1e5439', fontWeight: 700, marginLeft: '0.5rem' }}>
                     (Saved ₹{confirmedOrder.discountAmount} with {confirmedOrder.couponCode})
                   </span>
                 )}
               </div>
               {confirmedOrder.shiprocketInfo?.synced && (
                 <>
-                  <div style={{ borderTop: '1px dashed rgba(92, 17, 30,0.2)', paddingTop: '0.6rem' }}>
+                  <div style={{ borderTop: '1px dashed rgba(20, 61, 41,0.2)', paddingTop: '0.6rem' }}>
                     <strong>Shiprocket Shipment ID:</strong>{' '}
                     {confirmedOrder.shiprocketInfo.shipmentId}
                   </div>
@@ -514,7 +514,7 @@ export default function CheckoutPage() {
                         color: checkingPincode
                           ? 'var(--ink-700)'
                           : pincodeCheck?.serviceable
-                          ? '#5c111e'
+                          ? '#143d29'
                           : '#9c2b2b',
                       }}
                     >
@@ -549,7 +549,7 @@ export default function CheckoutPage() {
                       background: 'var(--bg-parchment)',
                     }}
                   >
-                    <CreditCard size={20} color="#5c111e" />
+                    <CreditCard size={20} color="#143d29" />
                     <div>
                       <div style={{ fontWeight: 700, color: 'var(--forest-800)' }}>
                         Razorpay Online (UPI, Cards, Netbanking)
@@ -631,7 +631,7 @@ export default function CheckoutPage() {
                         padding: '0.5rem 0.75rem',
                         borderRadius: '10px',
                         background: '#e7f4ec',
-                        color: '#5c111e',
+                        color: '#143d29',
                         fontSize: '0.82rem',
                         fontWeight: 700,
                       }}
@@ -681,12 +681,12 @@ export default function CheckoutPage() {
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Shiprocket Glass-Safe Shipping</span>
-                  <span style={{ color: shippingFee === 0 ? '#7a192a' : 'inherit', fontWeight: 600 }}>
+                  <span style={{ color: shippingFee === 0 ? '#1e5439' : 'inherit', fontWeight: 600 }}>
                     {shippingFee === 0 ? (isIndore ? 'FREE (Indore)' : 'FREE') : `₹${shippingFee}`}
                   </span>
                 </div>
                 {discountAmount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7a192a', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#1e5439', fontWeight: 700 }}>
                     <span>Loyalty Reward ({appliedCoupon?.code})</span>
                     <span>-₹{discountAmount}</span>
                   </div>
@@ -716,7 +716,7 @@ export default function CheckoutPage() {
                   padding: '0.8rem 0.95rem',
                   borderRadius: '14px',
                   background: whatsappConsent ? '#e7f4ec' : 'var(--bg-ivory)',
-                  border: whatsappConsent ? '1.5px solid #5c111e' : '1px solid var(--border-warm)',
+                  border: whatsappConsent ? '1.5px solid #143d29' : '1px solid var(--border-warm)',
                   marginBottom: '0.85rem',
                   cursor: 'pointer',
                 }}
@@ -725,11 +725,11 @@ export default function CheckoutPage() {
                   type="checkbox"
                   checked={whatsappConsent}
                   onChange={(e) => setWhatsappConsent(e.target.checked)}
-                  style={{ marginTop: '0.2rem', width: '16px', height: '16px', accentColor: '#5c111e', flexShrink: 0 }}
+                  style={{ marginTop: '0.2rem', width: '16px', height: '16px', accentColor: '#143d29', flexShrink: 0 }}
                 />
                 <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--ink-700)' }}>
                   <div style={{ fontWeight: 700, color: 'var(--forest-800)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <MessageCircle size={14} color="#5c111e" />
+                    <MessageCircle size={14} color="#143d29" />
                     Yes, send me order updates and Pure Desi Loyalty Rewards notifications on WhatsApp.
                   </div>
                   <div style={{ fontSize: '0.73rem', color: 'var(--ink-500)', marginTop: '0.2rem' }}>
@@ -764,9 +764,9 @@ export default function CheckoutPage() {
                   gap: '0.45rem',
                   padding: '0.6rem 0.9rem',
                   borderRadius: '12px',
-                  border: pushOptedIn ? '1.5px solid #5c111e' : '1px dashed var(--border-warm)',
+                  border: pushOptedIn ? '1.5px solid #143d29' : '1px dashed var(--border-warm)',
                   background: pushOptedIn ? '#f6e8ea' : 'var(--bg-ivory)',
-                  color: '#5c111e',
+                  color: '#143d29',
                   fontSize: '0.82rem',
                   fontWeight: 600,
                   marginBottom: '0.85rem',
@@ -802,7 +802,7 @@ export default function CheckoutPage() {
                   color: 'var(--ink-500)',
                 }}
               >
-                <ShieldCheck size={15} color="#5c111e" />
+                <ShieldCheck size={15} color="#143d29" />
                 <span>256-bit Encrypted • Shiprocket Tracked Delivery</span>
               </div>
             </div>
@@ -820,7 +820,7 @@ export default function CheckoutPage() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(61, 11, 20,0.55)',
+              background: 'rgba(14, 44, 29,0.55)',
               backdropFilter: 'blur(5px)',
               zIndex: 120,
               display: 'flex',
@@ -841,7 +841,7 @@ export default function CheckoutPage() {
                 boxShadow: '0 24px 60px rgba(0,0,0,0.28)',
               }}
             >
-              <div style={{ background: '#5c111e', color: '#fbf7ee', padding: '1.25rem 1.5rem' }}>
+              <div style={{ background: '#143d29', color: '#fbf7ee', padding: '1.25rem 1.5rem' }}>
                 <div style={{ fontSize: '0.75rem', opacity: 0.85, textTransform: 'uppercase' }}>
                   Razorpay Test Checkout (Sandbox Mode)
                 </div>

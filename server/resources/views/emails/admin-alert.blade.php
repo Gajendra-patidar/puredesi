@@ -10,7 +10,7 @@
             <td align="center">
                 <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;border:1px solid #e4d8c1;overflow:hidden;">
                     <tr>
-                        <td style="background:#5c111e;padding:20px 28px;color:#f6dfad;">
+                        <td style="background:#143d29;padding:20px 28px;color:#f6dfad;">
                             <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;">Pure देसी • Admin Alert</div>
                             <h1 style="margin:6px 0 0;font-size:21px;color:#ffffff;">{{ $headline }}</h1>
                         </td>
@@ -21,7 +21,7 @@
                                 @foreach($details as $label => $value)
                                     <tr>
                                         <td style="padding:7px 0;font-size:13px;color:#6e6659;width:140px;vertical-align:top;"><strong>{{ $label }}:</strong></td>
-                                        <td style="padding:7px 0;font-size:14px;color:#5c111e;">{{ $value }}</td>
+                                        <td style="padding:7px 0;font-size:14px;color:#143d29;">{{ $value }}</td>
                                     </tr>
                                 @endforeach
                             </table>
@@ -34,7 +34,7 @@
 
                             @if(!empty($actionUrl))
                                 <div style="margin-top:20px;">
-                                    <a href="{{ $actionUrl }}" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#5c111e;color:#f6dfad;text-decoration:none;font-weight:700;font-size:13px;">
+                                    <a href="{{ $actionUrl }}" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#143d29;color:#f6dfad;text-decoration:none;font-weight:700;font-size:13px;">
                                         Open Admin Panel
                                     </a>
                                 </div>

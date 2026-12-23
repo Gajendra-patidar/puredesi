@@ -183,7 +183,7 @@ export default function ProductDetailPage() {
                   height: '36px',
                   borderRadius: '999px',
                   border: '1px solid rgba(251,247,238,0.65)',
-                  background: 'rgba(61,11,20,0.65)',
+                  background: 'rgba(14, 44, 29,0.65)',
                   color: '#f6dfad',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -203,7 +203,7 @@ export default function ProductDetailPage() {
                       right: '14px',
                       padding: '0.25rem 0.65rem',
                       borderRadius: '999px',
-                      background: 'rgba(61,11,20,0.72)',
+                      background: 'rgba(14, 44, 29,0.72)',
                       color: '#f6dfad',
                       fontSize: '0.75rem',
                       fontWeight: 700,
@@ -227,7 +227,7 @@ export default function ProductDetailPage() {
                       height: '38px',
                       borderRadius: '999px',
                       border: '1px solid rgba(251,247,238,0.6)',
-                      background: 'rgba(61,11,20,0.68)',
+                      background: 'rgba(14, 44, 29,0.68)',
                       color: '#f6dfad',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -250,7 +250,7 @@ export default function ProductDetailPage() {
                       height: '38px',
                       borderRadius: '999px',
                       border: '1px solid rgba(251,247,238,0.6)',
-                      background: 'rgba(61,11,20,0.68)',
+                      background: 'rgba(14, 44, 29,0.68)',
                       color: '#f6dfad',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -289,7 +289,7 @@ export default function ProductDetailPage() {
                         border: active ? '2.5px solid var(--forest-800)' : '1px solid var(--border-warm)',
                         background: 'var(--bg-card)',
                         opacity: active ? 1 : 0.72,
-                        boxShadow: active ? '0 8px 18px -10px rgba(92,17,30,0.45)' : 'none',
+                        boxShadow: active ? '0 8px 18px -10px rgba(20, 61, 41,0.45)' : 'none',
                         transition: 'all 0.2s ease',
                       }}
                     >
@@ -336,7 +336,7 @@ export default function ProductDetailPage() {
                     height: '42px',
                     borderRadius: '999px',
                     border: '1px solid rgba(251,247,238,0.45)',
-                    background: 'rgba(92,17,30,0.8)',
+                    background: 'rgba(20, 61, 41,0.8)',
                     color: '#fbf7ee',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -368,7 +368,7 @@ export default function ProductDetailPage() {
                           height: '42px',
                           borderRadius: '999px',
                           border: '1px solid rgba(251,247,238,0.55)',
-                          background: 'rgba(92,17,30,0.9)',
+                          background: 'rgba(20, 61, 41,0.9)',
                           color: '#f6dfad',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -390,7 +390,7 @@ export default function ProductDetailPage() {
                           height: '42px',
                           borderRadius: '999px',
                           border: '1px solid rgba(251,247,238,0.55)',
-                          background: 'rgba(92,17,30,0.9)',
+                          background: 'rgba(20, 61, 41,0.9)',
                           color: '#f6dfad',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -447,7 +447,7 @@ export default function ProductDetailPage() {
               <span style={{ fontSize: '0.86rem', color: 'var(--ink-500)' }}>
                 ({product.reviews} verified kitchen reviews)
               </span>
-              <span style={{ fontSize: '0.82rem', color: '#7a192a', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.82rem', color: '#1e5439', fontWeight: 600 }}>
                 • Batch #{product.batchNo}
               </span>
             </div>
@@ -565,7 +565,7 @@ export default function ProductDetailPage() {
             <div style={{ display: 'grid', gap: '0.55rem', marginBottom: '1.5rem' }}>
               {product.highlights.map((h) => (
                 <div key={h} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.9rem' }}>
-                  <CheckCircle2 size={16} color="#5c111e" />
+                  <CheckCircle2 size={16} color="#143d29" />
                   <span>{h}</span>
                 </div>
               ))}
@@ -703,7 +703,7 @@ export default function ProductDetailPage() {
                           padding: '0.18rem 0.5rem',
                           borderRadius: '999px',
                           background: '#e7f4ec',
-                          color: '#5c111e',
+                          color: '#143d29',
                         }}
                       >
                         Verified Purchase

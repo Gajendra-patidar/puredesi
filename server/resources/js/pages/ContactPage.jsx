@@ -119,7 +119,7 @@ export default function ContactPage() {
                 animate={{ scale: 1, opacity: 1 }}
                 style={{ textAlign: 'center', padding: '2.5rem 1rem' }}
               >
-                <CheckCircle2 size={50} color="#5c111e" style={{ margin: '0 auto 1rem' }} />
+                <CheckCircle2 size={50} color="#143d29" style={{ margin: '0 auto 1rem' }} />
                 <h3 style={{ fontSize: '1.75rem', margin: '0 0 0.5rem', color: 'var(--forest-800)' }}>
                   Namaste! Message Received
                 </h3>

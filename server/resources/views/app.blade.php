@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#5c111e" />
+  <meta name="theme-color" content="#143d29" />
   <meta name="robots" content="index, follow" />
 
   <title>Pure देसी (Pure Desi) — Pure Desi Ghee | Vedic Bilona A2 Cow Ghee</title>

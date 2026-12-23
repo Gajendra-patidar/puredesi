@@ -60,7 +60,7 @@ export default function ProductGifShowcase() {
         borderRadius: '28px',
         background: 'linear-gradient(155deg, #fffdf8 0%, #f5ebd6 100%)',
         border: '1px solid rgba(200,138,30,0.28)',
-        boxShadow: '0 24px 54px -18px rgba(92, 17, 30,0.16)',
+        boxShadow: '0 24px 54px -18px rgba(20, 61, 41,0.16)',
         padding: '1.35rem',
         overflow: 'hidden',
       }}
@@ -81,8 +81,8 @@ export default function ProductGifShowcase() {
             fontWeight: 700,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
-            color: '#5c111e',
-            background: 'rgba(92, 17, 30, 0.08)',
+            color: '#143d29',
+            background: 'rgba(20, 61, 41, 0.08)',
             padding: '0.3rem 0.75rem',
             borderRadius: '999px',
           }}
@@ -103,7 +103,7 @@ export default function ProductGifShowcase() {
                 borderRadius: '999px',
                 border: '1px solid rgba(200,138,30,0.35)',
                 background: 'rgba(255,253,248,0.85)',
-                color: '#5c111e',
+                color: '#143d29',
                 fontSize: '0.7rem',
                 fontWeight: 700,
               }}
@@ -162,7 +162,7 @@ export default function ProductGifShowcase() {
               right: 0,
               bottom: 0,
               padding: '2.2rem 1rem 0.9rem',
-              background: 'linear-gradient(180deg, transparent 0%, rgba(61,11,20,0.84) 100%)',
+              background: 'linear-gradient(180deg, transparent 0%, rgba(14, 44, 29,0.84) 100%)',
               color: '#fbf7ee',
               fontSize: '0.86rem',
               fontWeight: 600,
@@ -192,7 +192,7 @@ export default function ProductGifShowcase() {
                 height: '34px',
                 borderRadius: '999px',
                 border: '1px solid rgba(251,247,238,0.55)',
-                background: 'rgba(61,11,20,0.68)',
+                background: 'rgba(14, 44, 29,0.68)',
                 color: '#f6dfad',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -215,7 +215,7 @@ export default function ProductGifShowcase() {
                 height: '34px',
                 borderRadius: '999px',
                 border: '1px solid rgba(251,247,238,0.55)',
-                background: 'rgba(61,11,20,0.68)',
+                background: 'rgba(14, 44, 29,0.68)',
                 color: '#f6dfad',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -247,7 +247,7 @@ export default function ProductGifShowcase() {
                     borderRadius: '999px',
                     border: 'none',
                     padding: 0,
-                    background: active ? '#5c111e' : 'rgba(92,17,30,0.22)',
+                    background: active ? '#143d29' : 'rgba(20, 61, 41,0.22)',
                     transition: 'all 0.25s ease',
                   }}
                 />
@@ -276,7 +276,7 @@ export default function ProductGifShowcase() {
                     borderRadius: '10px',
                     overflow: 'hidden',
                     padding: 0,
-                    border: active ? '2px solid #5c111e' : '1px solid var(--border-warm)',
+                    border: active ? '2px solid #143d29' : '1px solid var(--border-warm)',
                     opacity: active ? 1 : 0.6,
                     transition: 'all 0.2s ease',
                   }}

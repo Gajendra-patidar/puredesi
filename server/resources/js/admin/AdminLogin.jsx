@@ -34,7 +34,7 @@ export default function AdminLogin({ onSuccess }) {
     <div
       style={{
         minHeight: '100vh',
-        background: 'linear-gradient(145deg, #3d0b14 0%, #5c111e 52%, #7a192a 100%)',
+        background: 'linear-gradient(145deg, #0e2c1d 0%, #143d29 52%, #1e5439 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -65,7 +65,7 @@ export default function AdminLogin({ onSuccess }) {
               padding: '0.3rem 0.8rem',
               borderRadius: '999px',
               background: '#f6e8ea',
-              color: '#5c111e',
+              color: '#143d29',
               fontSize: '0.72rem',
               fontWeight: 700,
               letterSpacing: '0.07em',
